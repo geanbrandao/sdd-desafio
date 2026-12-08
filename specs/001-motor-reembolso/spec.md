@@ -63,15 +63,32 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 > Uma ambiguidade que você resolveu no código sem registrar aqui conta como
 > não resolvida.
 
-### AMB-001 — <o que a política deixou em aberto>
+### AMB-001 — Unidade do limite diário de alimentação e transporte
 
-**Texto original do RH:** "<citação literal>"
-**O que não está claro:** <as duas ou mais leituras possíveis>
-**Decisão:** <o que o sistema faz>
-**Justificativa:** <por quê — uma linha; critério de negócio, não de conveniência técnica>
-**Regra afetada:** RN-00X
+**Tipo:** unidade de aplicação
+**Texto original do RH:** "Alimentação tem limite de R$ 60 por dia." / "Transporte urbano tem limite de R$ 80 por dia."
+**O que não está claro:** se o limite vale para cada despesa isoladamente ou para a soma das despesas da categoria no dia.
+**Decisão:** o limite vale para a soma de todas as despesas da mesma categoria na mesma data. Alimentação e transporte têm limites independentes entre si. Não importa quantas despesas existam no dia: o total reembolsado da categoria naquele dia não passa do limite.
+**Justificativa:** a política não limita a quantidade de despesas, então o limite é do gasto do dia; isso evita que o colaborador fracione o gasto em várias despesas abaixo do limite.
+**Regra afetada:** RN a definir
 
-### AMB-002 — ...
+### AMB-002 — Tratamento da despesa acima do limite
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** "Despesas acima do limite são reembolsadas parcialmente."
+**O que não está claro:** se o valor acima do limite é cortado (paga-se até o limite) ou se a despesa é recusada inteira.
+**Decisão:** quando a soma do dia na categoria passa do limite, o sistema reembolsa exatamente o valor do limite e não reembolsa o excedente. Nada é recusado por ter passado do limite. Vale para qualquer categoria que tenha limite (alimentação, transporte e hospedagem).
+**Justificativa:** a política é de reembolso, não de pagamento: o colaborador pode gastar mais, sabendo que recebe de volta no máximo o limite.
+**Regra afetada:** RN a definir
+
+### AMB-003 — Distribuição do valor limitado entre as despesas do mesmo dia
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** "Despesas acima do limite são reembolsadas parcialmente."
+**O que não está claro:** quando várias despesas do mesmo dia e da mesma categoria passam do limite juntas, quanto do reembolso cabe a cada uma (ordem de lançamento, proporcional, corte no maior item, ou nenhuma distribuição).
+**Decisão:** o valor não é distribuído entre as despesas. O reembolso é calculado e informado uma vez por dia e por categoria, limitado ao teto. Cada despesa aparece como parte daquela soma, com a descrição do que foi gasto, sem valor reembolsável próprio.
+**Justificativa:** não é preciso reembolsar cada despesa separadamente, porque as notas da solicitação já mostram no que o colaborador gastou.
+**Regra afetada:** RN a definir
 
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
