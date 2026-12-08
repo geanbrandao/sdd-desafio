@@ -8,7 +8,8 @@
 ## O projeto
 
 Motor de cálculo de reembolso de despesas corporativas. CLI que lê um JSON de
-despesas e emite um JSON com o valor reembolsável e a justificativa de cada item.
+despesas e emite um JSON com o valor reembolsável e a justificativa de cada
+despesa, no formato de saída definido na spec (§4 e AMB-003).
 
 ## Fonte da verdade
 
