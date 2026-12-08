@@ -30,7 +30,23 @@ Se o que eu pedi não está coberto por nenhuma task, me avise em vez de impleme
   de escrever código. Isso é um bug de spec.
 - Todo commit referencia uma task: `feat(T-003): <descrição>`.
   Mudanças de documentação: `docs(spec):`, `docs(plan):`, `docs(tasks):`.
+  Export de sessão: `docs(sessions):`. Log de orquestração: `docs(orquestracao):`.
 - Nenhuma regra de negócio entra sem teste.
+
+## Fluxo de orquestração
+
+O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRACAO.md`.
+
+- Uma sessão **orquestradora** planeja, escreve os prompts das sessões executoras e
+  acompanha o andamento. Ela não escreve spec nem código.
+- Sessões **executoras** recebem prompts curtos que apontam para spec/tasks. Se você
+  é uma executora e o prompt traz uma regra de negócio que não está na spec, pare e
+  avise: é bug de spec.
+- Decisões sobre ambiguidades da política são do usuário. A sessão levanta as leituras
+  possíveis e redige; a decisão é sempre do usuário, nunca do agente.
+- O andamento real vive em `tasks.md` + `git log`, não no chat.
+- Toda sessão termina com `/export docs/sessions/NN-descricao.md` e um commit
+  `docs(sessions):` logo em seguida.
 
 ## Stack e comandos
 
