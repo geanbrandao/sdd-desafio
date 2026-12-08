@@ -117,6 +117,24 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** se passou de 100 na data, tudo precisa de nota; reembolsar em parte abre precedente para o colaborador sempre receber até 100 sem justificar nada.
 **Regra afetada:** RN a definir
 
+### AMB-007 — Número de diárias de uma despesa de hospedagem
+
+**Tipo:** dado ausente / unidade de aplicação
+**Texto original do RH:** "Hospedagem tem limite de R$ 250 por diária."
+**O que não está claro:** a entrada não informa quantas diárias uma despesa de hospedagem cobre (ex.: d-010 "Hotel Rio - 2 diarias", R$ 480,00); o limite pode ser aplicado por despesa, pelo número de diárias lido da descrição, dividindo a despesa pelas datas que cobre, ou recusando hospedagem sem esse dado.
+**Decisão:** cada despesa de hospedagem conta como uma única diária, na data em que foi lançada. A descrição não é usada para inferir o número de diárias, e a entrada não ganha campo novo. Exemplo: d-010 (R$ 480,00) tem reembolso de R$ 250,00. Várias despesas de hospedagem na mesma data são somadas e respeitam um único teto de R$ 250,00 naquela data (mesma unidade da AMB-001).
+**Justificativa:** o formato de entrada, que não pode ser alterado, não traz o número de diárias, e é melhor considerar uma diária do que tentar extrair essa informação de um texto livre sem padrão; e uma diária corresponde a uma data, pois não é possível estar hospedado em dois lugares no mesmo dia.
+**Regra afetada:** RN a definir
+
+### AMB-008 — Caracterização de "colaborador em viagem"
+
+**Tipo:** dado ausente
+**Texto original do RH:** "Colaborador em viagem tem limites ampliados em 50%."
+**O que não está claro:** a entrada não informa se o colaborador está em viagem; a condição poderia ser inferida pela presença de hospedagem na data, pela presença de hospedagem no período, ou pela descrição/fornecedor das despesas.
+**Decisão:** o sistema nunca aplica a ampliação de 50%. Todos os limites usados são os limites normais (alimentação R$ 60, transporte R$ 80, hospedagem R$ 250).
+**Justificativa:** o formato de entrada não traz a informação de viagem, assim como não traz o número de diárias (AMB-007); é mais um furo do formato de entrada, registrado no §10.
+**Regra afetada:** RN a definir
+
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
 
@@ -151,3 +169,19 @@ O sistema está pronto quando:
   despesa de exatamente R$ 100,00 sem nota é passível de desconfiança. O sistema
   segue a política como escrita; cabe ao RH avaliar se aceita esse custo em
   troca de não conferir notas pequenas.
+
+### Limitações conhecidas do formato de entrada
+
+- **Hospedagem com várias diárias é sub-reembolsada.** A política limita
+  hospedagem "por diária", mas o formato de entrada não informa o número de
+  diárias, e esse formato não pode ser alterado. Pela AMB-007, cada despesa de
+  hospedagem conta como uma diária. Consequência: uma estadia de várias noites
+  dentro do limite por noite é reembolsada a menos (ex.: d-010, 2 diárias de
+  R$ 240,00, recebe R$ 250,00 em vez de R$ 480,00). Isto é uma limitação
+  conhecida do sistema; a correção exige que a entrada passe a informar o
+  número de diárias.
+- **O item 6 da política (limites ampliados em viagem) não é aplicado.** O
+  formato de entrada não informa se o colaborador está em viagem. Pela AMB-008,
+  o sistema usa sempre os limites normais. Consequência: um colaborador em
+  viagem é reembolsado com limites menores que os previstos na política. A
+  correção exige que a entrada passe a informar a condição de viagem.
