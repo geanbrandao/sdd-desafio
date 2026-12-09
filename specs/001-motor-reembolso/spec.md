@@ -141,8 +141,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Tipo:** dado ausente / fronteira
 **Texto original do RH:** "Despesas devem ser lançadas dentro do período de competência."
 **O que não está claro:** a entrada não traz a data de lançamento, só a data da despesa; "lançada dentro do período" pode significar que a data da despesa está no período, que a despesa foi enviada na solicitação do período (qualquer data passada), ou que há um prazo de tolerância para despesas anteriores.
-**Decisão:** a data da despesa precisa estar dentro do período informado na entrada (entre início e fim); despesa com data fora do período é recusada. Exemplo: d-008 (15/04, competência julho) é recusada.
-**Justificativa:** se não, não haveria limite para quando uma despesa pode ser lançada, sendo que todo mês abre um período novo; a despesa precisa ser lançada no mês de competência dela.
+**Decisão:** a data da despesa precisa estar dentro do período informado na entrada (entre início e fim); despesa com data fora do período é recusada. Exemplo: d-008 (15/04, competência julho) é recusada. O dia de início e o dia de fim estão dentro do período: no exemplo, vale de 01/07 a 31/07, o mês todo, e d-014 (31/07) é aceita.
+**Justificativa:** se não, não haveria limite para quando uma despesa pode ser lançada, sendo que todo mês abre um período novo; a despesa precisa ser lançada no mês de competência dela. O período inclui o mês todo, do dia 1 até o último dia do mês.
 **Regra afetada:** RN a definir
 
 <A política tem no mínimo oito. Se você achou menos, releia
