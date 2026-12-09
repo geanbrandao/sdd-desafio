@@ -154,6 +154,16 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** a política não distingue nem informa explicitamente que não aceita despesas em fim de semana ou feriado, então nada impede de aceitar; não cabe ao sistema impor essa regra.
 **Regra afetada:** RN a definir
 
+### AMB-011 — Duplicatas
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** "Duplicatas devem ser tratadas."
+**O que não está claro:** (1) quando duas despesas contam como duplicatas — todos os campos iguais exceto o identificador; só data, fornecedor e valor; só data, categoria e fornecedor; ou só o identificador; e (2) o que o sistema faz com elas.
+**Decisão (1 — o que é duplicata):** duas despesas são duplicatas quando todos os campos são iguais (data, categoria, descrição, fornecedor, valor e indicação de nota fiscal), exceto o identificador. Basta um campo diferente para não serem duplicatas. Exemplo: d-006 e d-007 são duplicatas; d-003 e d-004 não são.
+**Justificativa (1):** duas notas com descrição diferente podem ser despesas legítimas distintas, como dois cafés de mesmo valor no mesmo lugar.
+**Decisão (2 — tratamento):** em decisão.
+**Regra afetada:** RN a definir
+
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
 
