@@ -161,7 +161,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** (1) quando duas despesas contam como duplicatas — todos os campos iguais exceto o identificador; só data, fornecedor e valor; só data, categoria e fornecedor; ou só o identificador; e (2) o que o sistema faz com elas.
 **Decisão (1 — o que é duplicata):** duas despesas são duplicatas quando todos os campos são iguais (data, categoria, descrição, fornecedor, valor e indicação de nota fiscal), exceto o identificador. Basta um campo diferente para não serem duplicatas. Exemplo: d-006 e d-007 são duplicatas; d-003 e d-004 não são.
 **Justificativa (1):** duas notas com descrição diferente podem ser despesas legítimas distintas, como dois cafés de mesmo valor no mesmo lugar.
-**Decisão (2 — tratamento):** em decisão.
+**Decisão (2 — tratamento):** entre despesas duplicatas entre si, a primeira na ordem em que aparece na entrada segue normalmente pelas demais regras; as seguintes são recusadas. A saída indica cada despesa recusada por duplicata e de qual despesa ela é duplicata. Exemplo: d-006 segue normalmente; d-007 é recusada com o motivo "duplicata de d-006"; a data 09/07 reembolsa R$ 54,90.
+**Justificativa (2):** manter a primeira lida e recusar as próximas é o que faz mais sentido para uma entrada que é uma lista; não há cenário em que manter a última faria sentido.
 **Regra afetada:** RN a definir
 
 <A política tem no mínimo oito. Se você achou menos, releia
