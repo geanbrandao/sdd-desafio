@@ -174,6 +174,16 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** a política só fala de despesas, então um valor negativo não faz sentido e é erro de formato; recusar apenas a despesa evita invalidar toda a entrada.
 **Regra afetada:** RN a definir
 
+### AMB-013 — Reconhecimento da categoria informada
+
+**Tipo:** fronteira
+**Texto original do RH:** "Categorias fora da política não são reembolsáveis."
+**O que não está claro:** (1) se uma categoria escrita de forma diferente do padrão (ex.: d-014, `ALIMENTACAO`) é reconhecida como a categoria da política — ignorando maiúsculas/minúsculas, ignorando também acentos e espaços, ou exigindo a escrita exata; e (2) o que acontece com uma categoria que não é reconhecida.
+**Decisão (1 — reconhecimento):** antes de comparar, o sistema converte a categoria para minúsculas e remove espaços no início e no fim. Nenhuma outra normalização é feita: acentos e outros caracteres não são convertidos (`alimentação` não é reconhecida como `alimentacao`). Exemplo: d-014 (`ALIMENTACAO`) é reconhecida como alimentação; R$ 61,00 com limite de R$ 60,00 reembolsa R$ 60,00.
+**Justificativa (1):** normalizar maiúsculas e espaços evita problemas; converter caracteres exigiria decidir que "ç" e "c" são a mesma coisa, o que não é seguro com caracteres especiais ou de outras línguas — a categoria deve seguir um formato fixo.
+**Decisão (2 — categoria não reconhecida):** em decisão.
+**Regra afetada:** RN a definir
+
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
 
