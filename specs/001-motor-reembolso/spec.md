@@ -165,6 +165,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa (2):** manter a primeira lida e recusar as próximas é o que faz mais sentido para uma entrada que é uma lista; não há cenário em que manter a última faria sentido.
 **Regra afetada:** RN a definir
 
+### AMB-012 — Despesa com valor negativo (estorno) e despesas fora do formato
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** (a política não prevê valores negativos)
+**O que não está claro:** o que fazer com um valor negativo (ex.: d-009, "Estorno de corrida cancelada", R$ −45,00, sem vínculo com a corrida original): recusar só o estorno, abatê-lo do total do período, da categoria no dia ou da categoria no período, ou considerar a entrada inteira inválida.
+**Decisão:** valor negativo é um erro de formato da despesa. A despesa é recusada e a saída informa o problema (valor negativo); o restante da entrada é processado normalmente. O mesmo vale para qualquer despesa fora do formato, como falta de um campo obrigatório: só aquela despesa é recusada, sempre com a informação de qual foi o problema. Exemplo: d-009 é recusada por valor negativo e não abate nada.
+**Justificativa:** a política só fala de despesas, então um valor negativo não faz sentido e é erro de formato; recusar apenas a despesa evita invalidar toda a entrada.
+**Regra afetada:** RN a definir
+
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
 
