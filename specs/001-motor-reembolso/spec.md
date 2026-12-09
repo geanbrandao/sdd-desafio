@@ -192,6 +192,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa (2):** é o melhor formato de saída para o usuário e, pensando numa interface futura, já gera uma mensagem de erro bem formatada.
 **Regra afetada:** RN a definir
 
+### AMB-014 — Valor com mais de duas casas decimais
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não trata de precisão de valores)
+**O que não está claro:** o que fazer com um valor com mais de duas casas decimais (ex.: d-011, R$ 33,333): arredondar ao ler, truncar ao ler, manter o valor exato e arredondar só o resultado, ou tratá-lo como erro de formato. A escolha muda casos-limite como R$ 100,004 frente à exigência de nota (AMB-004).
+**Decisão:** um valor com mais de duas casas decimais é erro de formato da despesa (AMB-012). A despesa é recusada e a saída informa o problema; nenhum arredondamento ou truncamento é feito. Valores com até duas casas decimais (ex.: 54,9 ou 89) são válidos. Exemplo: d-011 (R$ 33,333) é recusada.
+**Justificativa:** um valor assim indica erro de digitação (ex.: vírgula no lugar errado), e não cabe ao sistema arredondar algo que pode gerar um valor incorreto; entra no mesmo cenário de dado no formato errado.
+**Regra afetada:** RN a definir
+
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
 
