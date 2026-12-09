@@ -132,7 +132,17 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Texto original do RH:** "Colaborador em viagem tem limites ampliados em 50%."
 **O que não está claro:** a entrada não informa se o colaborador está em viagem; a condição poderia ser inferida pela presença de hospedagem na data, pela presença de hospedagem no período, ou pela descrição/fornecedor das despesas.
 **Decisão:** o sistema nunca aplica a ampliação de 50%. Todos os limites usados são os limites normais (alimentação R$ 60, transporte R$ 80, hospedagem R$ 250).
-**Justificativa:** o formato de entrada não traz a informação de viagem, assim como não traz o número de diárias (AMB-007); é mais um furo do formato de entrada, registrado no §10.
+**Consequência:** como a ampliação nunca é aplicada, não se decide a quais limites ela se aplicaria (a política diz "limites ampliados" sem listar quais; em especial, se alcançaria a hospedagem). Se a condição de viagem passar a existir na entrada, essa pergunta precisa ser decidida antes.
+**Justificativa:** nada nos dados de entrada informa que o colaborador está em viagem, logo o sistema não tem como reconhecer essa condição; é mais um furo do formato de entrada, registrado no §10.
+**Regra afetada:** RN a definir
+
+### AMB-009 — Período de competência
+
+**Tipo:** dado ausente / fronteira
+**Texto original do RH:** "Despesas devem ser lançadas dentro do período de competência."
+**O que não está claro:** a entrada não traz a data de lançamento, só a data da despesa; "lançada dentro do período" pode significar que a data da despesa está no período, que a despesa foi enviada na solicitação do período (qualquer data passada), ou que há um prazo de tolerância para despesas anteriores.
+**Decisão:** a data da despesa precisa estar dentro do período informado na entrada (entre início e fim); despesa com data fora do período é recusada. Exemplo: d-008 (15/04, competência julho) é recusada.
+**Justificativa:** se não, não haveria limite para quando uma despesa pode ser lançada, sendo que todo mês abre um período novo; a despesa precisa ser lançada no mês de competência dela.
 **Regra afetada:** RN a definir
 
 <A política tem no mínimo oito. Se você achou menos, releia
