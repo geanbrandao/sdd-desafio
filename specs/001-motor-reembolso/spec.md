@@ -145,6 +145,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** se não, não haveria limite para quando uma despesa pode ser lançada, sendo que todo mês abre um período novo; a despesa precisa ser lançada no mês de competência dela. O período inclui o mês todo, do dia 1 até o último dia do mês.
 **Regra afetada:** RN a definir
 
+### AMB-010 — Despesas em fim de semana e feriado
+
+**Tipo:** dado ausente
+**Texto original do RH:** (a política não menciona dia da semana nem feriado)
+**O que não está claro:** se despesas em sábado, domingo ou feriado são reembolsáveis, já que a entrada não informa se o colaborador estava trabalhando naquele dia (ex.: d-012, "Almoco de sabado - plantao", 18/07/2026). As leituras são: o dia não importa; só dias úteis são reembolsáveis; ou fim de semana só com justificativa de trabalho, que só poderia vir da descrição em texto livre.
+**Decisão:** o dia da semana e feriados não importam. Despesas em sábado, domingo ou feriado seguem exatamente as mesmas regras de qualquer outro dia. Exemplo: d-012 (R$ 47,20) é reembolsada em R$ 47,20.
+**Justificativa:** a política não distingue nem informa explicitamente que não aceita despesas em fim de semana ou feriado, então nada impede de aceitar; não cabe ao sistema impor essa regra.
+**Regra afetada:** RN a definir
+
 <A política tem no mínimo oito. Se você achou menos, releia
 `exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
 
