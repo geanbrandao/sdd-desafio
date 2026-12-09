@@ -24,8 +24,15 @@
 <Lista explícita. Este bloco vale ponto: ele impede o agente de inventar feature
 e impede você de mover a trave depois.>
 
-- Não faz `<...>`
-- Não faz `<...>`
+- **Não analisa gastos nem sugere limites.** O sistema não levanta dados de
+  gasto real para justificar aumento ou corte dos limites da política. Ele só
+  garante que toda despesa enviada apareça na saída (inclusive recusadas e
+  cortadas), o que serve de base para essa análise fora do sistema.
+- **Não oferece interface para lançamento de despesas.** Uma interface visual
+  em que a categoria é selecionada de uma lista fixa é uma evolução natural:
+  ela limitaria erros de formato na entrada (ex.: categoria escrita de forma
+  diferente, AMB-013). Neste escopo, a entrada é só o arquivo no formato do
+  exemplo.
 
 ## 4. Entrada e saída
 
