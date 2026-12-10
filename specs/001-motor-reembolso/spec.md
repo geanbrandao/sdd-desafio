@@ -284,6 +284,8 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (1):** diferente da entrada inteira (AMB-016), aqui a despesa já foi analisada toda; mostrar só o primeiro erro obrigaria o colaborador a reenviar várias vezes para descobrir os demais, e com várias despesas mal formatadas isso se multiplica.
 **Decisão (2 — comparação de duplicatas):** a comparação de duplicatas (AMB-011) é feita depois da normalização. A categoria é comparada já normalizada pela AMB-013 (ex.: `alimentacao` e `ALIMENTACAO ` são a mesma categoria). O valor é comparado como quantia, não pela forma como foi escrito (ex.: 45, 45.0 e 45.00 são o mesmo valor). Descrição e fornecedor são comparados exatamente como vieram.
 **Justificativa (2):** se a categoria e o valor são normalizados para o cálculo, a comparação também precisa ser; senão, escrever a mesma despesa de outra forma escaparia da regra de duplicata.
+**Decisão (3 — duplicata e erro de formato):** a verificação de duplicata só é feita entre despesas sem erro de formato. Uma despesa com erro de formato não é comparada com nenhuma outra: ela sai só com os seus motivos (formato e os demais que se apliquem), nunca com "duplicata". Exemplo: duas despesas idênticas com valor −45,00 saem ambas só com "valor negativo: -45.00".
+**Justificativa (3):** erro de formato é erro de formato: a duplicata só é percebida ao olhar a outra despesa, e a primeira já terá sido apontada com formato errado; comparar dados malformados não traz informação confiável.
 **Regra afetada:** RN a definir
 
 
