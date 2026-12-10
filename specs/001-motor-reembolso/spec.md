@@ -61,7 +61,8 @@ e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 | `despesas[].valor` | número maior que zero, até duas casas decimais | valor gasto, em reais | sim (idem) |
 | `despesas[].tem_nota_fiscal` | verdadeiro ou falso | se a despesa tem nota fiscal | sim (idem) |
 
-Um campo presente com valor nulo conta como ausente (AMB-020).
+Um campo presente com valor nulo conta como ausente (AMB-020). Um texto formado
+só por espaços conta como vazio (AMB-021).
 "Texto" é uma cadeia de caracteres; um número ou verdadeiro/falso no lugar de
 texto é tipo inválido. "Número" é um valor numérico; um texto como `"45,00"` é
 tipo inválido. Um valor tem até duas casas decimais quando, multiplicado por
@@ -212,7 +213,8 @@ A ordem em que as regras são aplicadas está no §8.
 ordem abaixo. No primeiro item que falhar, a verificação para e a saída é a do
 §4.2, com `erro` igual à mensagem correspondente. Nenhuma despesa é processada.
 Dentro de um item, os campos são verificados na ordem em que aparecem. Um
-campo com valor nulo conta como ausente (AMB-020). Valores
+campo com valor nulo conta como ausente (AMB-020); um texto formado só por
+espaços conta como vazio (AMB-021). Valores
 citados nas mensagens aparecem como vieram na entrada.
 
 | # | Verificação | Mensagem quando falha |
@@ -232,13 +234,14 @@ citados nas mensagens aparecem como vieram na entrada.
 | 6 | `despesas` existe e é lista | `lista de despesas ausente` |
 | 7 | a lista tem ao menos uma despesa | `nenhuma despesa informada` |
 
-**Origem:** AMB-016; AMB-009 (complemento); AMB-020.
+**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021.
 **Aceite:**
 - Competência `2026-07`, início `2026-06-25`, fim `2026-07-31` → saída `{"status": "entrada_invalida", "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"}`.
 - Competência `2026-07`, início `2026-07-20`, fim `2026-07-10` → `erro` = `período inválido: início 2026-07-20 posterior ao fim 2026-07-10`.
 - Entrada sem `colaborador` e sem `periodo` → `erro` = `colaborador ausente` (só o primeiro problema).
 - Colaborador com `nome: ""` → `erro` = `campo 'nome' inválido no colaborador`.
 - Colaborador com `nome: null` → `erro` = `campo 'nome' ausente no colaborador`.
+- Colaborador com `nome: "   "` → `erro` = `campo 'nome' inválido no colaborador`.
 - `periodo: null` → `erro` = `período ausente`.
 - `despesas: []` → `erro` = `nenhuma despesa informada`.
 - Início `2026-02-31` → `erro` = `data de início inválida: 2026-02-31`.
@@ -248,7 +251,8 @@ citados nas mensagens aparecem como vieram na entrada.
 **Regra:** cada despesa é verificada campo a campo, na ordem da tabela. Todos os
 problemas encontrados viram motivos de recusa (RN-007), não só o primeiro. Um
 campo ausente nunca recebe valor assumido; um campo com valor nulo conta como
-ausente (AMB-020). Se a despesa não é um objeto, o
+ausente (AMB-020); um texto formado só por espaços conta como vazio (AMB-021).
+Os valores seguem na saída e nas comparações exatamente como vieram. Se a despesa não é um objeto, o
 único motivo é `despesa_fora_do_formato`.
 
 | Campo | Válido quando | Motivos possíveis (código) |
@@ -262,7 +266,7 @@ ausente (AMB-020). Se a despesa não é um objeto, o
 | `valor` | presente, número, maior que zero, até duas casas decimais | `campo_ausente`, `tipo_invalido`, `valor_negativo`, `valor_zero`, `valor_casas_decimais` (negativo e mais de duas casas podem ocorrer juntos, nessa ordem) |
 | `tem_nota_fiscal` | presente, verdadeiro ou falso | `campo_ausente`, `tipo_invalido` |
 
-**Origem:** AMB-012, AMB-014, AMB-017, AMB-018 (política omissa sobre formato); AMB-020.
+**Origem:** AMB-012, AMB-014, AMB-017, AMB-018 (política omissa sobre formato); AMB-020; AMB-021.
 **Aceite:**
 - d-009 (valor −45,00) → recusada com motivos `[valor_negativo]`; não abate nada.
 - d-011 (valor 33,333) → recusada com motivos `[valor_casas_decimais]`.
@@ -271,6 +275,8 @@ ausente (AMB-020). Se a despesa não é um objeto, o
 - Despesa com `valor: "45,00"` → `tipo_invalido` (valor).
 - Despesa com `tem_nota_fiscal: null` → `campo_ausente` ("campo 'tem_nota_fiscal' ausente"); não se assume "sem nota".
 - Despesa com `id: null` → `campo_ausente` (id); na saída, `id: null`.
+- Despesa com `descricao: "   "` → `campo_vazio` ("campo 'descricao' vazio").
+- Despesa com `id: "  "` → `campo_vazio` (id); na saída, `id: null`; não participa da verificação de id repetido (RN-003).
 - Despesa com `valor: -45.333` → `valor_negativo`, `valor_casas_decimais`.
 - Despesa sem `id` na posição 3 → em `despesas_recusadas` com `posicao: 3`, `id: null`, motivo `campo_ausente` (id).
 
@@ -660,6 +666,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** nulo significa "não informado", e "ausente" diz ao colaborador exatamente o que falta corrigir; segue a mesma ideia da AMB-018, de que a falta da informação não é preenchida pelo sistema.
 **Regra afetada:** RN-001, RN-002
 
+### AMB-021 — Texto formado só por espaços
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não define o formato da entrada)
+**O que não está claro:** os campos de texto obrigatórios precisam ser "texto não vazio" (`id`, `descricao`, `fornecedor` da despesa — AMB-018; `id`, `nome`, `centro_custo` do colaborador — AMB-016), mas não está dito se um texto só com espaços (ex.: `"descricao": "   "`) é vazio ou é um texto válido.
+**Decisão:** um texto formado só por espaços conta como vazio, com o mesmo motivo e a mesma mensagem de campo vazio. Desconsiderar os espaços serve só para decidir se o campo está vazio: o valor não é alterado, aparece na saída e é comparado (duplicatas — AMB-019; id repetido — AMB-018) exatamente como veio. Exemplos: `"descricao": "   "` → "campo 'descricao' vazio"; colaborador com `"nome": " "` → "campo 'nome' inválido no colaborador".
+**Justificativa:** texto só com espaços não informa nada; uma descrição em branco não diz no que se gastou, que é o motivo de a descrição ser obrigatória (AMB-018).
+**Regra afetada:** RN-001, RN-002
+
 
 ---
 
@@ -709,6 +724,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 37 | Categoria e período errados | `coworking` em 2026-04-15 | motivos `categoria_nao_reconhecida`, `fora_do_periodo` | RN-007 |
 | 38 | Campo com valor nulo na despesa | `tem_nota_fiscal: null` | recusada `campo_ausente` (tem_nota_fiscal) | RN-002 |
 | 39 | Campo com valor nulo no colaborador | `nome: null` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
+| 40 | Texto só com espaços na despesa | `descricao: "   "` | recusada `campo_vazio` (descricao) | RN-002 |
+| 41 | Texto só com espaços no colaborador | `nome: " "` | `entrada_invalida`: "campo 'nome' inválido no colaborador" | RN-001 |
 
 ## 8. Ordem de aplicação das regras
 
