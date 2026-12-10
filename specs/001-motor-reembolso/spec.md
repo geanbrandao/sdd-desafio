@@ -220,6 +220,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** não faz sentido somar algo que foi recusado.
 **Regra afetada:** RN a definir
 
+### AMB-017 — Despesa com valor igual a zero
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não prevê despesa sem valor)
+**O que não está claro:** se uma despesa de valor R$ 0,00 é erro de formato (como o negativo, AMB-012), se é válida e segue as regras normais reembolsando R$ 0,00, ou se é recusada com um motivo próprio que não seja erro de formato.
+**Decisão:** valor igual a zero é erro de formato da despesa (AMB-012). A despesa é recusada, a saída informa o problema (valor igual a zero) e ela não entra em nenhuma soma (AMB-015). Com a AMB-012 e a AMB-014, um valor é válido só quando é maior que zero e tem até duas casas decimais.
+**Justificativa:** não há o que reembolsar; o objetivo do sistema é reembolsar despesas, então não há motivo para declarar uma despesa zerada.
+**Regra afetada:** RN a definir
+
 
 ---
 
