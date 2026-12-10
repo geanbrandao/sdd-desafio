@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.0 · **Status:** rascunho · **Última alteração:** `<data>`
+**Versão:** 1.0 · **Status:** pronta para planejamento · **Última alteração:** 2026-12-10
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui pode citar linguagem, biblioteca, classe, função ou estrutura de pasta.
@@ -13,11 +13,11 @@
 
 ## 1. Problema
 
-<Duas ou três frases. Quem sofre hoje, com o quê, e por quê isso custa caro.>
+O financeiro confere à mão, item por item, cada despesa enviada pelos colaboradores contra a política de reembolso (v3) e devolve uma lista de aprovações e recusas. O processo é lento, sai errado e cada pessoa interpreta a política de um jeito, então a mesma despesa pode ter decisões diferentes sem justificativa registrada.
 
 ## 2. Objetivo
 
-<Uma frase. O que passa a ser verdade quando isto existir.>
+Dado o arquivo de despesas de um colaborador num período, o sistema calcula, sempre da mesma forma, quanto é reembolsável e justifica cada decisão segundo a política v3 com as ambiguidades resolvidas nesta spec (§6).
 
 ## 3. Fora de escopo
 
