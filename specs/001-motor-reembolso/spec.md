@@ -206,14 +206,230 @@ valores aparecem como `R$ 110,50`.
 ## 5. Regras de negócio
 
 Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
+A ordem em que as regras são aplicadas está no §8.
 
-### RN-001 — <nome da regra>
+### RN-001 — Validação da entrada inteira
 
-**Regra:** <enunciado sem ambiguidade>
-**Origem:** política do RH, item `<n>`
-**Aceite:** <como verificar que está implementada — normalmente um caso concreto com números>
+**Regra:** antes de qualquer despesa ser analisada, a entrada é verificada na
+ordem abaixo. No primeiro item que falhar, a verificação para e a saída é a do
+§4.2, com `erro` igual à mensagem correspondente. Nenhuma despesa é processada.
+Dentro de um item, os campos são verificados na ordem em que aparecem. Valores
+citados nas mensagens aparecem como vieram na entrada.
 
-### RN-002 — ...
+| # | Verificação | Mensagem quando falha |
+|---|---|---|
+| 1 | O arquivo é um JSON legível e a raiz é um objeto | `arquivo de entrada ilegível` |
+| 2 | `colaborador` existe e é objeto | `colaborador ausente` |
+| 2 | `id`, `nome`, `centro_custo` existem no colaborador | `campo '<campo>' ausente no colaborador` |
+| 2 | cada um é texto não vazio | `campo '<campo>' inválido no colaborador` |
+| 3 | `periodo` existe e é objeto | `período ausente` |
+| 3 | `competencia`, `inicio`, `fim` existem no período | `campo '<campo>' ausente no período` |
+| 4 | `competencia` é texto AAAA-MM com mês de 01 a 12 | `competência inválida: <valor>` |
+| 4 | `inicio` é data real AAAA-MM-DD | `data de início inválida: <valor>` |
+| 4 | `fim` é data real AAAA-MM-DD | `data de fim inválida: <valor>` |
+| 5 | `inicio` está no mês da competência | `período inválido: início <inicio> fora da competência <competencia>` |
+| 5 | `fim` está no mês da competência | `período inválido: fim <fim> fora da competência <competencia>` |
+| 5 | `inicio` não é posterior a `fim` | `período inválido: início <inicio> posterior ao fim <fim>` |
+| 6 | `despesas` existe e é lista | `lista de despesas ausente` |
+| 7 | a lista tem ao menos uma despesa | `nenhuma despesa informada` |
+
+**Origem:** AMB-016; AMB-009 (complemento).
+**Aceite:**
+- Competência `2026-07`, início `2026-06-25`, fim `2026-07-31` → saída `{"status": "entrada_invalida", "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"}`.
+- Competência `2026-07`, início `2026-07-20`, fim `2026-07-10` → `erro` = `período inválido: início 2026-07-20 posterior ao fim 2026-07-10`.
+- Entrada sem `colaborador` e sem `periodo` → `erro` = `colaborador ausente` (só o primeiro problema).
+- Colaborador com `nome: ""` → `erro` = `campo 'nome' inválido no colaborador`.
+- `despesas: []` → `erro` = `nenhuma despesa informada`.
+- Início `2026-02-31` → `erro` = `data de início inválida: 2026-02-31`.
+
+### RN-002 — Formato de cada despesa
+
+**Regra:** cada despesa é verificada campo a campo, na ordem da tabela. Todos os
+problemas encontrados viram motivos de recusa (RN-007), não só o primeiro. Um
+campo ausente nunca recebe valor assumido. Se a despesa não é um objeto, o
+único motivo é `despesa_fora_do_formato`.
+
+| Campo | Válido quando | Motivos possíveis (código) |
+|---|---|---|
+| (a despesa) | é objeto | `despesa_fora_do_formato` |
+| `id` | presente, texto, não vazio | `campo_ausente`, `tipo_invalido`, `campo_vazio` |
+| `data` | presente, texto, data real AAAA-MM-DD | `campo_ausente`, `tipo_invalido`, `data_invalida` |
+| `categoria` | presente, texto | `campo_ausente`, `tipo_invalido` |
+| `descricao` | presente, texto, não vazio | `campo_ausente`, `tipo_invalido`, `campo_vazio` |
+| `fornecedor` | presente, texto, não vazio | `campo_ausente`, `tipo_invalido`, `campo_vazio` |
+| `valor` | presente, número, maior que zero, até duas casas decimais | `campo_ausente`, `tipo_invalido`, `valor_negativo`, `valor_zero`, `valor_casas_decimais` (negativo e mais de duas casas podem ocorrer juntos, nessa ordem) |
+| `tem_nota_fiscal` | presente, verdadeiro ou falso | `campo_ausente`, `tipo_invalido` |
+
+**Origem:** AMB-012, AMB-014, AMB-017, AMB-018 (política omissa sobre formato).
+**Aceite:**
+- d-009 (valor −45,00) → recusada com motivos `[valor_negativo]`; não abate nada.
+- d-011 (valor 33,333) → recusada com motivos `[valor_casas_decimais]`.
+- Valor 54.9 e valor 89 → válidos.
+- Despesa com `data: "2026-07-32"`, `valor: 0` e sem `tem_nota_fiscal` → motivos, nesta ordem: `data_invalida`, `valor_zero`, `campo_ausente` (tem_nota_fiscal).
+- Despesa com `valor: "45,00"` → `tipo_invalido` (valor).
+- Despesa com `valor: -45.333` → `valor_negativo`, `valor_casas_decimais`.
+- Despesa sem `id` na posição 3 → em `despesas_recusadas` com `posicao: 3`, `id: null`, motivo `campo_ausente` (id).
+
+### RN-003 — Identificador repetido
+
+**Regra:** entre as despesas cujo `id` é texto não vazio, uma despesa cujo `id`
+já apareceu numa posição anterior é recusada com o motivo `id_repetido`. A
+primeira com aquele `id` não recebe esse motivo. A verificação é feita mesmo
+que alguma das despesas tenha erro de formato em outro campo, e vale para
+conteúdo igual ou diferente.
+**Origem:** AMB-018 (decisão 2); AMB-019 (decisão 3, complemento).
+**Aceite:**
+- Nº 2 com `id: "d-003"` e valor −45,00; nº 5 com `id: "d-003"`, almoço de R$ 40,00 bem formatado → nº 2 com motivos `[valor_negativo]`; nº 5 com motivos `[id_repetido]` ("id repetido: d-003"), sem reembolso.
+- Duas despesas com o mesmo `id` e conteúdo idêntico → a segunda sai com `[id_repetido]`, não com `duplicata`.
+
+### RN-004 — Categoria reconhecida
+
+**Regra:** a categoria é convertida para minúsculas e tem os espaços do início e
+do fim removidos; nenhuma outra conversão é feita. Se o resultado não for
+`alimentacao`, `transporte_urbano` ou `hospedagem`, a despesa é recusada com o
+motivo `categoria_nao_reconhecida`. A categoria normalizada é a usada em todas
+as regras seguintes e na saída.
+**Origem:** política do RH, item 9; AMB-013.
+**Aceite:**
+- d-014 (`ALIMENTACAO`, R$ 61,00) → grupo `alimentacao` de 31/07, reembolsa R$ 60,00.
+- `" Hospedagem "` → reconhecida como `hospedagem`.
+- `alimentação` (com acento) → recusada: "categoria 'alimentação' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
+- d-005 (`coworking`) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
+
+### RN-005 — Período de competência
+
+**Regra:** a despesa cuja data é anterior ao `inicio` ou posterior ao `fim` do
+período é recusada com o motivo `fora_do_periodo`. Início e fim estão dentro do
+período. Só é verificada quando a data da despesa é válida (RN-002).
+**Origem:** política do RH, item 7; AMB-009.
+**Aceite:**
+- d-008 (2026-04-15, período 2026-07-01 a 2026-07-31) → recusada: "data 2026-04-15 fora do período 2026-07-01 a 2026-07-31".
+- d-014 (2026-07-31) → aceita pelo período.
+- Período 2026-07-01 a 2026-07-15, despesa de 2026-07-20 → recusada com `fora_do_periodo`; despesa de 2026-07-01 → aceita.
+
+### RN-006 — Duplicatas
+
+**Regra:** a comparação é feita só entre despesas sem erro de formato (RN-002)
+e só entre despesas de `id` diferente (mesmo `id` é RN-003). Duas despesas são
+duplicatas quando têm iguais: data, categoria normalizada (RN-004), descrição e
+fornecedor (exatamente como vieram), valor (como quantia: 45, 45.0 e 45.00 são
+iguais) e indicação de nota fiscal. A primeira de um conjunto de duplicatas, na
+ordem da entrada, segue pelas demais regras; cada uma das seguintes é recusada
+com o motivo `duplicata`, citando o `id` da primeira. A verificação é feita
+mesmo que as despesas tenham outros motivos de recusa (categoria, período).
+**Origem:** política do RH, item 8; AMB-011; AMB-019 (decisões 2 e 3).
+**Aceite:**
+- d-006 e d-007 → d-006 no grupo de 09/07 (R$ 54,90); d-007 recusada: "duplicata de d-006". A data reembolsa R$ 54,90.
+- d-003 e d-004 (valores e descrições diferentes) → não são duplicatas.
+- Duas despesas iguais exceto categoria `alimentacao` / `ALIMENTACAO ` → duplicatas.
+- Duas despesas iguais exceto valor 45 / 45.00 → duplicatas.
+- Duas despesas iguais exceto descrição `Almoco` / `almoco` → não são duplicatas.
+- Duas despesas idênticas com valor −45,00 → ambas com motivos `[valor_negativo]`, nenhuma com `duplicata`.
+
+### RN-007 — Recusa individual: motivos e exclusão das somas
+
+**Regra:** uma despesa com ao menos um motivo das RN-002 a RN-006 é recusada
+individualmente: aparece em `despesas_recusadas` com todos os seus motivos,
+nesta ordem: formato (na ordem dos campos da RN-002), `id_repetido`,
+`categoria_nao_reconhecida`, `fora_do_periodo`, `duplicata`. Uma verificação que
+depende de um campo ausente ou inválido não é feita (sem data válida não se
+verifica o período; sem categoria texto não se verifica a categoria). Uma
+despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
+(RN-008, RN-009).
+
+| Código | Mensagem |
+|---|---|
+| `despesa_fora_do_formato` | `despesa fora do formato` |
+| `campo_ausente` | `campo '<campo>' ausente` |
+| `tipo_invalido` | `campo '<campo>' com tipo inválido` |
+| `campo_vazio` | `campo '<campo>' vazio` |
+| `data_invalida` | `data inválida: <data como veio>` |
+| `valor_negativo` | `valor negativo` |
+| `valor_zero` | `valor igual a zero` |
+| `valor_casas_decimais` | `valor com mais de duas casas decimais` |
+| `id_repetido` | `id repetido: <id>` |
+| `categoria_nao_reconhecida` | `categoria '<categoria como veio>' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem` |
+| `fora_do_periodo` | `data <data> fora do período <inicio> a <fim>` |
+| `duplicata` | `duplicata de <id da primeira>` |
+
+**Origem:** AMB-015; AMB-019 (decisão 1).
+**Aceite:**
+- Data com almoço de R$ 60,00 com nota e coworking de R$ 50,00 sem nota → coworking recusado por categoria; soma da data R$ 60,00; nenhuma nota exigida; almoço reembolsa R$ 60,00.
+- Despesa `coworking` de 2026-04-15 (período de julho) → motivos `[categoria_nao_reconhecida, fora_do_periodo]`.
+- Despesa com `data: "2026-07-32"` e categoria `coworking` → motivos `[data_invalida, categoria_nao_reconhecida]`, sem `fora_do_periodo`.
+
+### RN-008 — Nota fiscal obrigatória na data
+
+**Regra:** para cada data, soma-se o valor informado de todas as despesas não
+recusadas individualmente daquela data, de todas as categorias, antes de
+qualquer limite. Se essa soma for maior que R$ 100,00 (R$ 100,00 exatos não
+exigem nota) e ao menos uma dessas despesas tiver `tem_nota_fiscal` falso, todos
+os grupos daquela data ficam com situação `recusado` e valor reembolsável
+R$ 0,00, inclusive os de despesas com nota. Não há reembolso parcial nem
+pendência.
+**Origem:** política do RH, item 5; AMB-004, AMB-005 (com complemento), AMB-006.
+**Aceite:**
+- 03/07: d-001 R$ 72,50 + d-002 R$ 38,00 = R$ 110,50, ambas com nota → nota exigida e presente; grupo reembolsa R$ 60,00.
+- 06/07: d-003 R$ 100,00 + d-004 R$ 100,01 = R$ 200,01, ambas sem nota → grupo `recusado`, R$ 0,00.
+- Data só com transporte de R$ 100,00 sem nota → nota não exigida; reembolsa R$ 80,00 (`parcial`).
+- Data só com transporte de R$ 100,01 sem nota → `recusado`, R$ 0,00.
+- Data com alimentação R$ 50,00 com nota e transporte R$ 60,00 sem nota (soma R$ 110,00) → os dois grupos `recusado`, R$ 0,00.
+- d-013 (hospedagem R$ 690,00 sem nota) → `recusado`, R$ 0,00.
+
+### RN-009 — Limite diário por data e categoria
+
+**Regra:** as despesas não recusadas formam um grupo por data e categoria. Para
+cada grupo não recusado pela RN-008, o valor reembolsável é a soma dos valores
+do grupo, limitada ao limite da categoria: alimentação R$ 60,00, transporte
+urbano R$ 80,00, hospedagem R$ 250,00. Soma até o limite (inclusive) →
+situação `integral`, reembolsa a soma. Soma acima do limite → situação
+`parcial`, reembolsa exatamente o limite; o excedente não é reembolsado e
+nenhuma despesa é recusada por isso. Cada despesa de hospedagem conta como uma
+diária na sua data, sem ler a descrição; várias hospedagens na mesma data
+compartilham o mesmo limite de R$ 250,00.
+**Origem:** política do RH, itens 1, 2, 3 e 4; AMB-001, AMB-002, AMB-007.
+**Aceite:**
+- Dois almoços na mesma data, R$ 40,00 e R$ 30,00, com nota → grupo `parcial`, R$ 60,00.
+- Alimentação de R$ 60,00 exatos → `integral`, R$ 60,00.
+- d-010 (hospedagem R$ 480,00, "2 diarias", com nota) → `parcial`, R$ 250,00.
+- Duas hospedagens na mesma data, R$ 200,00 e R$ 100,00, com nota → um grupo `parcial`, R$ 250,00.
+- Alimentação R$ 70,00 e transporte R$ 90,00 na mesma data, com nota → alimentação R$ 60,00 e transporte R$ 80,00, limites independentes.
+
+### RN-010 — Sem ampliação de limites por viagem
+
+**Regra:** a ampliação de 50% para colaborador em viagem nunca é aplicada. Os
+limites são sempre os da RN-009, mesmo que haja hospedagem na data ou no período
+ou que a descrição indique viagem.
+**Origem:** política do RH, item 6; AMB-008.
+**Aceite:** data com hospedagem de R$ 200,00 e alimentação de R$ 85,00, ambas com nota → alimentação reembolsa R$ 60,00 (não R$ 90,00).
+
+### RN-011 — Reembolso informado por grupo, com justificativa
+
+**Regra:** o valor reembolsável é informado por grupo (data e categoria), não
+por despesa; cada despesa aparece no seu grupo com `id`, `descricao`, `valor` e
+`tem_nota_fiscal`, sem valor reembolsável próprio. A justificativa do grupo é,
+conforme a situação (valores no formato `R$ 110,50`):
+- `integral`: `soma R$ <soma do grupo> dentro do limite de R$ <limite>`
+- `parcial`: `soma R$ <soma do grupo> acima do limite de R$ <limite>; reembolsado o limite`
+- `recusado`: `nota fiscal obrigatória na data <data> (soma da data R$ <soma da data> acima de R$ 100,00) e ausente em: <ids das despesas sem nota da data, de todas as categorias, na ordem da entrada, separados por vírgula e espaço>`
+
+**Origem:** política do RH, item 4; AMB-003.
+**Aceite:** a saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 60.00.
+
+### RN-012 — Total e completude da saída
+
+**Regra:** `total_reembolsavel` é a soma de `valor_reembolsavel` de todos os
+grupos. Toda despesa da entrada aparece exatamente uma vez na saída: num grupo
+ou em `despesas_recusadas`.
+**Origem:** §3 (toda despesa aparece na saída); interface do desafio.
+**Aceite:** para `exemplos/despesas-exemplo.json`, `total_reembolsavel` = 472.10; as 14 despesas aparecem uma vez cada, 9 em grupos e 5 em `despesas_recusadas`.
+
+### RN-013 — Dia da semana e feriados não importam
+
+**Regra:** despesas em sábado, domingo ou feriado seguem as mesmas regras de
+qualquer outro dia.
+**Origem:** AMB-010 (política omissa).
+**Aceite:** d-012 (sábado, 2026-07-18, R$ 47,20, com nota) → grupo `integral`, R$ 47,20.
 
 ---
 
@@ -230,7 +446,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** se o limite vale para cada despesa isoladamente ou para a soma das despesas da categoria no dia.
 **Decisão:** o limite vale para a soma de todas as despesas da mesma categoria na mesma data. Alimentação e transporte têm limites independentes entre si. Não importa quantas despesas existam no dia: o total reembolsado da categoria naquele dia não passa do limite.
 **Justificativa:** a política não limita a quantidade de despesas, então o limite é do gasto do dia; isso evita que o colaborador fracione o gasto em várias despesas abaixo do limite.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-009
 
 ### AMB-002 — Tratamento da despesa acima do limite
 
@@ -239,7 +455,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** se o valor acima do limite é cortado (paga-se até o limite) ou se a despesa é recusada inteira.
 **Decisão:** quando a soma do dia na categoria passa do limite, o sistema reembolsa exatamente o valor do limite e não reembolsa o excedente. Nada é recusado por ter passado do limite. Vale para qualquer categoria que tenha limite (alimentação, transporte e hospedagem).
 **Justificativa:** a política é de reembolso, não de pagamento: o colaborador pode gastar mais, sabendo que recebe de volta no máximo o limite.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-009, RN-011
 
 ### AMB-003 — Distribuição do valor limitado entre as despesas do mesmo dia
 
@@ -248,7 +464,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** quando várias despesas do mesmo dia e da mesma categoria passam do limite juntas, quanto do reembolso cabe a cada uma (ordem de lançamento, proporcional, corte no maior item, ou nenhuma distribuição).
 **Decisão:** o valor não é distribuído entre as despesas. O reembolso é calculado e informado uma vez por dia e por categoria, limitado ao teto. Cada despesa aparece como parte daquela soma, com a descrição do que foi gasto, sem valor reembolsável próprio.
 **Justificativa:** não é preciso reembolsar cada despesa separadamente, porque as notas da solicitação já mostram no que o colaborador gastou.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-011
 
 ### AMB-004 — Fronteira da obrigatoriedade de nota fiscal
 
@@ -257,7 +473,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** se uma despesa de exatamente R$ 100,00 precisa de nota fiscal.
 **Decisão:** a nota fiscal é obrigatória apenas para despesas de valor estritamente maior que R$ 100,00, ou seja, a partir de R$ 100,01. Uma despesa de R$ 100,00 é aceita sem nota.
 **Justificativa:** o texto fala "acima de 100", então um gasto de 100 é aceito sem nota.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-008
 
 ### AMB-005 — Valor comparado com o limiar de nota fiscal
 
@@ -268,7 +484,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** se a nota fosse exigida só por despesa ou por categoria, bastaria lançar vários valores abaixo de 100 para chegar ao limite sem nota; ao passar de 100 no dia, é preciso provar de onde veio o valor todo, não só o que passou.
 **Decisão (complemento — valor somado):** a soma da data usa os valores informados nas despesas, antes de qualquer teto de categoria (AMB-001, AMB-002), e só das despesas não recusadas individualmente (AMB-015). Exemplo: em 03/07, d-001 (R$ 72,50) e d-002 (R$ 38,00) somam R$ 110,50; a nota é obrigatória na data, mesmo que o reembolso de alimentação fique limitado a R$ 60,00.
 **Justificativa (complemento):** o que precisa ser comprovado é o valor todo que o colaborador gastou, não o que será reembolsado; se a soma usasse o valor limitado, um dia com R$ 300,00 de alimentação sem nota reembolsaria R$ 60,00 sem comprovação.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-008
 
 ### AMB-006 — Consequência da falta de nota fiscal obrigatória
 
@@ -277,7 +493,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** o que acontece quando a nota é obrigatória e falta: recusa só a despesa sem nota, recusa a data inteira, reembolsa até R$ 100,00, ou reembolsa e marca como pendente.
 **Decisão:** quando a nota é obrigatória numa data (AMB-005) e qualquer despesa daquela data está sem nota, todas as despesas da data são recusadas, em todas as categorias, inclusive as que têm nota. Não há reembolso parcial nem pendência.
 **Justificativa:** se passou de 100 na data, tudo precisa de nota; reembolsar em parte abre precedente para o colaborador sempre receber até 100 sem justificar nada.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-008
 
 ### AMB-007 — Número de diárias de uma despesa de hospedagem
 
@@ -286,7 +502,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** a entrada não informa quantas diárias uma despesa de hospedagem cobre (ex.: d-010 "Hotel Rio - 2 diarias", R$ 480,00); o limite pode ser aplicado por despesa, pelo número de diárias lido da descrição, dividindo a despesa pelas datas que cobre, ou recusando hospedagem sem esse dado.
 **Decisão:** cada despesa de hospedagem conta como uma única diária, na data em que foi lançada. A descrição não é usada para inferir o número de diárias, e a entrada não ganha campo novo. Exemplo: d-010 (R$ 480,00) tem reembolso de R$ 250,00. Várias despesas de hospedagem na mesma data são somadas e respeitam um único teto de R$ 250,00 naquela data (mesma unidade da AMB-001).
 **Justificativa:** o formato de entrada, que não pode ser alterado, não traz o número de diárias, e é melhor considerar uma diária do que tentar extrair essa informação de um texto livre sem padrão; e uma diária corresponde a uma data, pois não é possível estar hospedado em dois lugares no mesmo dia.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-009
 
 ### AMB-008 — Caracterização de "colaborador em viagem"
 
@@ -296,7 +512,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Decisão:** o sistema nunca aplica a ampliação de 50%. Todos os limites usados são os limites normais (alimentação R$ 60, transporte R$ 80, hospedagem R$ 250).
 **Consequência:** como a ampliação nunca é aplicada, não se decide a quais limites ela se aplicaria (a política diz "limites ampliados" sem listar quais; em especial, se alcançaria a hospedagem). Se a condição de viagem passar a existir na entrada, essa pergunta precisa ser decidida antes.
 **Justificativa:** nada nos dados de entrada informa que o colaborador está em viagem, logo o sistema não tem como reconhecer essa condição; é mais um furo do formato de entrada, registrado no §10.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-010
 
 ### AMB-009 — Período de competência
 
@@ -315,7 +531,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | 2026-07 | 2026-07-20 | 2026-07-10 | entrada inválida: início posterior ao fim |
 
 **Justificativa (complemento):** o sistema serve para lançar despesas de um mês, então a competência não é rótulo; início e fim dentro do mês permitem, no futuro, solicitações por quinzena ou por semana sem mudar a regra.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-005, RN-001
 
 ### AMB-010 — Despesas em fim de semana e feriado
 
@@ -324,7 +540,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** se despesas em sábado, domingo ou feriado são reembolsáveis, já que a entrada não informa se o colaborador estava trabalhando naquele dia (ex.: d-012, "Almoco de sabado - plantao", 18/07/2026). As leituras são: o dia não importa; só dias úteis são reembolsáveis; ou fim de semana só com justificativa de trabalho, que só poderia vir da descrição em texto livre.
 **Decisão:** o dia da semana e feriados não importam. Despesas em sábado, domingo ou feriado seguem exatamente as mesmas regras de qualquer outro dia. Exemplo: d-012 (R$ 47,20) é reembolsada em R$ 47,20.
 **Justificativa:** a política não distingue nem informa explicitamente que não aceita despesas em fim de semana ou feriado, então nada impede de aceitar; não cabe ao sistema impor essa regra.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-013
 
 ### AMB-011 — Duplicatas
 
@@ -335,7 +551,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa (1):** duas notas com descrição diferente podem ser despesas legítimas distintas, como dois cafés de mesmo valor no mesmo lugar.
 **Decisão (2 — tratamento):** entre despesas duplicatas entre si, a primeira na ordem em que aparece na entrada segue normalmente pelas demais regras; as seguintes são recusadas. A saída indica cada despesa recusada por duplicata e de qual despesa ela é duplicata. Exemplo: d-006 segue normalmente; d-007 é recusada com o motivo "duplicata de d-006"; a data 09/07 reembolsa R$ 54,90.
 **Justificativa (2):** manter a primeira lida e recusar as próximas é o que faz mais sentido para uma entrada que é uma lista; não há cenário em que manter a última faria sentido.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-006
 
 ### AMB-012 — Despesa com valor negativo (estorno) e despesas fora do formato
 
@@ -344,7 +560,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** o que fazer com um valor negativo (ex.: d-009, "Estorno de corrida cancelada", R$ −45,00, sem vínculo com a corrida original): recusar só o estorno, abatê-lo do total do período, da categoria no dia ou da categoria no período, ou considerar a entrada inteira inválida.
 **Decisão:** valor negativo é um erro de formato da despesa. A despesa é recusada e a saída informa o problema (valor negativo); o restante da entrada é processado normalmente. O mesmo vale para qualquer despesa fora do formato, como falta de um campo obrigatório: só aquela despesa é recusada, sempre com a informação de qual foi o problema. Exemplo: d-009 é recusada por valor negativo e não abate nada.
 **Justificativa:** a política só fala de despesas, então um valor negativo não faz sentido e é erro de formato; recusar apenas a despesa evita invalidar toda a entrada.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-002
 
 ### AMB-013 — Reconhecimento da categoria informada
 
@@ -355,7 +571,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa (1):** normalizar maiúsculas e espaços evita problemas; converter caracteres exigiria decidir que "ç" e "c" são a mesma coisa, o que não é seguro com caracteres especiais ou de outras línguas — a categoria deve seguir um formato fixo.
 **Decisão (2 — categoria não reconhecida):** uma despesa cuja categoria, após a normalização, não é `alimentacao`, `transporte_urbano` nem `hospedagem` é recusada. O sistema não distingue categoria fora da política de categoria escrita fora do formato: em ambos os casos o motivo é um só e informa a categoria recebida e as categorias aceitas. Exemplo: d-005 é recusada com o motivo "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
 **Justificativa (2):** é o melhor formato de saída para o usuário e, pensando numa interface futura, já gera uma mensagem de erro bem formatada.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-004
 
 ### AMB-014 — Valor com mais de duas casas decimais
 
@@ -364,7 +580,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** o que fazer com um valor com mais de duas casas decimais (ex.: d-011, R$ 33,333): arredondar ao ler, truncar ao ler, manter o valor exato e arredondar só o resultado, ou tratá-lo como erro de formato. A escolha muda casos-limite como R$ 100,004 frente à exigência de nota (AMB-004).
 **Decisão:** um valor com mais de duas casas decimais é erro de formato da despesa (AMB-012). A despesa é recusada e a saída informa o problema; nenhum arredondamento ou truncamento é feito. Valores com até duas casas decimais (ex.: 54,9 ou 89) são válidos. Exemplo: d-011 (R$ 33,333) é recusada.
 **Justificativa:** um valor assim indica erro de digitação (ex.: vírgula no lugar errado), e não cabe ao sistema arredondar algo que pode gerar um valor incorreto; entra no mesmo cenário de dado no formato errado.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-002
 
 ### AMB-015 — Despesas recusadas nas somas de limite e de nota fiscal
 
@@ -373,7 +589,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** se uma despesa recusada individualmente (fora do período — AMB-009; duplicata — AMB-011; erro de formato — AMB-012 e AMB-014; categoria não reconhecida — AMB-013) ainda conta na soma do limite diário (AMB-001) e na soma da data que define a exigência de nota (AMB-005).
 **Decisão:** despesa recusada individualmente não entra em nenhuma soma. Primeiro o sistema identifica as despesas recusadas por esses motivos; as somas de limite e de nota são feitas só com as despesas restantes. Exemplo: numa data com almoço de R$ 60,00 com nota e coworking de R$ 50,00 sem nota, o coworking é recusado pela categoria, a soma da data é R$ 60,00, nenhuma nota é exigida e o almoço reembolsa R$ 60,00.
 **Justificativa:** não faz sentido somar algo que foi recusado.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-007
 
 ### AMB-016 — Entrada inteira inválida
 
@@ -397,7 +613,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 Campos que não fazem parte do formato do exemplo são ignorados.
 Os dados do colaborador só têm o formato verificado: o sistema não tem onde conferir se o identificador ou o centro de custo existem, e os três campos são repassados para a saída como vieram.
 **Justificativa (2):** sem saber quem é o colaborador não há a quem reembolsar, e uma solicitação sem nenhuma despesa não tem o que reembolsar; os demais itens são o contexto mínimo que as regras usam (período e lista).
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-001
 
 ### AMB-017 — Despesa com valor igual a zero
 
@@ -406,7 +622,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **O que não está claro:** se uma despesa de valor R$ 0,00 é erro de formato (como o negativo, AMB-012), se é válida e segue as regras normais reembolsando R$ 0,00, ou se é recusada com um motivo próprio que não seja erro de formato.
 **Decisão:** valor igual a zero é erro de formato da despesa (AMB-012). A despesa é recusada, a saída informa o problema (valor igual a zero) e ela não entra em nenhuma soma (AMB-015). Com a AMB-012 e a AMB-014, um valor é válido só quando é maior que zero e tem até duas casas decimais.
 **Justificativa:** não há o que reembolsar; o objetivo do sistema é reembolsar despesas, então não há motivo para declarar uma despesa zerada.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-002
 
 ### AMB-018 — Campos obrigatórios e formato de cada despesa
 
@@ -428,7 +644,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (1):** a falta da informação de nota é erro de entrada, não pode ser lida como "sem nota"; descrição e fornecedor são obrigatórios para o registro da despesa, sem eles não há como saber no que se gastou.
 **Decisão (2 — identificador):** `id` ausente, que não seja texto ou vazio é erro de formato da despesa, como os demais campos: só ela é recusada, e na saída ela é identificada pela posição na lista de despesas, contada a partir de 1 (ex.: "despesa nº 3: campo 'id' ausente"). Quando duas ou mais despesas têm o mesmo `id`, com conteúdo igual ou diferente, a primeira na ordem da entrada segue normalmente e as seguintes são recusadas com o motivo "id repetido: d-003". Esse caso é tratado por esta regra, não pela AMB-011, que compara despesas de ids diferentes.
 **Justificativa (2):** id ausente é o mesmo problema dos demais campos obrigatórios; id repetido segue o critério já adotado para duplicatas (AMB-011): a primeira segue e as próximas são recusadas.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-002, RN-003
 
 ### AMB-019 — Mais de um motivo de recusa na mesma despesa
 
@@ -443,7 +659,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (3):** erro de formato é erro de formato: a duplicata só é percebida ao olhar a outra despesa, e a primeira já terá sido apontada com formato errado; comparar dados malformados não traz informação confiável.
 **Decisão (3 — complemento: id repetido e erro de formato):** a regra acima vale só para duplicata. Id repetido (AMB-018) é outro problema — é erro do identificador, não do conteúdo — e é verificado sempre que o id está presente e é texto não vazio, mesmo que a despesa tenha erro de formato em outro campo. Exemplo: a despesa nº 2 tem id d-003 e valor −45,00; a nº 5 tem id d-003 e é um almoço de R$ 40,00 bem formatado. A nº 2 é recusada com "valor negativo: -45.00"; a nº 5 é recusada com "id repetido: d-003".
 **Justificativa (3 — complemento):** duplicata é a mesma despesa lançada duas vezes, e despesas com conteúdo diferente podem ser legítimas (dois cafés de mesmo valor, no mesmo lugar, no mesmo dia — AMB-011); já dois lançamentos com o mesmo identificador são erro do identificador, seja qual for o conteúdo.
-**Regra afetada:** RN a definir
+**Regra afetada:** RN-007, RN-006, RN-003
 
 
 ---
