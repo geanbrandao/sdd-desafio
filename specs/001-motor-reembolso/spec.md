@@ -113,6 +113,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** se o limiar de R$ 100,00 se compara com o valor de cada despesa, com o valor já limitado que será reembolsado, ou com uma soma de despesas (do dia na categoria, do dia em todas as categorias, ou do período).
 **Decisão:** o limiar de R$ 100,00 (AMB-004) é comparado com a soma de todas as despesas da mesma data, somando todas as categorias. Se essa soma passar de R$ 100,00, toda despesa daquela data precisa de nota fiscal, inclusive as de valor menor. Isto vale só para a exigência de nota; os limites de reembolso continuam por categoria (AMB-001).
 **Justificativa:** se a nota fosse exigida só por despesa ou por categoria, bastaria lançar vários valores abaixo de 100 para chegar ao limite sem nota; ao passar de 100 no dia, é preciso provar de onde veio o valor todo, não só o que passou.
+**Decisão (complemento — valor somado):** a soma da data usa os valores informados nas despesas, antes de qualquer teto de categoria (AMB-001, AMB-002), e só das despesas não recusadas individualmente (AMB-015). Exemplo: em 03/07, d-001 (R$ 72,50) e d-002 (R$ 38,00) somam R$ 110,50; a nota é obrigatória na data, mesmo que o reembolso de alimentação fique limitado a R$ 60,00.
+**Justificativa (complemento):** o que precisa ser comprovado é o valor todo que o colaborador gastou, não o que será reembolsado; se a soma usasse o valor limitado, um dia com R$ 300,00 de alimentação sem nota reembolsaria R$ 60,00 sem comprovação.
 **Regra afetada:** RN a definir
 
 ### AMB-006 — Consequência da falta de nota fiscal obrigatória
