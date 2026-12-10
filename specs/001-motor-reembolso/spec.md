@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.0 · **Status:** pronta para planejamento · **Última alteração:** 2026-12-10
+**Versão:** 1.1 · **Status:** pronta para planejamento · **Última alteração:** 2026-12-10
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui pode citar linguagem, biblioteca, classe, função ou estrutura de pasta.
@@ -61,6 +61,7 @@ e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 | `despesas[].valor` | número maior que zero, até duas casas decimais | valor gasto, em reais | sim (idem) |
 | `despesas[].tem_nota_fiscal` | verdadeiro ou falso | se a despesa tem nota fiscal | sim (idem) |
 
+Um campo presente com valor nulo conta como ausente (AMB-020).
 "Texto" é uma cadeia de caracteres; um número ou verdadeiro/falso no lugar de
 texto é tipo inválido. "Número" é um valor numérico; um texto como `"45,00"` é
 tipo inválido. Um valor tem até duas casas decimais quando, multiplicado por
@@ -210,7 +211,8 @@ A ordem em que as regras são aplicadas está no §8.
 **Regra:** antes de qualquer despesa ser analisada, a entrada é verificada na
 ordem abaixo. No primeiro item que falhar, a verificação para e a saída é a do
 §4.2, com `erro` igual à mensagem correspondente. Nenhuma despesa é processada.
-Dentro de um item, os campos são verificados na ordem em que aparecem. Valores
+Dentro de um item, os campos são verificados na ordem em que aparecem. Um
+campo com valor nulo conta como ausente (AMB-020). Valores
 citados nas mensagens aparecem como vieram na entrada.
 
 | # | Verificação | Mensagem quando falha |
@@ -230,12 +232,14 @@ citados nas mensagens aparecem como vieram na entrada.
 | 6 | `despesas` existe e é lista | `lista de despesas ausente` |
 | 7 | a lista tem ao menos uma despesa | `nenhuma despesa informada` |
 
-**Origem:** AMB-016; AMB-009 (complemento).
+**Origem:** AMB-016; AMB-009 (complemento); AMB-020.
 **Aceite:**
 - Competência `2026-07`, início `2026-06-25`, fim `2026-07-31` → saída `{"status": "entrada_invalida", "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"}`.
 - Competência `2026-07`, início `2026-07-20`, fim `2026-07-10` → `erro` = `período inválido: início 2026-07-20 posterior ao fim 2026-07-10`.
 - Entrada sem `colaborador` e sem `periodo` → `erro` = `colaborador ausente` (só o primeiro problema).
 - Colaborador com `nome: ""` → `erro` = `campo 'nome' inválido no colaborador`.
+- Colaborador com `nome: null` → `erro` = `campo 'nome' ausente no colaborador`.
+- `periodo: null` → `erro` = `período ausente`.
 - `despesas: []` → `erro` = `nenhuma despesa informada`.
 - Início `2026-02-31` → `erro` = `data de início inválida: 2026-02-31`.
 
@@ -243,7 +247,8 @@ citados nas mensagens aparecem como vieram na entrada.
 
 **Regra:** cada despesa é verificada campo a campo, na ordem da tabela. Todos os
 problemas encontrados viram motivos de recusa (RN-007), não só o primeiro. Um
-campo ausente nunca recebe valor assumido. Se a despesa não é um objeto, o
+campo ausente nunca recebe valor assumido; um campo com valor nulo conta como
+ausente (AMB-020). Se a despesa não é um objeto, o
 único motivo é `despesa_fora_do_formato`.
 
 | Campo | Válido quando | Motivos possíveis (código) |
@@ -257,13 +262,15 @@ campo ausente nunca recebe valor assumido. Se a despesa não é um objeto, o
 | `valor` | presente, número, maior que zero, até duas casas decimais | `campo_ausente`, `tipo_invalido`, `valor_negativo`, `valor_zero`, `valor_casas_decimais` (negativo e mais de duas casas podem ocorrer juntos, nessa ordem) |
 | `tem_nota_fiscal` | presente, verdadeiro ou falso | `campo_ausente`, `tipo_invalido` |
 
-**Origem:** AMB-012, AMB-014, AMB-017, AMB-018 (política omissa sobre formato).
+**Origem:** AMB-012, AMB-014, AMB-017, AMB-018 (política omissa sobre formato); AMB-020.
 **Aceite:**
 - d-009 (valor −45,00) → recusada com motivos `[valor_negativo]`; não abate nada.
 - d-011 (valor 33,333) → recusada com motivos `[valor_casas_decimais]`.
 - Valor 54.9 e valor 89 → válidos.
 - Despesa com `data: "2026-07-32"`, `valor: 0` e sem `tem_nota_fiscal` → motivos, nesta ordem: `data_invalida`, `valor_zero`, `campo_ausente` (tem_nota_fiscal).
 - Despesa com `valor: "45,00"` → `tipo_invalido` (valor).
+- Despesa com `tem_nota_fiscal: null` → `campo_ausente` ("campo 'tem_nota_fiscal' ausente"); não se assume "sem nota".
+- Despesa com `id: null` → `campo_ausente` (id); na saída, `id: null`.
 - Despesa com `valor: -45.333` → `valor_negativo`, `valor_casas_decimais`.
 - Despesa sem `id` na posição 3 → em `despesas_recusadas` com `posicao: 3`, `id: null`, motivo `campo_ausente` (id).
 
@@ -644,6 +651,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (3 — complemento):** duplicata é a mesma despesa lançada duas vezes, e despesas com conteúdo diferente podem ser legítimas (dois cafés de mesmo valor, no mesmo lugar, no mesmo dia — AMB-011); já dois lançamentos com o mesmo identificador são erro do identificador, seja qual for o conteúdo.
 **Regra afetada:** RN-007, RN-006, RN-003
 
+### AMB-020 — Campo presente com valor nulo
+
+**Tipo:** dado ausente
+**Texto original do RH:** (a política não define o formato da entrada)
+**O que não está claro:** a validação distingue campo ausente (a chave não existe) de campo com tipo inválido (a chave existe com tipo errado), na entrada inteira (AMB-016) e em cada despesa (AMB-018). Um campo que existe com valor nulo (ex.: `"tem_nota_fiscal": null`, ou `"nome": null` no colaborador) pode ser lido como ausente ou como tipo inválido, e o motivo e a mensagem da saída mudam conforme a leitura.
+**Decisão:** um campo presente com valor nulo conta como ausente, em qualquer ponto da entrada: no colaborador, no período, na lista de despesas e em cada campo de despesa. Recebe o mesmo motivo e a mesma mensagem de campo ausente. Exemplos: `"tem_nota_fiscal": null` → "campo 'tem_nota_fiscal' ausente"; `"nome": null` no colaborador → "campo 'nome' ausente no colaborador". Como qualquer campo ausente, nunca recebe valor assumido (AMB-018).
+**Justificativa:** nulo significa "não informado", e "ausente" diz ao colaborador exatamente o que falta corrigir; segue a mesma ideia da AMB-018, de que a falta da informação não é preenchida pelo sistema.
+**Regra afetada:** RN-001, RN-002
+
 
 ---
 
@@ -691,6 +707,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 35 | Categoria com acento | `alimentação` | recusada `categoria_nao_reconhecida` | RN-004 |
 | 36 | Categoria com espaços e maiúsculas | `" Hospedagem "` | reconhecida como `hospedagem` | RN-004 |
 | 37 | Categoria e período errados | `coworking` em 2026-04-15 | motivos `categoria_nao_reconhecida`, `fora_do_periodo` | RN-007 |
+| 38 | Campo com valor nulo na despesa | `tem_nota_fiscal: null` | recusada `campo_ausente` (tem_nota_fiscal) | RN-002 |
+| 39 | Campo com valor nulo no colaborador | `nome: null` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
 
 ## 8. Ordem de aplicação das regras
 
