@@ -227,6 +227,20 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **O que não está claro:** (1) o que o sistema entrega quando a entrada como um todo não pode ser processada — só um aviso de falha sem arquivo de saída, um arquivo de saída com o erro, ou os dois; (2) o que torna a entrada inteira inválida.
 **Decisão (1 — comportamento):** o sistema sempre gera o arquivo de saída. Quando a entrada inteira é inválida, a saída não traz nenhuma despesa processada e informa o que tornou a entrada inválida, com uma mensagem que identifica o problema e o dado recebido (ex.: "período inválido: início 2026-06-25 fora da competência 2026-07"). A validação para no primeiro problema encontrado: se houver mais de um, só o primeiro é informado. Não há outra forma de sinalizar a falha além do arquivo de saída.
 **Justificativa (1):** a saída fica padronizada — quem consome sempre lê o mesmo arquivo; parar no primeiro erro é suficiente, porque a entrada já está errada e precisa ser reenviada, mesmo que o usuário precise reenviar para descobrir o próximo erro.
+**Decisão (2 — o que torna a entrada inválida):** a entrada é verificada nesta ordem, e o primeiro item que falhar é o problema informado:
+
+| # | Verificação | Exemplo de mensagem |
+|---|---|---|
+| 1 | O arquivo é um JSON legível e a raiz é um objeto | "arquivo de entrada ilegível" |
+| 2 | `colaborador` existe | "colaborador ausente" |
+| 3 | `periodo` existe e tem `competencia`, `inicio` e `fim` | "período ausente" / "campo 'fim' ausente no período" |
+| 4 | `competencia` está no formato AAAA-MM; `inicio` e `fim` são datas reais no formato AAAA-MM-DD (ex.: 2026-02-31 é inválida) | "data de início inválida: 2026-02-31" |
+| 5 | Competência, início e fim batem (AMB-009, complemento) | "período inválido: início 2026-06-25 fora da competência 2026-07" |
+| 6 | `despesas` existe e é uma lista | "lista de despesas ausente" |
+| 7 | A lista de despesas tem pelo menos uma despesa | "nenhuma despesa informada" |
+
+Campos que não fazem parte do formato do exemplo são ignorados.
+**Justificativa (2):** sem saber quem é o colaborador não há a quem reembolsar, e uma solicitação sem nenhuma despesa não tem o que reembolsar; os demais itens são o contexto mínimo que as regras usam (período e lista).
 **Regra afetada:** RN a definir
 
 ### AMB-017 — Despesa com valor igual a zero
