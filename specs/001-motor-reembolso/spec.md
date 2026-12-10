@@ -201,8 +201,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** um valor assim indica erro de digitação (ex.: vírgula no lugar errado), e não cabe ao sistema arredondar algo que pode gerar um valor incorreto; entra no mesmo cenário de dado no formato errado.
 **Regra afetada:** RN a definir
 
-<A política tem no mínimo oito. Se você achou menos, releia
-`exemplos/despesas-exemplo.json` — cada item daquele arquivo existe por um motivo.>
+### AMB-015 — Despesas recusadas nas somas de limite e de nota fiscal
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** (a política não define a interação entre as regras)
+**O que não está claro:** se uma despesa recusada individualmente (fora do período — AMB-009; duplicata — AMB-011; erro de formato — AMB-012 e AMB-014; categoria não reconhecida — AMB-013) ainda conta na soma do limite diário (AMB-001) e na soma da data que define a exigência de nota (AMB-005).
+**Decisão:** despesa recusada individualmente não entra em nenhuma soma. Primeiro o sistema identifica as despesas recusadas por esses motivos; as somas de limite e de nota são feitas só com as despesas restantes. Exemplo: numa data com almoço de R$ 60,00 com nota e coworking de R$ 50,00 sem nota, o coworking é recusado pela categoria, a soma da data é R$ 60,00, nenhuma nota é exigida e o almoço reembolsa R$ 60,00.
+**Justificativa:** não faz sentido somar algo que foi recusado.
+**Regra afetada:** RN a definir
+
 
 ---
 
