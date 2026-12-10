@@ -732,8 +732,13 @@ exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 
 O sistema está pronto quando:
 
-- [ ] <critério verificável, sem ler código>
-- [ ] <...>
+- [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 472.10.
+- [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
+- [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**, e o nome do teste cita o ID da regra.
+- [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
+- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001).
+- [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
+- [ ] Nenhum valor reembolsável de grupo passa do limite da categoria (R$ 60,00, R$ 80,00, R$ 250,00) e nenhum é negativo.
 
 ## 10. O que fica em aberto
 
