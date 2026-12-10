@@ -149,7 +149,17 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Texto original do RH:** "Despesas devem ser lançadas dentro do período de competência."
 **O que não está claro:** a entrada não traz a data de lançamento, só a data da despesa; "lançada dentro do período" pode significar que a data da despesa está no período, que a despesa foi enviada na solicitação do período (qualquer data passada), ou que há um prazo de tolerância para despesas anteriores.
 **Decisão:** a data da despesa precisa estar dentro do período informado na entrada (entre início e fim); despesa com data fora do período é recusada. Exemplo: d-008 (15/04, competência julho) é recusada. O dia de início e o dia de fim estão dentro do período: no exemplo, vale de 01/07 a 31/07, o mês todo, e d-014 (31/07) é aceita.
-**Justificativa:** se não, não haveria limite para quando uma despesa pode ser lançada, sendo que todo mês abre um período novo; a despesa precisa ser lançada no mês de competência dela. O período inclui o mês todo, do dia 1 até o último dia do mês.
+**Justificativa:** se não, não haveria limite para quando uma despesa pode ser lançada, sendo que todo mês abre um período novo; a despesa precisa ser lançada no mês de competência dela.
+**Decisão (complemento — relação entre competência, início e fim):** os três campos do período são determinantes, nenhum é rótulo. A competência define o mês; início e fim definem o trecho válido dentro desse mês, que pode ser o mês inteiro ou só parte dele. A despesa é aceita quando sua data está entre início e fim, inclusive nas pontas. Se início ou fim cair fora do mês da competência, ou se início for posterior a fim, os campos não batem e a entrada inteira é inválida (tratamento de entrada inválida: AMB-016).
+
+| competência | início | fim | Resultado |
+|---|---|---|---|
+| 2026-07 | 2026-07-01 | 2026-07-31 | válido; aceita despesas de 01/07 a 31/07 (caso do exemplo) |
+| 2026-07 | 2026-07-01 | 2026-07-15 | válido; despesa de 20/07 é recusada por estar fora do período |
+| 2026-07 | 2026-06-25 | 2026-07-31 | entrada inválida: início fora do mês da competência |
+| 2026-07 | 2026-07-20 | 2026-07-10 | entrada inválida: início posterior ao fim |
+
+**Justificativa (complemento):** o sistema serve para lançar despesas de um mês, então a competência não é rótulo; início e fim dentro do mês permitem, no futuro, solicitações por quinzena ou por semana sem mudar a regra.
 **Regra afetada:** RN a definir
 
 ### AMB-010 — Despesas em fim de semana e feriado
