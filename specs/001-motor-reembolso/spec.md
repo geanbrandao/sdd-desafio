@@ -493,7 +493,7 @@ qualquer outro dia.
 **Tipo:** dado ausente / unidade de aplicação
 **Texto original do RH:** "Hospedagem tem limite de R$ 250 por diária."
 **O que não está claro:** a entrada não informa quantas diárias uma despesa de hospedagem cobre (ex.: d-010 "Hotel Rio - 2 diarias", R$ 480,00); o limite pode ser aplicado por despesa, pelo número de diárias lido da descrição, dividindo a despesa pelas datas que cobre, ou recusando hospedagem sem esse dado.
-**Decisão:** cada despesa de hospedagem conta como uma única diária, na data em que foi lançada. A descrição não é usada para inferir o número de diárias, e a entrada não ganha campo novo. Exemplo: d-010 (R$ 480,00) tem reembolso de R$ 250,00. Várias despesas de hospedagem na mesma data são somadas e respeitam um único teto de R$ 250,00 naquela data (mesma unidade da AMB-001).
+**Decisão:** cada despesa de hospedagem conta como uma única diária, na data da despesa. A descrição não é usada para inferir o número de diárias, e a entrada não ganha campo novo. Exemplo: d-010 (R$ 480,00) tem reembolso de R$ 250,00. Várias despesas de hospedagem na mesma data são somadas e respeitam um único teto de R$ 250,00 naquela data (mesma unidade da AMB-001).
 **Justificativa:** o formato de entrada, que não pode ser alterado, não traz o número de diárias, e é melhor considerar uma diária do que tentar extrair essa informação de um texto livre sem padrão; e uma diária corresponde a uma data, pois não é possível estar hospedado em dois lugares no mesmo dia.
 **Regra afetada:** RN-009
 
@@ -591,18 +591,7 @@ qualquer outro dia.
 **O que não está claro:** (1) o que o sistema entrega quando a entrada como um todo não pode ser processada — só um aviso de falha sem arquivo de saída, um arquivo de saída com o erro, ou os dois; (2) o que torna a entrada inteira inválida.
 **Decisão (1 — comportamento):** o sistema sempre gera o arquivo de saída. Quando a entrada inteira é inválida, a saída não traz nenhuma despesa processada e informa o que tornou a entrada inválida, com uma mensagem que identifica o problema e o dado recebido (ex.: "período inválido: início 2026-06-25 fora da competência 2026-07"). A validação para no primeiro problema encontrado: se houver mais de um, só o primeiro é informado. Não há outra forma de sinalizar a falha além do arquivo de saída.
 **Justificativa (1):** a saída fica padronizada — quem consome sempre lê o mesmo arquivo; parar no primeiro erro é suficiente, porque a entrada já está errada e precisa ser reenviada, mesmo que o usuário precise reenviar para descobrir o próximo erro.
-**Decisão (2 — o que torna a entrada inválida):** a entrada é verificada nesta ordem, e o primeiro item que falhar é o problema informado:
-
-| # | Verificação | Exemplo de mensagem |
-|---|---|---|
-| 1 | O arquivo é um JSON legível e a raiz é um objeto | "arquivo de entrada ilegível" |
-| 2 | `colaborador` existe e tem `id`, `nome` e `centro_custo`, todos texto não vazio | "colaborador ausente" / "campo 'nome' ausente no colaborador" |
-| 3 | `periodo` existe e tem `competencia`, `inicio` e `fim` | "período ausente" / "campo 'fim' ausente no período" |
-| 4 | `competencia` está no formato AAAA-MM; `inicio` e `fim` são datas reais no formato AAAA-MM-DD (ex.: 2026-02-31 é inválida) | "data de início inválida: 2026-02-31" |
-| 5 | Competência, início e fim batem (AMB-009, complemento) | "período inválido: início 2026-06-25 fora da competência 2026-07" |
-| 6 | `despesas` existe e é uma lista | "lista de despesas ausente" |
-| 7 | A lista de despesas tem pelo menos uma despesa | "nenhuma despesa informada" |
-
+**Decisão (2 — o que torna a entrada inválida):** a entrada é verificada na ordem e com as mensagens da tabela da RN-001; o primeiro item que falhar é o problema informado. Em resumo: o arquivo precisa ser legível; o colaborador, existir com `id`, `nome` e `centro_custo`; o período, existir com competência, início e fim válidos e coerentes entre si (AMB-009, complemento); e a lista de despesas, existir com pelo menos uma despesa.
 Campos que não fazem parte do formato do exemplo são ignorados.
 Os dados do colaborador só têm o formato verificado: o sistema não tem onde conferir se o identificador ou o centro de custo existem, e os três campos são repassados para a saída como vieram.
 **Justificativa (2):** sem saber quem é o colaborador não há a quem reembolsar, e uma solicitação sem nenhuma despesa não tem o que reembolsar; os demais itens são o contexto mínimo que as regras usam (período e lista).
@@ -727,7 +716,7 @@ O sistema está pronto quando:
 
 - [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 472.10.
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
-- [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**, e o nome do teste cita o ID da regra.
+- [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
 - [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
