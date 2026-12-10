@@ -253,6 +253,26 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** não há o que reembolsar; o objetivo do sistema é reembolsar despesas, então não há motivo para declarar uma despesa zerada.
 **Regra afetada:** RN a definir
 
+### AMB-018 — Campos obrigatórios e formato de cada despesa
+
+**Tipo:** dado ausente / fronteira
+**Texto original do RH:** (a política não define o formato das despesas)
+**O que não está claro:** (1) quais campos da despesa são obrigatórios e o que conta como formato inválido — em especial se `tem_nota_fiscal` ausente pode ser assumido como "sem nota" e se descrição e fornecedor podem vir vazios, já que nenhuma regra de cálculo os usa; (2) o que fazer com identificador ausente ou repetido.
+**Decisão (1 — campos e formato):** cada despesa é verificada conforme a tabela abaixo. Um campo fora do formato é erro de formato da despesa (AMB-012): só ela é recusada, com o motivo informado. Nenhum campo ausente recebe valor assumido.
+
+| Campo | Válido quando | Exemplo de motivo de recusa |
+|---|---|---|
+| (a despesa) | é um objeto | "despesa fora do formato" |
+| `data` | presente e é uma data real no formato AAAA-MM-DD | "data inválida: 2026-07-32" |
+| `categoria` | presente e é texto (o reconhecimento segue a AMB-013) | "campo 'categoria' ausente" |
+| `descricao` | presente e é texto não vazio | "campo 'descricao' ausente" |
+| `fornecedor` | presente e é texto não vazio | "campo 'fornecedor' ausente" |
+| `valor` | presente, é número, maior que zero e com até duas casas decimais (AMB-012, AMB-014, AMB-017) | "valor negativo: -45.00" |
+| `tem_nota_fiscal` | presente e é verdadeiro ou falso | "campo 'tem_nota_fiscal' ausente" |
+
+**Justificativa (1):** a falta da informação de nota é erro de entrada, não pode ser lida como "sem nota"; descrição e fornecedor são obrigatórios para o registro da despesa, sem eles não há como saber no que se gastou.
+**Regra afetada:** RN a definir
+
 
 ---
 
