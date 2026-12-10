@@ -36,19 +36,172 @@ e impede você de mover a trave depois.>
 
 ## 4. Entrada e saída
 
-**Entrada:** conforme `exemplos/despesas-exemplo.json`. Campos e significado:
+O sistema é acionado com um arquivo de entrada e um caminho de arquivo de saída
+(`calcular --input <entrada> --output <saída>`, interface fixa do desafio). Ele
+sempre grava o arquivo de saída (AMB-016).
+
+### 4.1 Entrada
+
+Formato de `exemplos/despesas-exemplo.json`. Validação: RN-001 (entrada inteira)
+e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 
 | Campo | Tipo | Significado | Obrigatório |
 |---|---|---|---|
-| | | | |
+| `colaborador` | objeto | quem pede o reembolso; repassado para a saída sem verificação de existência | sim (entrada inválida se faltar) |
+| `colaborador.id` | texto não vazio | identificador do colaborador | sim |
+| `colaborador.nome` | texto não vazio | nome do colaborador | sim |
+| `colaborador.centro_custo` | texto não vazio | centro de custo | sim |
+| `periodo` | objeto | período da solicitação (AMB-009) | sim |
+| `periodo.competencia` | texto AAAA-MM | mês da solicitação | sim |
+| `periodo.inicio` | texto AAAA-MM-DD, data real | primeiro dia válido, incluído; dentro do mês da competência | sim |
+| `periodo.fim` | texto AAAA-MM-DD, data real | último dia válido, incluído; dentro do mês da competência e não anterior ao início | sim |
+| `despesas` | lista com pelo menos uma despesa | despesas da solicitação, na ordem de lançamento | sim |
+| `despesas[].id` | texto não vazio, único na lista | identificador da despesa | sim (só a despesa é recusada se faltar) |
+| `despesas[].data` | texto AAAA-MM-DD, data real | data em que a despesa ocorreu | sim (idem) |
+| `despesas[].categoria` | texto | categoria; reconhecida após minúsculas e remoção de espaços nas pontas (AMB-013): `alimentacao`, `transporte_urbano` ou `hospedagem` | sim (idem) |
+| `despesas[].descricao` | texto não vazio | o que foi gasto | sim (idem) |
+| `despesas[].fornecedor` | texto não vazio | onde foi gasto | sim (idem) |
+| `despesas[].valor` | número maior que zero, até duas casas decimais | valor gasto, em reais | sim (idem) |
+| `despesas[].tem_nota_fiscal` | verdadeiro ou falso | se a despesa tem nota fiscal | sim (idem) |
 
-**Saída:** definida por mim. Estrutura e significado de cada campo:
+"Texto" é uma cadeia de caracteres; um número ou verdadeiro/falso no lugar de
+texto é tipo inválido. "Número" é um valor numérico; um texto como `"45,00"` é
+tipo inválido. Um valor tem até duas casas decimais quando, multiplicado por
+100, dá um número inteiro (54.9 e 89 são válidos; 33.333 não é).
+
+### 4.2 Saída — entrada inteira inválida (RN-001)
 
 | Campo | Tipo | Significado |
 |---|---|---|
-| | | |
+| `status` | texto | sempre `"entrada_invalida"` |
+| `erro` | texto | mensagem do primeiro problema encontrado, conforme a tabela da RN-001 |
 
-<Cole um exemplo de saída para uma entrada pequena. Vale mais que três parágrafos.>
+```json
+{
+  "status": "entrada_invalida",
+  "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"
+}
+```
+
+### 4.3 Saída — entrada válida
+
+O reembolso é informado por data e categoria, não por despesa (AMB-003). Cada
+despesa da entrada aparece exatamente uma vez: dentro de um grupo (se não foi
+recusada individualmente) ou em `despesas_recusadas`.
+
+| Campo | Tipo | Significado |
+|---|---|---|
+| `status` | texto | sempre `"processado"` |
+| `colaborador` | objeto | cópia de `colaborador` da entrada (`id`, `nome`, `centro_custo`) |
+| `periodo` | objeto | cópia de `periodo` da entrada (`competencia`, `inicio`, `fim`) |
+| `total_reembolsavel` | número | soma de `valor_reembolsavel` de todos os grupos (RN-012) |
+| `grupos` | lista | um item por data e categoria que tenha ao menos uma despesa não recusada individualmente; ordenado por data crescente e, na mesma data, na ordem `alimentacao`, `transporte_urbano`, `hospedagem` |
+| `grupos[].data` | texto AAAA-MM-DD | data do grupo |
+| `grupos[].categoria` | texto | categoria já normalizada |
+| `grupos[].despesas` | lista | despesas do grupo, na ordem da entrada, cada uma com `id`, `descricao`, `valor` e `tem_nota_fiscal` como vieram |
+| `grupos[].valor_informado` | número | soma dos valores das despesas do grupo |
+| `grupos[].limite` | número | limite diário da categoria: 60.00, 80.00 ou 250.00 (RN-009) |
+| `grupos[].valor_reembolsavel` | número | quanto o grupo reembolsa (RN-008, RN-009) |
+| `grupos[].situacao` | texto | `"integral"` (soma até o limite), `"parcial"` (soma acima do limite, reembolsa o limite) ou `"recusado"` (nota fiscal obrigatória ausente na data, reembolsa 0) |
+| `grupos[].justificativa` | texto | frase conforme a RN-011 |
+| `despesas_recusadas` | lista | despesas recusadas individualmente (RN-002 a RN-006), na ordem da entrada; lista vazia se não houver |
+| `despesas_recusadas[].posicao` | número inteiro | posição da despesa na lista de entrada, a partir de 1 |
+| `despesas_recusadas[].id` | texto ou nulo | `id` da despesa; nulo quando ausente ou inválido |
+| `despesas_recusadas[].motivos` | lista | todos os motivos de recusa (RN-007), cada um com `codigo` e `mensagem` conforme a tabela da RN-007 |
+
+Valores monetários na saída são números com até duas casas decimais e são
+comparados pelo valor (110.5 e 110.50 são iguais). Nas mensagens de texto,
+valores aparecem como `R$ 110,50`.
+
+**Exemplo — saída para `exemplos/despesas-exemplo.json`:**
+
+```json
+{
+  "status": "processado",
+  "colaborador": { "id": "c-0417", "nome": "Marina Volpi", "centro_custo": "CC-ENG-PLATAFORMA" },
+  "periodo": { "competencia": "2026-07", "inicio": "2026-07-01", "fim": "2026-07-31" },
+  "total_reembolsavel": 472.10,
+  "grupos": [
+    {
+      "data": "2026-07-03", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "d-001", "descricao": "Almoco com cliente", "valor": 72.50, "tem_nota_fiscal": true },
+        { "id": "d-002", "descricao": "Jantar apos reuniao", "valor": 38.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 110.50, "limite": 60.00, "valor_reembolsavel": 60.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 110,50 acima do limite de R$ 60,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-06", "categoria": "transporte_urbano",
+      "despesas": [
+        { "id": "d-003", "descricao": "Corrida aeroporto", "valor": 100.00, "tem_nota_fiscal": false },
+        { "id": "d-004", "descricao": "Corrida hotel", "valor": 100.01, "tem_nota_fiscal": false }
+      ],
+      "valor_informado": 200.01, "limite": 80.00, "valor_reembolsavel": 0.00,
+      "situacao": "recusado",
+      "justificativa": "nota fiscal obrigatória na data 2026-07-06 (soma da data R$ 200,01 acima de R$ 100,00) e ausente em: d-003, d-004"
+    },
+    {
+      "data": "2026-07-09", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "d-006", "descricao": "Almoco", "valor": 54.90, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 54.90, "limite": 60.00, "valor_reembolsavel": 54.90,
+      "situacao": "integral",
+      "justificativa": "soma R$ 54,90 dentro do limite de R$ 60,00"
+    },
+    {
+      "data": "2026-07-14", "categoria": "hospedagem",
+      "despesas": [
+        { "id": "d-010", "descricao": "Hotel Rio - 2 diarias", "valor": 480.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 480.00, "limite": 250.00, "valor_reembolsavel": 250.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 480,00 acima do limite de R$ 250,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-18", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "d-012", "descricao": "Almoco de sabado - plantao", "valor": 47.20, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 47.20, "limite": 60.00, "valor_reembolsavel": 47.20,
+      "situacao": "integral",
+      "justificativa": "soma R$ 47,20 dentro do limite de R$ 60,00"
+    },
+    {
+      "data": "2026-07-22", "categoria": "hospedagem",
+      "despesas": [
+        { "id": "d-013", "descricao": "Airbnb 3 noites", "valor": 690.00, "tem_nota_fiscal": false }
+      ],
+      "valor_informado": 690.00, "limite": 250.00, "valor_reembolsavel": 0.00,
+      "situacao": "recusado",
+      "justificativa": "nota fiscal obrigatória na data 2026-07-22 (soma da data R$ 690,00 acima de R$ 100,00) e ausente em: d-013"
+    },
+    {
+      "data": "2026-07-31", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "d-014", "descricao": "Jantar de encerramento", "valor": 61.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 61.00, "limite": 60.00, "valor_reembolsavel": 60.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 61,00 acima do limite de R$ 60,00; reembolsado o limite"
+    }
+  ],
+  "despesas_recusadas": [
+    { "posicao": 5, "id": "d-005", "motivos": [
+      { "codigo": "categoria_nao_reconhecida", "mensagem": "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem" } ] },
+    { "posicao": 7, "id": "d-007", "motivos": [
+      { "codigo": "duplicata", "mensagem": "duplicata de d-006" } ] },
+    { "posicao": 8, "id": "d-008", "motivos": [
+      { "codigo": "fora_do_periodo", "mensagem": "data 2026-04-15 fora do período 2026-07-01 a 2026-07-31" } ] },
+    { "posicao": 9, "id": "d-009", "motivos": [
+      { "codigo": "valor_negativo", "mensagem": "valor negativo" } ] },
+    { "posicao": 11, "id": "d-011", "motivos": [
+      { "codigo": "valor_casas_decimais", "mensagem": "valor com mais de duas casas decimais" } ] }
+  ]
+}
+```
 
 ## 5. Regras de negócio
 
