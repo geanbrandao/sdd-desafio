@@ -232,7 +232,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | # | Verificação | Exemplo de mensagem |
 |---|---|---|
 | 1 | O arquivo é um JSON legível e a raiz é um objeto | "arquivo de entrada ilegível" |
-| 2 | `colaborador` existe | "colaborador ausente" |
+| 2 | `colaborador` existe e tem `id`, `nome` e `centro_custo`, todos texto não vazio | "colaborador ausente" / "campo 'nome' ausente no colaborador" |
 | 3 | `periodo` existe e tem `competencia`, `inicio` e `fim` | "período ausente" / "campo 'fim' ausente no período" |
 | 4 | `competencia` está no formato AAAA-MM; `inicio` e `fim` são datas reais no formato AAAA-MM-DD (ex.: 2026-02-31 é inválida) | "data de início inválida: 2026-02-31" |
 | 5 | Competência, início e fim batem (AMB-009, complemento) | "período inválido: início 2026-06-25 fora da competência 2026-07" |
@@ -240,6 +240,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | 7 | A lista de despesas tem pelo menos uma despesa | "nenhuma despesa informada" |
 
 Campos que não fazem parte do formato do exemplo são ignorados.
+Os dados do colaborador só têm o formato verificado: o sistema não tem onde conferir se o identificador ou o centro de custo existem, e os três campos são repassados para a saída como vieram.
 **Justificativa (2):** sem saber quem é o colaborador não há a quem reembolsar, e uma solicitação sem nenhuma despesa não tem o que reembolsar; os demais itens são o contexto mínimo que as regras usam (período e lista).
 **Regra afetada:** RN a definir
 
