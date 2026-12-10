@@ -21,9 +21,6 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
 
 ## 3. Fora de escopo
 
-<Lista explícita. Este bloco vale ponto: ele impede o agente de inventar feature
-e impede você de mover a trave depois.>
-
 - **Não analisa gastos nem sugere limites.** O sistema não levanta dados de
   gasto real para justificar aumento ou corte dos limites da política. Ele só
   garante que toda despesa enviada apareça na saída (inclusive recusadas e
@@ -434,10 +431,6 @@ qualquer outro dia.
 ---
 
 ## 6. Ambiguidades identificadas e decisões
-
-> **Esta seção é o coração da spec e vale a maior parte dos 25 pontos do critério 1.**
-> Uma ambiguidade que você resolveu no código sem registrar aqui conta como
-> não resolvida.
 
 ### AMB-001 — Unidade do limite diário de alimentação e transporte
 
