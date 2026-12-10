@@ -667,14 +667,66 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 
 ## 7. Casos de borda
 
-| Caso | Entrada | Comportamento esperado | Regra |
-|---|---|---|---|
-| | | | |
+Salvo indicação, período 2026-07-01 a 2026-07-31 (competência 2026-07) e
+despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
+
+| # | Caso | Entrada | Comportamento esperado | Regra |
+|---|---|---|---|---|
+| 1 | Nota fiscal em exatamente R$ 100,00 | só transporte R$ 100,00 sem nota na data | nota não exigida; grupo `parcial`, R$ 80,00 | RN-008, RN-009 |
+| 2 | Nota fiscal em R$ 100,01 | só transporte R$ 100,01 sem nota na data | grupo `recusado`, R$ 0,00 | RN-008 |
+| 3 | Soma da data cruza categorias | alimentação R$ 50,00 com nota + transporte R$ 60,00 sem nota na mesma data | soma R$ 110,00; os dois grupos `recusado`, R$ 0,00 | RN-008 |
+| 4 | Soma da data usa valor informado | alimentação R$ 72,50 + R$ 38,00, ambas sem nota | soma R$ 110,50 (não R$ 60,00); grupo `recusado` | RN-008 |
+| 5 | Recusada não entra na soma | almoço R$ 60,00 com nota + coworking R$ 50,00 sem nota | coworking recusado; soma R$ 60,00; almoço `integral` R$ 60,00 | RN-007 |
+| 6 | Soma exatamente no limite | alimentação R$ 60,00 | `integral`, R$ 60,00 | RN-009 |
+| 7 | Vários itens acima do limite | almoços R$ 40,00 + R$ 30,00 | `parcial`, R$ 60,00; nenhum recusado | RN-009 |
+| 8 | Hospedagem de várias diárias | hospedagem R$ 480,00, "2 diarias" | `parcial`, R$ 250,00 | RN-009 |
+| 9 | Duas hospedagens na mesma data | R$ 200,00 + R$ 100,00 | um grupo `parcial`, R$ 250,00 | RN-009 |
+| 10 | Viagem não amplia limite | hospedagem R$ 200,00 + alimentação R$ 85,00 na data | alimentação R$ 60,00 | RN-010 |
+| 11 | Fim de semana | alimentação R$ 47,20 em 2026-07-18 (sábado) | `integral`, R$ 47,20 | RN-013 |
+| 12 | Último dia do período | alimentação em 2026-07-31 | aceita pelo período | RN-005 |
+| 13 | Sub-período do mês | período 2026-07-01 a 2026-07-15; despesa em 2026-07-20 | recusada `fora_do_periodo` | RN-005 |
+| 14 | Período que não bate com a competência | competência 2026-07, início 2026-06-25 | `entrada_invalida`: "período inválido: início 2026-06-25 fora da competência 2026-07" | RN-001 |
+| 15 | Início depois do fim | início 2026-07-20, fim 2026-07-10 | `entrada_invalida`: "período inválido: início 2026-07-20 posterior ao fim 2026-07-10" | RN-001 |
+| 16 | Vários erros na entrada inteira | sem `colaborador` e sem `periodo` | `entrada_invalida`: "colaborador ausente" (só o primeiro) | RN-001 |
+| 17 | Lista de despesas vazia | `despesas: []` | `entrada_invalida`: "nenhuma despesa informada" | RN-001 |
+| 18 | Arquivo ilegível | arquivo que não é JSON | `entrada_invalida`: "arquivo de entrada ilegível" | RN-001 |
+| 19 | Valor zero | valor 0 | recusada `valor_zero` | RN-002 |
+| 20 | Valor negativo (estorno) | valor −45,00 | recusada `valor_negativo`; não abate nada | RN-002 |
+| 21 | Mais de duas casas decimais | valor 33,333 | recusada `valor_casas_decimais`, sem arredondar | RN-002 |
+| 22 | Valor como texto | valor `"45,00"` | recusada `tipo_invalido` (valor) | RN-002 |
+| 23 | Nota fiscal ausente | sem `tem_nota_fiscal` | recusada `campo_ausente`; não se assume "sem nota" | RN-002 |
+| 24 | Data inexistente | data 2026-02-30 | recusada `data_invalida`; período não verificado | RN-002, RN-007 |
+| 25 | Vários erros na mesma despesa | data 2026-07-32, valor 0, sem `tem_nota_fiscal` | motivos `data_invalida`, `valor_zero`, `campo_ausente`, nessa ordem | RN-002, RN-007 |
+| 26 | Id ausente | despesa na posição 3 sem `id` | recusada; `posicao: 3`, `id: null`, `campo_ausente` | RN-002 |
+| 27 | Id repetido com conteúdo diferente | nº 2 `d-003` com valor −45,00; nº 5 `d-003` almoço R$ 40,00 | nº 2 `valor_negativo`; nº 5 `id_repetido` | RN-003 |
+| 28 | Id repetido com conteúdo igual | duas despesas idênticas com o mesmo `id` | a segunda `id_repetido`, não `duplicata` | RN-003, RN-006 |
+| 29 | Duplicata | duas despesas iguais exceto `id` | a primeira segue; a segunda `duplicata de <id>` | RN-006 |
+| 30 | Duplicata com caixa diferente na categoria | `alimentacao` / `ALIMENTACAO ` | duplicatas | RN-006 |
+| 31 | Duplicata com valor escrito diferente | 45 / 45.00 | duplicatas | RN-006 |
+| 32 | Descrição com caixa diferente | `Almoco` / `almoco` | não são duplicatas | RN-006 |
+| 33 | Duplicatas com erro de formato | duas iguais com valor −45,00 | ambas só `valor_negativo` | RN-006 |
+| 34 | Duplicata fora do período | duas iguais exceto `id`, data 2026-04-15 | primeira `fora_do_periodo`; segunda `fora_do_periodo`, `duplicata` | RN-006, RN-007 |
+| 35 | Categoria com acento | `alimentação` | recusada `categoria_nao_reconhecida` | RN-004 |
+| 36 | Categoria com espaços e maiúsculas | `" Hospedagem "` | reconhecida como `hospedagem` | RN-004 |
+| 37 | Categoria e período errados | `coworking` em 2026-04-15 | motivos `categoria_nao_reconhecida`, `fora_do_periodo` | RN-007 |
 
 ## 8. Ordem de aplicação das regras
 
-<Quando duas regras incidem sobre a mesma despesa, qual vale primeiro? A ordem
-muda o resultado. Declarar isso separa spec boa de spec média.>
+As regras são aplicadas nesta ordem. A ordem muda o resultado: por exemplo, a
+recusa individual (passos 2–6) vem antes das somas (passos 8–9), então uma
+despesa recusada nunca pesa no limite nem na exigência de nota (AMB-015); e a
+exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
+
+1. **Entrada inteira (RN-001).** Se falhar, a saída é o erro e nada mais é feito.
+2. **Formato de cada despesa (RN-002).** Todos os erros de formato da despesa.
+3. **Id repetido (RN-003).** Para todas as despesas com `id` válido, com ou sem erro de formato.
+4. **Categoria (RN-004).** Normalização e reconhecimento, para toda despesa com `categoria` texto.
+5. **Período (RN-005).** Para toda despesa com data válida.
+6. **Duplicatas (RN-006).** Só entre despesas sem erro de formato, com categoria e valor normalizados, independente dos passos 3 a 5.
+7. **Recusa individual (RN-007).** Despesa com qualquer motivo dos passos 2–6 é recusada, com todos os motivos, e sai das somas.
+8. **Nota fiscal por data (RN-008).** Com as despesas restantes: soma da data (todas as categorias, valores informados); se passar de R$ 100,00 e faltar nota em alguma, todos os grupos da data ficam `recusado`.
+9. **Limite por data e categoria (RN-009, RN-010).** Para os grupos não recusados no passo 8: `integral` ou `parcial`, sem ampliação de viagem; o dia da semana não importa (RN-013).
+10. **Saída (RN-011, RN-012).** Justificativas, total e montagem da saída do §4.3.
 
 ## 9. Critérios de aceite
 
