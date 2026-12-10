@@ -220,6 +220,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Justificativa:** não faz sentido somar algo que foi recusado.
 **Regra afetada:** RN a definir
 
+### AMB-016 — Entrada inteira inválida
+
+**Tipo:** dado ausente
+**Texto original do RH:** (a política não trata de entrada malformada)
+**O que não está claro:** (1) o que o sistema entrega quando a entrada como um todo não pode ser processada — só um aviso de falha sem arquivo de saída, um arquivo de saída com o erro, ou os dois; (2) o que torna a entrada inteira inválida.
+**Decisão (1 — comportamento):** o sistema sempre gera o arquivo de saída. Quando a entrada inteira é inválida, a saída não traz nenhuma despesa processada e informa o que tornou a entrada inválida, com uma mensagem que identifica o problema e o dado recebido (ex.: "período inválido: início 2026-06-25 fora da competência 2026-07"). A validação para no primeiro problema encontrado: se houver mais de um, só o primeiro é informado. Não há outra forma de sinalizar a falha além do arquivo de saída.
+**Justificativa (1):** a saída fica padronizada — quem consome sempre lê o mesmo arquivo; parar no primeiro erro é suficiente, porque a entrada já está errada e precisa ser reenviada, mesmo que o usuário precise reenviar para descobrir o próximo erro.
+**Regra afetada:** RN a definir
+
 ### AMB-017 — Despesa com valor igual a zero
 
 **Tipo:** fronteira
