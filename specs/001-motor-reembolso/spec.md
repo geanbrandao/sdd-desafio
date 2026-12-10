@@ -275,6 +275,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (2):** id ausente é o mesmo problema dos demais campos obrigatórios; id repetido segue o critério já adotado para duplicatas (AMB-011): a primeira segue e as próximas são recusadas.
 **Regra afetada:** RN a definir
 
+### AMB-019 — Mais de um motivo de recusa na mesma despesa
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** (a política não define a interação entre as regras)
+**O que não está claro:** (1) quando uma despesa tem mais de um motivo de recusa individual — erro de formato (AMB-012, AMB-014, AMB-017, AMB-018, inclusive vários campos errados), id repetido (AMB-018), categoria não reconhecida (AMB-013), fora do período (AMB-009) e duplicata (AMB-011) — se a saída mostra todos, só o primeiro por uma ordem fixa, ou um principal com os demais como complemento. Uma duplicata tem todos os campos iguais aos da original, então sempre herda os problemas dela (ex.: cópia de uma despesa de abril com valor −45,00 está fora do período, tem valor negativo e é duplicata).
+**Decisão (1 — motivos múltiplos):** a despesa é analisada por inteiro e a saída mostra todos os motivos de recusa individual que ela tem, não só o primeiro. Os motivos aparecem sempre nesta ordem: erros de formato (na ordem dos campos da tabela da AMB-018), id repetido, categoria não reconhecida, fora do período, duplicata. Uma verificação que depende de um campo ausente ou inválido não é feita (ex.: com data inválida, não se verifica se a despesa está no período); o problema daquele campo já aparece como erro de formato.
+**Justificativa (1):** diferente da entrada inteira (AMB-016), aqui a despesa já foi analisada toda; mostrar só o primeiro erro obrigaria o colaborador a reenviar várias vezes para descobrir os demais, e com várias despesas mal formatadas isso se multiplica.
+**Regra afetada:** RN a definir
+
 
 ---
 
