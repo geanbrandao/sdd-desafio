@@ -271,6 +271,8 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 | `tem_nota_fiscal` | presente e é verdadeiro ou falso | "campo 'tem_nota_fiscal' ausente" |
 
 **Justificativa (1):** a falta da informação de nota é erro de entrada, não pode ser lida como "sem nota"; descrição e fornecedor são obrigatórios para o registro da despesa, sem eles não há como saber no que se gastou.
+**Decisão (2 — identificador):** `id` ausente, que não seja texto ou vazio é erro de formato da despesa, como os demais campos: só ela é recusada, e na saída ela é identificada pela posição na lista de despesas, contada a partir de 1 (ex.: "despesa nº 3: campo 'id' ausente"). Quando duas ou mais despesas têm o mesmo `id`, com conteúdo igual ou diferente, a primeira na ordem da entrada segue normalmente e as seguintes são recusadas com o motivo "id repetido: d-003". Esse caso é tratado por esta regra, não pela AMB-011, que compara despesas de ids diferentes.
+**Justificativa (2):** id ausente é o mesmo problema dos demais campos obrigatórios; id repetido segue o critério já adotado para duplicatas (AMB-011): a primeira segue e as próximas são recusadas.
 **Regra afetada:** RN a definir
 
 
