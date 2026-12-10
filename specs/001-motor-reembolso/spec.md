@@ -62,7 +62,8 @@ e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 | `despesas[].tem_nota_fiscal` | verdadeiro ou falso | se a despesa tem nota fiscal | sim (idem) |
 
 Um campo presente com valor nulo conta como ausente (AMB-020). Um texto formado
-só por espaços conta como vazio (AMB-021).
+só por espaços conta como vazio (AMB-021). Em toda a spec, "espaço" é qualquer
+caractere em branco: espaço, tabulação, quebra de linha e similares (AMB-021).
 "Texto" é uma cadeia de caracteres; um número ou verdadeiro/falso no lugar de
 texto é tipo inválido. "Número" é um valor numérico; um texto como `"45,00"` é
 tipo inválido. Um valor tem até duas casas decimais quando, multiplicado por
@@ -276,6 +277,7 @@ Os valores seguem na saída e nas comparações exatamente como vieram. Se a des
 - Despesa com `tem_nota_fiscal: null` → `campo_ausente` ("campo 'tem_nota_fiscal' ausente"); não se assume "sem nota".
 - Despesa com `id: null` → `campo_ausente` (id); na saída, `id: null`.
 - Despesa com `descricao: "   "` → `campo_vazio` ("campo 'descricao' vazio").
+- Despesa com `fornecedor: "\t\n"` (só tabulação e quebra de linha) → `campo_vazio` (fornecedor).
 - Despesa com `id: "  "` → `campo_vazio` (id); na saída, `id: null`; não participa da verificação de id repetido (RN-003).
 - Despesa com `valor: -45.333` → `valor_negativo`, `valor_casas_decimais`.
 - Despesa sem `id` na posição 3 → em `despesas_recusadas` com `posicao: 3`, `id: null`, motivo `campo_ausente` (id).
@@ -295,14 +297,16 @@ conteúdo igual ou diferente.
 ### RN-004 — Categoria reconhecida
 
 **Regra:** a categoria é convertida para minúsculas e tem os espaços do início e
-do fim removidos; nenhuma outra conversão é feita. Se o resultado não for
+do fim removidos (qualquer caractere em branco, AMB-021); nenhuma outra
+conversão é feita. Se o resultado não for
 `alimentacao`, `transporte_urbano` ou `hospedagem`, a despesa é recusada com o
 motivo `categoria_nao_reconhecida`. A categoria normalizada é a usada em todas
 as regras seguintes e na saída.
-**Origem:** política do RH, item 9; AMB-013.
+**Origem:** política do RH, item 9; AMB-013; AMB-021 (complemento).
 **Aceite:**
 - d-014 (`ALIMENTACAO`, R$ 61,00) → grupo `alimentacao` de 31/07, reembolsa R$ 60,00.
 - `" Hospedagem "` → reconhecida como `hospedagem`.
+- `"alimentacao\n"` (quebra de linha no fim) e `"\talimentacao"` (tabulação no início) → reconhecidas como `alimentacao`.
 - `alimentação` (com acento) → recusada: "categoria 'alimentação' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
 - d-005 (`coworking`) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
 
@@ -577,6 +581,7 @@ qualquer outro dia.
 **Justificativa (1):** normalizar maiúsculas e espaços evita problemas; converter caracteres exigiria decidir que "ç" e "c" são a mesma coisa, o que não é seguro com caracteres especiais ou de outras línguas — a categoria deve seguir um formato fixo.
 **Decisão (2 — categoria não reconhecida):** uma despesa cuja categoria, após a normalização, não é `alimentacao`, `transporte_urbano` nem `hospedagem` é recusada. O sistema não distingue categoria fora da política de categoria escrita fora do formato: em ambos os casos o motivo é um só e informa a categoria recebida e as categorias aceitas. Exemplo: d-005 é recusada com o motivo "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
 **Justificativa (2):** é o melhor formato de saída para o usuário e, pensando numa interface futura, já gera uma mensagem de erro bem formatada.
+**Complemento:** "espaço", na remoção das pontas, é qualquer caractere em branco (AMB-021, complemento).
 **Regra afetada:** RN-004
 
 ### AMB-014 — Valor com mais de duas casas decimais
@@ -673,7 +678,9 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **O que não está claro:** os campos de texto obrigatórios precisam ser "texto não vazio" (`id`, `descricao`, `fornecedor` da despesa — AMB-018; `id`, `nome`, `centro_custo` do colaborador — AMB-016), mas não está dito se um texto só com espaços (ex.: `"descricao": "   "`) é vazio ou é um texto válido.
 **Decisão:** um texto formado só por espaços conta como vazio, com o mesmo motivo e a mesma mensagem de campo vazio. Desconsiderar os espaços serve só para decidir se o campo está vazio: o valor não é alterado, aparece na saída e é comparado (duplicatas — AMB-019; id repetido — AMB-018) exatamente como veio. Exemplos: `"descricao": "   "` → "campo 'descricao' vazio"; colaborador com `"nome": " "` → "campo 'nome' inválido no colaborador".
 **Justificativa:** texto só com espaços não informa nada; uma descrição em branco não diz no que se gastou, que é o motivo de a descrição ser obrigatória (AMB-018).
-**Regra afetada:** RN-001, RN-002
+**Decisão (complemento — o que é "espaço"):** "espaço" é qualquer caractere em branco — espaço, tabulação, quebra de linha e similares — e não só o caractere de espaço comum. Vale para esta regra e para a remoção de espaços nas pontas da categoria (AMB-013). Exemplos: `"fornecedor": "\t\n"` → "campo 'fornecedor' vazio"; `"categoria": "alimentacao\n"` → reconhecida como `alimentacao`.
+**Justificativa (complemento):** o campo precisa ter conteúdo; linha em branco ou tabulação não é conteúdo, assim como o espaço comum não é.
+**Regra afetada:** RN-001, RN-002, RN-004
 
 
 ---
@@ -726,6 +733,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 39 | Campo com valor nulo no colaborador | `nome: null` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
 | 40 | Texto só com espaços na despesa | `descricao: "   "` | recusada `campo_vazio` (descricao) | RN-002 |
 | 41 | Texto só com espaços no colaborador | `nome: " "` | `entrada_invalida`: "campo 'nome' inválido no colaborador" | RN-001 |
+| 42 | Texto só com tabulação e quebra de linha | `fornecedor: "\t\n"` | recusada `campo_vazio` (fornecedor) | RN-002 |
+| 43 | Categoria com quebra de linha na ponta | `"alimentacao\n"` | reconhecida como `alimentacao` | RN-004 |
 
 ## 8. Ordem de aplicação das regras
 

@@ -10,6 +10,31 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-003 — "Espaço" é qualquer caractere em branco (AMB-021, complemento) · `2026-12-10`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "espaço" não era
+definido nem na regra de texto vazio (AMB-021) nem na normalização da categoria
+(AMB-013/RN-004).
+
+**O que mudou na spec:** AMB-021 ganha o complemento (de: "espaço" indefinido →
+para: espaço, tabulação, quebra de linha e similares). AMB-013 ganha nota de
+complemento; RN-004 e §4.1 citam a definição; Aceites da RN-002 e RN-004 e casos
+42 e 43 do §7.
+
+**Por quê:** o campo precisa ter conteúdo; linha em branco ou tabulação não é
+conteúdo. Alternativa descartada: só o caractere de espaço comum.
+
+**O que isso invalidou:** nada implementado ainda. Categoria com tabulação ou
+quebra de linha nas pontas, que numa leitura literal seria recusada, agora é
+reconhecida; texto só com esses caracteres agora é vazio.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); as tasks de RN-002 e
+RN-004 devem incluir os casos 42 e 43 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-002 — Texto só com espaços conta como vazio (AMB-021) · `2026-12-10`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "texto não vazio"
