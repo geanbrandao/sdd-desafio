@@ -15,7 +15,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 00 | Exploração do desafio e definição do fluxo (sessão inicial, sem orquestração) | — | — (conversa livre) | Fluxo de orquestração declarada definido | `55d1031` |
 | ORQ | Sessão orquestradora: configura o fluxo e despacha as sessões do Dia 1 | — | ver `docs/sessions/00-exploracao-e-fluxo.md` (final) | `CLAUDE.md` e este arquivo criados | `981716c` |
 | 01 | Levantar as ambiguidades da política; o usuário decide cada uma | — (pré-tasks) | [P-01](#p-01--ambiguidades-da-política) | 15 ambiguidades decididas (AMB-001..015), 2 itens de fora de escopo no §3, riscos e limitações de entrada no §10. Na conferência, a orquestradora achou 6 pontos de negócio sem decisão, que viraram pauta da 02 | `5df5e9f`..`53ed047` (14 commits `docs(spec)`, 1 `docs:` no `CLAUDE.md`), export `602a24f` |
-| 02 | Decidir os pontos pendentes e escrever o restante da spec (§1–§5, §7–§9) | — (pré-tasks) | [P-02](#p-02--spec-completa) | _pendente_ | _pendente_ |
+| 02 | Decidir os pontos pendentes e escrever o restante da spec (§1–§5, §7–§9) | — (pré-tasks) | [P-02](#p-02--spec-completa) | Os 6 pontos pendentes foram decididos: AMB-016..019 e complementos das AMB-005 e 009. Spec completa: RN-001..013, schema de saída com o exemplo inteiro (total 472,10), 37 casos de borda, ordem de aplicação em 10 passos, 7 critérios de aceite. As 14 despesas foram conferidas à mão. A spec v1.0 fica como base: daqui em diante, toda mudança entra no `DECISIONS.md` | `b21e637`..`4a37358` (17 commits `docs(spec)`), export `11f31a0` |
+| 03 | Revisão adversarial da spec v1.0 | — (pré-tasks) | [P-03](#p-03--revisão-adversarial-da-spec) | _pendente_ | _pendente_ |
 
 ## Sequência planejada — Dia 1
 
@@ -94,4 +95,31 @@ decide sou eu.
    ou de um caso no §7. Liste o resultado esperado de cada uma.
 4. Um commit docs(spec) por bloco coerente. Me lembre do /export
    docs/sessions/02-spec-completa.md e do commit docs(sessions).
+```
+
+### P-03 — Revisão adversarial da spec
+
+```
+Leia CLAUDE.md, DESAFIO.md (seção "A política de reembolso"), RUBRICA.md
+(critério 1), exemplos/despesas-exemplo.json e specs/001-motor-reembolso/spec.md.
+Não leia docs/sessions/ nem docs/ORQUESTRACAO.md.
+
+Papel: você é um desenvolvedor que nunca viu o projeto e vai implementar só com a
+spec. Seu trabalho é achar onde ela não basta. Não corrija nada ainda.
+
+1. Procure e liste, citando seção/ID:
+   - entradas para as quais duas pessoas lendo a spec dariam saídas diferentes;
+   - contradições entre AMB, RN, §4, §7 e §8;
+   - casos de dados plausíveis que nenhuma regra cobre;
+   - solução técnica vazada (linguagem, biblioteca, estrutura) e resto de template;
+   - lacunas no §3 (fora de escopo).
+   Para cada achado: o trecho, o problema, um exemplo concreto de entrada e as
+   leituras possíveis. Classifique como bloqueante (muda a saída) ou cosmético.
+2. Me apresente os achados em blocos. Os de negócio, quem decide sou eu; os
+   cosméticos você corrige se eu aprovar.
+3. A spec v1.0 é a base: toda mudança de regra ganha uma entrada em
+   specs/001-motor-reembolso/DECISIONS.md (gatilho: revisão adversarial) e a
+   versão sobe para 1.1. Apague as entradas de exemplo do template no DECISIONS.md.
+4. Commits docs(spec) por decisão ou bloco. Me lembre do /export
+   docs/sessions/03-revisao-spec.md e do commit docs(sessions).
 ```
