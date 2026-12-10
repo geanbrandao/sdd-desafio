@@ -634,15 +634,16 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 | Campo | Válido quando | Exemplo de motivo de recusa |
 |---|---|---|
 | (a despesa) | é um objeto | "despesa fora do formato" |
+| `id` | presente e é texto não vazio (decisão 2) | "campo 'id' ausente" |
 | `data` | presente e é uma data real no formato AAAA-MM-DD | "data inválida: 2026-07-32" |
 | `categoria` | presente e é texto (o reconhecimento segue a AMB-013) | "campo 'categoria' ausente" |
 | `descricao` | presente e é texto não vazio | "campo 'descricao' ausente" |
 | `fornecedor` | presente e é texto não vazio | "campo 'fornecedor' ausente" |
-| `valor` | presente, é número, maior que zero e com até duas casas decimais (AMB-012, AMB-014, AMB-017) | "valor negativo: -45.00" |
+| `valor` | presente, é número, maior que zero e com até duas casas decimais (AMB-012, AMB-014, AMB-017) | "valor negativo" |
 | `tem_nota_fiscal` | presente e é verdadeiro ou falso | "campo 'tem_nota_fiscal' ausente" |
 
 **Justificativa (1):** a falta da informação de nota é erro de entrada, não pode ser lida como "sem nota"; descrição e fornecedor são obrigatórios para o registro da despesa, sem eles não há como saber no que se gastou.
-**Decisão (2 — identificador):** `id` ausente, que não seja texto ou vazio é erro de formato da despesa, como os demais campos: só ela é recusada, e na saída ela é identificada pela posição na lista de despesas, contada a partir de 1 (ex.: "despesa nº 3: campo 'id' ausente"). Quando duas ou mais despesas têm o mesmo `id`, com conteúdo igual ou diferente, a primeira na ordem da entrada segue normalmente e as seguintes são recusadas com o motivo "id repetido: d-003". Esse caso é tratado por esta regra, não pela AMB-011, que compara despesas de ids diferentes.
+**Decisão (2 — identificador):** `id` ausente, que não seja texto ou vazio é erro de formato da despesa, como os demais campos: só ela é recusada, e na saída ela é identificada pela posição na lista de despesas, contada a partir de 1 (ex.: despesa na posição 3 com o motivo "campo 'id' ausente"). Quando duas ou mais despesas têm o mesmo `id`, com conteúdo igual ou diferente, a primeira na ordem da entrada segue normalmente e as seguintes são recusadas com o motivo "id repetido: d-003". Esse caso é tratado por esta regra, não pela AMB-011, que compara despesas de ids diferentes.
 **Justificativa (2):** id ausente é o mesmo problema dos demais campos obrigatórios; id repetido segue o critério já adotado para duplicatas (AMB-011): a primeira segue e as próximas são recusadas.
 **Regra afetada:** RN-002, RN-003
 
@@ -655,9 +656,9 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (1):** diferente da entrada inteira (AMB-016), aqui a despesa já foi analisada toda; mostrar só o primeiro erro obrigaria o colaborador a reenviar várias vezes para descobrir os demais, e com várias despesas mal formatadas isso se multiplica.
 **Decisão (2 — comparação de duplicatas):** a comparação de duplicatas (AMB-011) é feita depois da normalização. A categoria é comparada já normalizada pela AMB-013 (ex.: `alimentacao` e `ALIMENTACAO ` são a mesma categoria). O valor é comparado como quantia, não pela forma como foi escrito (ex.: 45, 45.0 e 45.00 são o mesmo valor). Descrição e fornecedor são comparados exatamente como vieram.
 **Justificativa (2):** se a categoria e o valor são normalizados para o cálculo, a comparação também precisa ser; senão, escrever a mesma despesa de outra forma escaparia da regra de duplicata.
-**Decisão (3 — duplicata e erro de formato):** a verificação de duplicata só é feita entre despesas sem erro de formato. Uma despesa com erro de formato não é comparada com nenhuma outra: ela sai só com os seus motivos (formato e os demais que se apliquem), nunca com "duplicata". Exemplo: duas despesas idênticas com valor −45,00 saem ambas só com "valor negativo: -45.00".
+**Decisão (3 — duplicata e erro de formato):** a verificação de duplicata só é feita entre despesas sem erro de formato. Uma despesa com erro de formato não é comparada com nenhuma outra: ela sai só com os seus motivos (formato e os demais que se apliquem), nunca com "duplicata". Exemplo: duas despesas idênticas com valor −45,00 saem ambas só com "valor negativo".
 **Justificativa (3):** erro de formato é erro de formato: a duplicata só é percebida ao olhar a outra despesa, e a primeira já terá sido apontada com formato errado; comparar dados malformados não traz informação confiável.
-**Decisão (3 — complemento: id repetido e erro de formato):** a regra acima vale só para duplicata. Id repetido (AMB-018) é outro problema — é erro do identificador, não do conteúdo — e é verificado sempre que o id está presente e é texto não vazio, mesmo que a despesa tenha erro de formato em outro campo. Exemplo: a despesa nº 2 tem id d-003 e valor −45,00; a nº 5 tem id d-003 e é um almoço de R$ 40,00 bem formatado. A nº 2 é recusada com "valor negativo: -45.00"; a nº 5 é recusada com "id repetido: d-003".
+**Decisão (3 — complemento: id repetido e erro de formato):** a regra acima vale só para duplicata. Id repetido (AMB-018) é outro problema — é erro do identificador, não do conteúdo — e é verificado sempre que o id está presente e é texto não vazio, mesmo que a despesa tenha erro de formato em outro campo. Exemplo: a despesa nº 2 tem id d-003 e valor −45,00; a nº 5 tem id d-003 e é um almoço de R$ 40,00 bem formatado. A nº 2 é recusada com "valor negativo"; a nº 5 é recusada com "id repetido: d-003".
 **Justificativa (3 — complemento):** duplicata é a mesma despesa lançada duas vezes, e despesas com conteúdo diferente podem ser legítimas (dois cafés de mesmo valor, no mesmo lugar, no mesmo dia — AMB-011); já dois lançamentos com o mesmo identificador são erro do identificador, seja qual for o conteúdo.
 **Regra afetada:** RN-007, RN-006, RN-003
 
