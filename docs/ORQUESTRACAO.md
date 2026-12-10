@@ -13,8 +13,9 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | Nº | Objetivo | Task(s) | Prompt enviado | Resultado | Commit(s) |
 |---|---|---|---|---|---|
 | 00 | Exploração do desafio e definição do fluxo (sessão inicial, sem orquestração) | — | — (conversa livre) | Fluxo de orquestração declarada definido | `55d1031` |
-| ORQ | Sessão orquestradora: configura o fluxo e despacha as sessões do Dia 1 | — | ver `docs/sessions/00-exploracao-e-fluxo.md` (final) | `CLAUDE.md` e este arquivo criados | _pendente_ |
-| 01 | Levantar as ambiguidades da política; o usuário decide cada uma | — (pré-tasks) | [P-01](#p-01--ambiguidades-da-política) | _pendente_ | _pendente_ |
+| ORQ | Sessão orquestradora: configura o fluxo e despacha as sessões do Dia 1 | — | ver `docs/sessions/00-exploracao-e-fluxo.md` (final) | `CLAUDE.md` e este arquivo criados | `981716c` |
+| 01 | Levantar as ambiguidades da política; o usuário decide cada uma | — (pré-tasks) | [P-01](#p-01--ambiguidades-da-política) | 15 ambiguidades decididas (AMB-001..015), 2 itens de fora de escopo no §3, riscos e limitações de entrada no §10. Na conferência, a orquestradora achou 6 pontos de negócio sem decisão, que viraram pauta da 02 | `5df5e9f`..`53ed047` (14 commits `docs(spec)`, 1 `docs:` no `CLAUDE.md`), export `602a24f` |
+| 02 | Decidir os pontos pendentes e escrever o restante da spec (§1–§5, §7–§9) | — (pré-tasks) | [P-02](#p-02--spec-completa) | _pendente_ | _pendente_ |
 
 ## Sequência planejada — Dia 1
 
@@ -58,4 +59,39 @@ Objetivo: levantar as ambiguidades da política. Você levanta e redige; quem de
 4. Commit: docs(spec): registra ambiguidades da política e decisões.
 5. Me lembre de rodar /export docs/sessions/01-ambiguidades.md e de fazer o commit
    docs(sessions).
+```
+
+### P-02 — Spec completa
+
+```
+Leia CLAUDE.md, DESAFIO.md, RUBRICA.md (critério 1), exemplos/despesas-exemplo.json
+e specs/001-motor-reembolso/spec.md. Não leia docs/sessions/.
+
+Objetivo: completar a spec a partir das AMB já decididas no §6. Você redige; quem
+decide sou eu.
+
+1. Antes de redigir, me traga para decidir os pontos abaixo, que ficaram sem decisão
+   na sessão anterior. Registre cada decisão como uma nova AMB ou como um complemento
+   de uma AMB existente:
+   a. AMB-009: o período válido é dado por inicio/fim ou pela competencia? E se os
+      dois não baterem?
+   b. Valor igual a zero.
+   c. Quais campos são obrigatórios e o que conta como formato inválido (data
+      inválida, nota fiscal ausente, id ausente ou repetido). Erro na entrada como
+      um todo (arquivo ilegível, sem período, sem lista de despesas): o que o
+      sistema faz?
+   d. Mais de um motivo de recusa na mesma despesa (ex.: duplicata de uma despesa
+      fora do período, ou duplicata com valor negativo): qual motivo a saída mostra,
+      ou se mostra todos? A comparação de duplicatas é feita antes ou depois da
+      normalização da categoria (AMB-013)?
+   e. AMB-005: a soma da data usa os valores informados (antes do teto)? Deixe isso
+      explícito.
+2. Depois, redija §1, §2, §4 (entrada, schema de saída e um exemplo de saída
+   coerente com a AMB-003), §5 (RN-NNN, cada uma com origem e aceite numérico),
+   §7, §8 (ordem de aplicação), §9 e a data no cabeçalho. Troque "RN a definir" nas
+   AMB pela RN correspondente. Se ao redigir surgir uma decisão nova, pare e me pergunte.
+3. Confira à mão: as 14 despesas do exemplo processadas pela spec dão a saída do §4
+   ou de um caso no §7. Liste o resultado esperado de cada uma.
+4. Um commit docs(spec) por bloco coerente. Me lembre do /export
+   docs/sessions/02-spec-completa.md e do commit docs(sessions).
 ```
