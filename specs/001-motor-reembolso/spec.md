@@ -253,7 +253,7 @@ citados nas mensagens aparecem como vieram na entrada.
 problemas encontrados viram motivos de recusa (RN-007), não só o primeiro. Um
 campo ausente nunca recebe valor assumido; um campo com valor nulo conta como
 ausente (AMB-020); um texto formado só por espaços conta como vazio (AMB-021).
-Os valores seguem na saída e nas comparações exatamente como vieram. Se a despesa não é um objeto, o
+Os valores seguem na saída exatamente como vieram. Se a despesa não é um objeto, o
 único motivo é `despesa_fora_do_formato`.
 
 | Campo | Válido quando | Motivos possíveis (código) |
@@ -285,14 +285,17 @@ Os valores seguem na saída e nas comparações exatamente como vieram. Se a des
 ### RN-003 — Identificador repetido
 
 **Regra:** entre as despesas cujo `id` é texto não vazio, uma despesa cujo `id`
-já apareceu numa posição anterior é recusada com o motivo `id_repetido`. A
+já apareceu numa posição anterior é recusada com o motivo `id_repetido`. Os ids
+são comparados em minúsculas e sem espaços nas pontas (AMB-022): `d-003`,
+`D-003` e `d-003 ` são o mesmo id; na saída, cada id aparece como veio. A
 primeira com aquele `id` não recebe esse motivo. A verificação é feita mesmo
 que alguma das despesas tenha erro de formato em outro campo, e vale para
 conteúdo igual ou diferente.
-**Origem:** AMB-018 (decisão 2); AMB-019 (decisão 3, complemento).
+**Origem:** AMB-018 (decisão 2); AMB-019 (decisão 3, complemento); AMB-022.
 **Aceite:**
 - Nº 2 com `id: "d-003"` e valor −45,00; nº 5 com `id: "d-003"`, almoço de R$ 40,00 bem formatado → nº 2 com motivos `[valor_negativo]`; nº 5 com motivos `[id_repetido]` ("id repetido: d-003"), sem reembolso.
 - Duas despesas com o mesmo `id` e conteúdo idêntico → a segunda sai com `[id_repetido]`, não com `duplicata`.
+- Nº 1 com `id: "d-003"`; nº 4 com `id: "D-003"` ou `id: "d-003 "` → nº 4 com motivos `[id_repetido]`; na saída, nº 4 com o `id` como veio.
 
 ### RN-004 — Categoria reconhecida
 
@@ -324,7 +327,8 @@ período. Só é verificada quando a data da despesa é válida (RN-002).
 ### RN-006 — Duplicatas
 
 **Regra:** a comparação é feita só entre despesas sem erro de formato (RN-002)
-e só entre despesas de `id` diferente (mesmo `id` é RN-003). Duas despesas são
+e só entre despesas de `id` diferente pela comparação da RN-003 (mesmo `id` é
+RN-003). Duas despesas são
 duplicatas quando têm iguais: data, categoria normalizada (RN-004), descrição e
 fornecedor (exatamente como vieram), valor (como quantia: 45, 45.0 e 45.00 são
 iguais) e indicação de nota fiscal. A primeira de um conjunto de duplicatas, na
@@ -643,7 +647,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 | `tem_nota_fiscal` | presente e é verdadeiro ou falso | "campo 'tem_nota_fiscal' ausente" |
 
 **Justificativa (1):** a falta da informação de nota é erro de entrada, não pode ser lida como "sem nota"; descrição e fornecedor são obrigatórios para o registro da despesa, sem eles não há como saber no que se gastou.
-**Decisão (2 — identificador):** `id` ausente, que não seja texto ou vazio é erro de formato da despesa, como os demais campos: só ela é recusada, e na saída ela é identificada pela posição na lista de despesas, contada a partir de 1 (ex.: despesa na posição 3 com o motivo "campo 'id' ausente"). Quando duas ou mais despesas têm o mesmo `id`, com conteúdo igual ou diferente, a primeira na ordem da entrada segue normalmente e as seguintes são recusadas com o motivo "id repetido: d-003". Esse caso é tratado por esta regra, não pela AMB-011, que compara despesas de ids diferentes.
+**Decisão (2 — identificador):** `id` ausente, que não seja texto ou vazio é erro de formato da despesa, como os demais campos: só ela é recusada, e na saída ela é identificada pela posição na lista de despesas, contada a partir de 1 (ex.: despesa na posição 3 com o motivo "campo 'id' ausente"). Quando duas ou mais despesas têm o mesmo `id`, com conteúdo igual ou diferente, a primeira na ordem da entrada segue normalmente e as seguintes são recusadas com o motivo "id repetido: d-003". Esse caso é tratado por esta regra, não pela AMB-011, que compara despesas de ids diferentes. Como os ids são comparados está na AMB-022.
 **Justificativa (2):** id ausente é o mesmo problema dos demais campos obrigatórios; id repetido segue o critério já adotado para duplicatas (AMB-011): a primeira segue e as próximas são recusadas.
 **Regra afetada:** RN-002, RN-003
 
@@ -676,11 +680,20 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Tipo:** fronteira
 **Texto original do RH:** (a política não define o formato da entrada)
 **O que não está claro:** os campos de texto obrigatórios precisam ser "texto não vazio" (`id`, `descricao`, `fornecedor` da despesa — AMB-018; `id`, `nome`, `centro_custo` do colaborador — AMB-016), mas não está dito se um texto só com espaços (ex.: `"descricao": "   "`) é vazio ou é um texto válido.
-**Decisão:** um texto formado só por espaços conta como vazio, com o mesmo motivo e a mesma mensagem de campo vazio. Desconsiderar os espaços serve só para decidir se o campo está vazio: o valor não é alterado, aparece na saída e é comparado (duplicatas — AMB-019; id repetido — AMB-018) exatamente como veio. Exemplos: `"descricao": "   "` → "campo 'descricao' vazio"; colaborador com `"nome": " "` → "campo 'nome' inválido no colaborador".
+**Decisão:** um texto formado só por espaços conta como vazio, com o mesmo motivo e a mesma mensagem de campo vazio. Desconsiderar os espaços serve só para decidir se o campo está vazio: o valor não é alterado e aparece na saída exatamente como veio; as comparações seguem as regras próprias (duplicatas — AMB-019; id repetido — AMB-022). Exemplos: `"descricao": "   "` → "campo 'descricao' vazio"; colaborador com `"nome": " "` → "campo 'nome' inválido no colaborador".
 **Justificativa:** texto só com espaços não informa nada; uma descrição em branco não diz no que se gastou, que é o motivo de a descrição ser obrigatória (AMB-018).
 **Decisão (complemento — o que é "espaço"):** "espaço" é qualquer caractere em branco — espaço, tabulação, quebra de linha e similares — e não só o caractere de espaço comum. Vale para esta regra e para a remoção de espaços nas pontas da categoria (AMB-013). Exemplos: `"fornecedor": "\t\n"` → "campo 'fornecedor' vazio"; `"categoria": "alimentacao\n"` → reconhecida como `alimentacao`.
 **Justificativa (complemento):** o campo precisa ter conteúdo; linha em branco ou tabulação não é conteúdo, assim como o espaço comum não é.
 **Regra afetada:** RN-001, RN-002, RN-004
+
+### AMB-022 — Comparação de ids na verificação de id repetido
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não define o formato da entrada)
+**O que não está claro:** a verificação de id repetido (AMB-018, decisão 2) não diz como dois ids são comparados: exatamente como vieram, ou normalizados como a categoria (AMB-013). Ex.: `d-003` e `D-003`, ou `d-003` e `d-003 ` (espaço no fim).
+**Decisão:** os ids são comparados depois de convertidos para minúsculas e sem espaços nas pontas (qualquer caractere em branco, AMB-021), como a categoria. Nenhuma outra conversão é feita. `d-003`, `D-003` e `d-003 ` são o mesmo id: a primeira na ordem da entrada segue e as seguintes recebem "id repetido". A normalização serve só para comparar: na saída, cada id aparece como veio. A mesma comparação define "id diferente" na verificação de duplicatas (AMB-011, AMB-019).
+**Justificativa:** o id, como a categoria, é um dado único da despesa; ids que diferem só em maiúsculas ou espaços são claramente o mesmo id digitado de forma diferente.
+**Regra afetada:** RN-003, RN-006
 
 
 ---
@@ -735,6 +748,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 41 | Texto só com espaços no colaborador | `nome: " "` | `entrada_invalida`: "campo 'nome' inválido no colaborador" | RN-001 |
 | 42 | Texto só com tabulação e quebra de linha | `fornecedor: "\t\n"` | recusada `campo_vazio` (fornecedor) | RN-002 |
 | 43 | Categoria com quebra de linha na ponta | `"alimentacao\n"` | reconhecida como `alimentacao` | RN-004 |
+| 44 | Id repetido com caixa ou espaço diferente | nº 1 `d-003`; nº 4 `D-003 ` | nº 4 `id_repetido`; na saída, `id` como veio | RN-003 |
 
 ## 8. Ordem de aplicação das regras
 

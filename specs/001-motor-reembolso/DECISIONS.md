@@ -10,6 +10,33 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-004 — Ids comparados normalizados no id repetido (AMB-022) · `2026-12-10`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): a RN-003 não dizia
+como dois ids são comparados.
+
+**O que mudou na spec:** nova AMB-022 (de: comparação indefinida → para:
+minúsculas e sem espaços nas pontas, como a categoria; saída com o id como
+veio). RN-003 ganha a regra e um Aceite; RN-006 passa a usar a mesma comparação
+para "id diferente"; AMB-018 aponta para a AMB-022; §7 ganha o caso 44.
+Correção junto: a AMB-021 e a RN-002 diziam, no registro da D-002, que o id era
+comparado "exatamente como veio" — isso não tinha sido decidido e foi corrigido
+para apontar para a AMB-022.
+
+**Por quê:** o id, como a categoria, é um dado único; `D-003` e `d-003` são o
+mesmo id. Alternativa descartada: comparação exata.
+
+**O que isso invalidou:** nada implementado ainda. Ids que diferem só em
+maiúsculas ou espaços passam a gerar `id_repetido` (e deixam de ser comparados
+como duplicata).
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); as tasks de RN-003 e
+RN-006 devem incluir o caso 44 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-003 — "Espaço" é qualquer caractere em branco (AMB-021, complemento) · `2026-12-10`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "espaço" não era
