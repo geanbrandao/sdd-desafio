@@ -286,6 +286,8 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (2):** se a categoria e o valor são normalizados para o cálculo, a comparação também precisa ser; senão, escrever a mesma despesa de outra forma escaparia da regra de duplicata.
 **Decisão (3 — duplicata e erro de formato):** a verificação de duplicata só é feita entre despesas sem erro de formato. Uma despesa com erro de formato não é comparada com nenhuma outra: ela sai só com os seus motivos (formato e os demais que se apliquem), nunca com "duplicata". Exemplo: duas despesas idênticas com valor −45,00 saem ambas só com "valor negativo: -45.00".
 **Justificativa (3):** erro de formato é erro de formato: a duplicata só é percebida ao olhar a outra despesa, e a primeira já terá sido apontada com formato errado; comparar dados malformados não traz informação confiável.
+**Decisão (3 — complemento: id repetido e erro de formato):** a regra acima vale só para duplicata. Id repetido (AMB-018) é outro problema — é erro do identificador, não do conteúdo — e é verificado sempre que o id está presente e é texto não vazio, mesmo que a despesa tenha erro de formato em outro campo. Exemplo: a despesa nº 2 tem id d-003 e valor −45,00; a nº 5 tem id d-003 e é um almoço de R$ 40,00 bem formatado. A nº 2 é recusada com "valor negativo: -45.00"; a nº 5 é recusada com "id repetido: d-003".
+**Justificativa (3 — complemento):** duplicata é a mesma despesa lançada duas vezes, e despesas com conteúdo diferente podem ser legítimas (dois cafés de mesmo valor, no mesmo lugar, no mesmo dia — AMB-011); já dois lançamentos com o mesmo identificador são erro do identificador, seja qual for o conteúdo.
 **Regra afetada:** RN a definir
 
 
