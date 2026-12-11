@@ -17,7 +17,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 01 | Levantar as ambiguidades da política; o usuário decide cada uma | — (pré-tasks) | [P-01](#p-01--ambiguidades-da-política) | 15 ambiguidades decididas (AMB-001..015), 2 itens de fora de escopo no §3, riscos e limitações de entrada no §10. Na conferência, a orquestradora achou 6 pontos de negócio sem decisão, que viraram pauta da 02 | `5df5e9f`..`53ed047` (14 commits `docs(spec)`, 1 `docs:` no `CLAUDE.md`), export `602a24f` |
 | 02 | Decidir os pontos pendentes e escrever o restante da spec (§1–§5, §7–§9) | — (pré-tasks) | [P-02](#p-02--spec-completa) | Os 6 pontos pendentes foram decididos: AMB-016..019 e complementos das AMB-005 e 009. Spec completa: RN-001..013, schema de saída com o exemplo inteiro (total 472,10), 37 casos de borda, ordem de aplicação em 10 passos, 7 critérios de aceite. As 14 despesas foram conferidas à mão. A spec v1.0 fica como base: daqui em diante, toda mudança entra no `DECISIONS.md` | `b21e637`..`4a37358` (17 commits `docs(spec)`), export `11f31a0` |
 | 03 | Revisão adversarial da spec v1.0 | — (pré-tasks) | [P-03](#p-03--revisão-adversarial-da-spec) | Spec v1.1: 9 decisões novas (AMB-020..028), 8 itens no §3, 16 casos no §7 (38–53) e 2 contradições de redação corrigidas, tudo com entradas D-001..D-015 no `DECISIONS.md`. A orquestradora tinha notado 4 pontos e não os passou no prompt: a sessão achou os 4 sozinha (§3 com resto de template, AMB-028, AMB-027 e a tabela duplicada entre AMB-016 e RN-001). Ficou a data do cabeçalho desatualizada | `1a3953b`..`46a8268` (20 commits `docs(spec)`), export `3722bd7` |
-| 04 | Plan + stack e comandos no `CLAUDE.md` | — (pré-tasks) | [P-04](#p-04--plan) | _pendente_ | _pendente_ |
+| 04 | Plan + stack e comandos no `CLAUDE.md` | — (pré-tasks) | [P-04](#p-04--plan) | Plan v1.0: Python só com biblioteca padrão, núcleo puro, `Decimal` a partir do texto do número, DT-001..012, mapa RN/§7 → teste, teste de rastreabilidade. Spec: D-016 (comando fora da interface, caso 54). Na conferência, a orquestradora achou um erro: o plan afirma que "`python3` já vem no macOS" e exige 3.10+, mas o `python3` do sistema no macOS é **3.9.6** (`/usr/bin/python3`, conferido nesta máquina). O avaliador que rodar o README num Mac sem Homebrew falha. A correção vai na 05 | `9d3e6d7`..`c4c1d45`, export `538aec8` |
+| 05 | Corrige a versão mínima do Python (DT-001) e escreve o `tasks.md` | — (pré-tasks) | [P-05](#p-05--tasks) | _pendente_ | _pendente_ |
 
 ## Sequência planejada — Dia 1
 
@@ -149,5 +150,30 @@ Objetivo: escrever o plan.md. Não escreva código.
 4. Preencha no CLAUDE.md: stack, comandos, convenções de código, representação
    monetária e "fora de escopo" (apontando para o §3 da spec).
 5. Commits docs(plan). Me lembre do /export docs/sessions/04-plan.md e do commit
+   docs(sessions).
+```
+
+### P-05 — Tasks
+
+```
+Leia CLAUDE.md, RUBRICA.md (critério 2), specs/001-motor-reembolso/spec.md,
+DECISIONS.md, plan.md e tasks.md (template). Não leia docs/sessions/ nem
+docs/ORQUESTRACAO.md. Não escreva código.
+
+0. Correção do plan: o plan diz que python3 vem no macOS e exige 3.10+, mas o
+   /usr/bin/python3 do macOS é 3.9.6. Me proponha baixar o mínimo para 3.9 e diga
+   o que isso muda no plan (sintaxe evitada, etc.). Se eu aprovar, atualize
+   DT-001, §7 do plan e o CLAUDE.md, com um commit docs(plan).
+1. Escreva o tasks.md no formato do template: T-001..T-0NN, cada uma do tamanho
+   de um commit, com "Atende" (RN, AMB e casos do §7) e "Aceite" (os testes do
+   plan §6 que precisam passar). Fases na ordem do plan: fundação (leitura, modelo,
+   CLI mínima), regras na ordem do §8, saída, CLI completa, README.
+2. Toda RN, toda AMB e todo caso do §7 aparecem em alguma task. Preencha a matriz
+   de Cobertura (regra → task → teste). Deixe a Fase 5 (envelope) vazia.
+3. A suíte precisa ficar verde a cada commit: diga em que task entra o
+   test_rastreabilidade (DT-011) e como ele não deixa a suíte vermelha antes do fim.
+4. Se a ordem ou o tamanho de alguma task depender de uma regra que não está na
+   spec, pare e me diga.
+5. Commit docs(tasks). Me lembre do /export docs/sessions/05-tasks.md e do commit
    docs(sessions).
 ```
