@@ -20,10 +20,14 @@ contas exatas sem dizer; uma conta aproximada erra justamente nas fronteiras
 exatos ao centavo, sem erro de arredondamento"; §7 ganha o caso 49. Nenhuma
 regra de negócio muda: é explicitação.
 
-**Por quê:** sem a frase, um implementador pode usar conta aproximada e
-26,35 + 7,11 + 66,54 passa de 100 por uma fração mínima, recusando uma data que
-a regra aceita. Os números do caso 49 foram escolhidos por quebrarem uma conta
-aproximada (o exemplo inicial, 33,33 + 33,33 + 33,34, não quebrava).
+**Por quê:** sem a frase, um implementador pode usar conta aproximada, e uma
+soma de exatamente R$ 100,00 pode dar uma fração acima de 100, recusando uma
+data que a regra aceita. Os números do caso 49 (5,12 + 71,51 + 23,37) foram
+escolhidos por quebrarem a conta aproximada somada um valor após o outro, nessa
+ordem; o exemplo inicial (33,33 + 33,33 + 33,34) não quebrava. Nenhum conjunto
+quebra todas as formas de conta aproximada: o caso é uma amostra, a garantia é
+a frase da spec. Correção: o primeiro registro desta entrada usou
+26,35 + 7,11 + 66,54, que só quebra uma forma menos comum de somar.
 
 **O que isso invalidou:** nada implementado ainda. Consequência para o plano:
 representação monetária exata.

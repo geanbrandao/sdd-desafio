@@ -114,7 +114,7 @@ recusada individualmente) ou em `despesas_recusadas`.
 Valores monetários na saída são números com até duas casas decimais e são
 comparados pelo valor (110.5 e 110.50 são iguais). Valores e somas são exatos ao
 centavo, sem erro de arredondamento, em todas as regras (AMB-026, complemento):
-R$ 26,35 + R$ 7,11 + R$ 66,54 é exatamente R$ 100,00. Nas mensagens de texto,
+R$ 5,12 + R$ 71,51 + R$ 23,37 é exatamente R$ 100,00. Nas mensagens de texto,
 valores aparecem no formato brasileiro, sempre com duas casas decimais, vírgula
 decimal e ponto separando os milhares (AMB-023): `R$ 110,50`, `R$ 1.480,00`,
 `R$ 12.345,67`.
@@ -751,7 +751,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **O que não está claro:** a AMB-014 recusa valor com mais de duas casas decimais, mas não dizia se as casas são contadas pelo valor (33.330 vale 33,33 e seria válido) ou pelo que foi escrito (33.330 tem três dígitos depois do ponto e seria recusado). As duas leituras só divergem com zeros à direita.
 **Decisão:** as casas decimais são contadas como estão escritas no arquivo de entrada, incluindo zeros à direita. Um valor com mais de dois dígitos depois do ponto decimal é erro de formato (AMB-014), mesmo que os dígitos a mais sejam zeros. Exemplos: 54.9, 54.90 e 89 são válidos; 33.333, 33.330 e 45.000 são recusados com "valor com mais de duas casas decimais".
 **Justificativa:** três dígitos depois do ponto indicam erro de digitação, e o zero no fim não garante a quantia: quem escreveu 33.330 pode ter querido dizer 333,30. O sistema não adivinha; a despesa é recusada para ser corrigida. A comparação de valores como quantia na duplicata (AMB-019) continua valendo, porque só despesas sem erro de formato são comparadas.
-**Complemento — exatidão:** valores e somas são exatos ao centavo, sem erro de arredondamento, em todas as regras (nota fiscal por data, limite por grupo, total). Não é uma escolha entre leituras de negócio, e sim o registro explícito do que as fronteiras já pressupõem: uma soma de exatamente R$ 100,00 não é "acima de R$ 100,00" (AMB-004), e uma soma de exatamente o limite é `integral` (RN-009). Exemplo: R$ 26,35 + R$ 7,11 + R$ 66,54 na mesma data, sem nota, somam exatamente R$ 100,00 e não exigem nota.
+**Complemento — exatidão:** valores e somas são exatos ao centavo, sem erro de arredondamento, em todas as regras (nota fiscal por data, limite por grupo, total). Não é uma escolha entre leituras de negócio, e sim o registro explícito do que as fronteiras já pressupõem: uma soma de exatamente R$ 100,00 não é "acima de R$ 100,00" (AMB-004), e uma soma de exatamente o limite é `integral` (RN-009). Exemplo: R$ 5,12 + R$ 71,51 + R$ 23,37 na mesma data, sem nota, somam exatamente R$ 100,00 e não exigem nota.
 **Regra afetada:** RN-002, RN-008, RN-009, RN-012
 
 
@@ -812,7 +812,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 46 | Colaborador com campo ausente e outro inválido | `{"id": 5, "centro_custo": "x"}` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
 | 47 | Data do período que não é texto | `inicio: 20260701` (número) | `entrada_invalida`: "data de início inválida: 20260701" | RN-001 |
 | 48 | Zero à direita além da segunda casa | valor `33.330` | recusada `valor_casas_decimais` | RN-002 |
-| 49 | Soma exata na fronteira da nota | na mesma data, sem nota e nesta ordem: alimentação R$ 26,35, transporte R$ 7,11, hospedagem R$ 66,54 | soma da data exatamente R$ 100,00; nota não exigida; três grupos `integral` (R$ 26,35, R$ 7,11, R$ 66,54) | RN-008, RN-009 |
+| 49 | Soma exata na fronteira da nota | na mesma data, sem nota e nesta ordem: alimentação R$ 5,12, transporte R$ 71,51, hospedagem R$ 23,37 | soma da data exatamente R$ 100,00; nota não exigida; três grupos `integral` (R$ 5,12, R$ 71,51, R$ 23,37) | RN-008, RN-009 |
 
 ## 8. Ordem de aplicação das regras
 
