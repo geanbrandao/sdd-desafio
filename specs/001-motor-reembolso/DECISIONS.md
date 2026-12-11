@@ -10,6 +10,29 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-014 — Redação da AMB-004 e da AMB-006 alinhada à RN-008 · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): contradições de
+redação. A AMB-004 falava em "despesa de valor > R$ 100,00", contra a soma da
+data da AMB-005; a AMB-006 dizia que as despesas da data eram "recusadas",
+sugerindo `despesas_recusadas`, contra o §4.3 (ficam nos grupos com situação
+`recusado`).
+
+**O que mudou na spec:** AMB-004 → "obrigatória quando a soma da data é
+> R$ 100,00"; AMB-006 → "todos os grupos da data ficam `recusado`, R$ 0,00; as
+despesas continuam nos grupos". Nenhuma regra muda: a RN-008 e o §4.3 já diziam
+isso.
+
+**Por quê:** um implementador que lesse só a AMB faria outra coisa.
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** nenhuma.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-013 — Falhas de execução (AMB-028) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "sempre grava o

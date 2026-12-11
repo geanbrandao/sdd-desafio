@@ -511,7 +511,7 @@ qualquer outro dia.
 **Tipo:** fronteira
 **Texto original do RH:** "Nota fiscal é obrigatória acima de R$ 100."
 **O que não está claro:** se uma despesa de exatamente R$ 100,00 precisa de nota fiscal.
-**Decisão:** a nota fiscal é obrigatória apenas para despesas de valor estritamente maior que R$ 100,00, ou seja, a partir de R$ 100,01. Uma despesa de R$ 100,00 é aceita sem nota.
+**Decisão:** a nota fiscal é obrigatória apenas quando a soma da data (AMB-005) é estritamente maior que R$ 100,00, ou seja, a partir de R$ 100,01. Uma soma de exatamente R$ 100,00 não exige nota.
 **Justificativa:** o texto fala "acima de 100", então um gasto de 100 é aceito sem nota.
 **Regra afetada:** RN-008
 
@@ -531,7 +531,7 @@ qualquer outro dia.
 **Tipo:** unidade de aplicação
 **Texto original do RH:** "Nota fiscal é obrigatória acima de R$ 100."
 **O que não está claro:** o que acontece quando a nota é obrigatória e falta: recusa só a despesa sem nota, recusa a data inteira, reembolsa até R$ 100,00, ou reembolsa e marca como pendente.
-**Decisão:** quando a nota é obrigatória numa data (AMB-005) e qualquer despesa daquela data está sem nota, todas as despesas da data são recusadas, em todas as categorias, inclusive as que têm nota. Não há reembolso parcial nem pendência.
+**Decisão:** quando a nota é obrigatória numa data (AMB-005) e qualquer despesa daquela data está sem nota, todos os grupos da data ficam com situação `recusado` e reembolsam R$ 0,00, em todas as categorias, inclusive os de despesas com nota. As despesas continuam na saída dentro dos seus grupos; `despesas_recusadas` é só para recusa individual (AMB-015). Não há reembolso parcial nem pendência.
 **Justificativa:** se passou de 100 na data, tudo precisa de nota; reembolsar em parte abre precedente para o colaborador sempre receber até 100 sem justificar nada.
 **Regra afetada:** RN-008
 
