@@ -10,6 +10,31 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-010 — Valores e somas exatos ao centavo (AMB-026, complemento) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): a spec pressupunha
+contas exatas sem dizer; uma conta aproximada erra justamente nas fronteiras
+(R$ 100,00 da nota, limite da categoria).
+
+**O que mudou na spec:** §4.3 e AMB-026 ganham a frase "valores e somas são
+exatos ao centavo, sem erro de arredondamento"; §7 ganha o caso 49. Nenhuma
+regra de negócio muda: é explicitação.
+
+**Por quê:** sem a frase, um implementador pode usar conta aproximada e
+26,35 + 7,11 + 66,54 passa de 100 por uma fração mínima, recusando uma data que
+a regra aceita. Os números do caso 49 foram escolhidos por quebrarem uma conta
+aproximada (o exemplo inicial, 33,33 + 33,33 + 33,34, não quebrava).
+
+**O que isso invalidou:** nada implementado ainda. Consequência para o plano:
+representação monetária exata.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-008 deve
+cobrir o caso 49 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-009 — Casas decimais contadas como escritas (AMB-026) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): o §4.1 definia casas
