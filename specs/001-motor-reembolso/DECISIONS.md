@@ -10,6 +10,30 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-009 — Casas decimais contadas como escritas (AMB-026) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): o §4.1 definia casas
+decimais pelo valor ("multiplicado por 100 dá inteiro"), mas a justificativa da
+AMB-014 falava em erro de digitação, ideia sobre o que foi escrito.
+
+**O que mudou na spec:** nova AMB-026 (de: pelo valor, 33.330 válido → para:
+como escrito, 33.330 recusado). §4.1 reescrito; AMB-014 ganha complemento;
+RN-002 ganha Aceite; §7 ganha o caso 48.
+
+**Por quê:** três dígitos depois do ponto indicam erro de digitação; 33.330 pode
+ser 333,30. Alternativa descartada: contar pelo valor.
+
+**O que isso invalidou:** nada implementado ainda. Consequência para o plano: a
+implementação precisa enxergar o valor como foi escrito no arquivo, não só a
+quantia lida (zeros à direita se perdem numa leitura comum de número).
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-002 deve
+cobrir o caso 48 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-008 — Valor que não é texto aparece como veio na mensagem (AMB-025) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): as mensagens de

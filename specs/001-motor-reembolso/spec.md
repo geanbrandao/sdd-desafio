@@ -66,8 +66,10 @@ só por espaços conta como vazio (AMB-021). Em toda a spec, "espaço" é qualqu
 caractere em branco: espaço, tabulação, quebra de linha e similares (AMB-021).
 "Texto" é uma cadeia de caracteres; um número ou verdadeiro/falso no lugar de
 texto é tipo inválido. "Número" é um valor numérico; um texto como `"45,00"` é
-tipo inválido. Um valor tem até duas casas decimais quando, multiplicado por
-100, dá um número inteiro (54.9 e 89 são válidos; 33.333 não é).
+tipo inválido. Um valor tem até duas casas decimais quando, como está escrito
+no arquivo de entrada, tem no máximo dois dígitos depois do ponto decimal,
+contando zeros à direita (AMB-026): 54.9, 54.90 e 89 são válidos; 33.333 e
+33.330 não são.
 
 ### 4.2 Saída — entrada inteira inválida (RN-001)
 
@@ -282,7 +284,8 @@ Os valores seguem na saída exatamente como vieram. Se a despesa não é um obje
 **Aceite:**
 - d-009 (valor −45,00) → recusada com motivos `[valor_negativo]`; não abate nada.
 - d-011 (valor 33,333) → recusada com motivos `[valor_casas_decimais]`.
-- Valor 54.9 e valor 89 → válidos.
+- Valor 54.9, 54.90 e 89 → válidos.
+- Valor 33.330 → `valor_casas_decimais` (três dígitos escritos depois do ponto, mesmo com zero no fim).
 - Despesa com `data: "2026-07-32"`, `valor: 0` e sem `tem_nota_fiscal` → motivos, nesta ordem: `data_invalida`, `valor_zero`, `campo_ausente` (tem_nota_fiscal).
 - Despesa com `valor: "45,00"` → `tipo_invalido` (valor).
 - Despesa com `tem_nota_fiscal: null` → `campo_ausente` ("campo 'tem_nota_fiscal' ausente"); não se assume "sem nota".
@@ -609,6 +612,7 @@ qualquer outro dia.
 **O que não está claro:** o que fazer com um valor com mais de duas casas decimais (ex.: d-011, R$ 33,333): arredondar ao ler, truncar ao ler, manter o valor exato e arredondar só o resultado, ou tratá-lo como erro de formato. A escolha muda casos-limite como R$ 100,004 frente à exigência de nota (AMB-004).
 **Decisão:** um valor com mais de duas casas decimais é erro de formato da despesa (AMB-012). A despesa é recusada e a saída informa o problema; nenhum arredondamento ou truncamento é feito. Valores com até duas casas decimais (ex.: 54,9 ou 89) são válidos. Exemplo: d-011 (R$ 33,333) é recusada.
 **Justificativa:** um valor assim indica erro de digitação (ex.: vírgula no lugar errado), e não cabe ao sistema arredondar algo que pode gerar um valor incorreto; entra no mesmo cenário de dado no formato errado.
+**Complemento:** as casas decimais são contadas como estão escritas na entrada, incluindo zeros à direita (AMB-026).
 **Regra afetada:** RN-002
 
 ### AMB-015 — Despesas recusadas nas somas de limite e de nota fiscal
@@ -738,6 +742,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** o campo é inválido; a mensagem de erro devolve o que foi recebido, como na AMB-022, para quem corrige a entrada ver exatamente o que chegou.
 **Regra afetada:** RN-001
 
+### AMB-026 — Casas decimais contadas pelo valor ou pelo que foi escrito
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não trata de precisão de valores)
+**O que não está claro:** a AMB-014 recusa valor com mais de duas casas decimais, mas não dizia se as casas são contadas pelo valor (33.330 vale 33,33 e seria válido) ou pelo que foi escrito (33.330 tem três dígitos depois do ponto e seria recusado). As duas leituras só divergem com zeros à direita.
+**Decisão:** as casas decimais são contadas como estão escritas no arquivo de entrada, incluindo zeros à direita. Um valor com mais de dois dígitos depois do ponto decimal é erro de formato (AMB-014), mesmo que os dígitos a mais sejam zeros. Exemplos: 54.9, 54.90 e 89 são válidos; 33.333, 33.330 e 45.000 são recusados com "valor com mais de duas casas decimais".
+**Justificativa:** três dígitos depois do ponto indicam erro de digitação, e o zero no fim não garante a quantia: quem escreveu 33.330 pode ter querido dizer 333,30. O sistema não adivinha; a despesa é recusada para ser corrigida. A comparação de valores como quantia na duplicata (AMB-019) continua valendo, porque só despesas sem erro de formato são comparadas.
+**Regra afetada:** RN-002
+
 
 ---
 
@@ -795,6 +808,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 45 | Valor de mil reais ou mais na justificativa | hospedagem R$ 1.480,00 com nota | justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite" | RN-011 |
 | 46 | Colaborador com campo ausente e outro inválido | `{"id": 5, "centro_custo": "x"}` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
 | 47 | Data do período que não é texto | `inicio: 20260701` (número) | `entrada_invalida`: "data de início inválida: 20260701" | RN-001 |
+| 48 | Zero à direita além da segunda casa | valor `33.330` | recusada `valor_casas_decimais` | RN-002 |
 
 ## 8. Ordem de aplicação das regras
 
