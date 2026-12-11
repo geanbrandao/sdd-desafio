@@ -10,6 +10,27 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-015 — Escopo negativo ampliado (§3) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): o §3 tinha só dois
+itens e deixava aberto o que o sistema faz em temas que um implementador poderia
+inventar.
+
+**O que mudou na spec:** §3 ganha oito itens: sem duplicata entre solicitações;
+sem verificação da nota fiscal; sem conferência de colaborador/centro de custo;
+não aprova nem paga; só reais; um colaborador e um período por arquivo; sem
+limite mensal ou acumulado; sem interpretação de texto livre.
+
+**Por quê:** escopo negativo explícito impede feature inventada e trave móvel.
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** nenhuma.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-014 — Redação da AMB-004 e da AMB-006 alinhada à RN-008 · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): contradições de

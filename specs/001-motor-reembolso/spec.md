@@ -30,6 +30,20 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
   ela limitaria erros de formato na entrada (ex.: categoria escrita de forma
   diferente, AMB-013). Neste escopo, a entrada é só o arquivo no formato do
   exemplo.
+- **Não detecta duplicatas entre solicitações diferentes.** Cada execução olha
+  só o próprio arquivo e não guarda histórico (duplicatas: AMB-011).
+- **Não verifica a nota fiscal.** Confia na indicação de nota (verdadeiro ou
+  falso); não confere se a nota existe nem o seu conteúdo.
+- **Não confere se o colaborador ou o centro de custo existem.** Os dados são
+  repassados para a saída como vieram (AMB-016).
+- **Não aprova nem paga.** Só calcula o valor reembolsável e a justificativa; não
+  há integração com financeiro ou folha.
+- **Só trabalha com reais.** Não há conversão de moeda.
+- **Processa um colaborador e um período por arquivo.**
+- **Não aplica limite mensal ou acumulado.** Só os limites diários da política.
+- **Não interpreta texto livre.** Descrição e fornecedor não são usados para
+  inferir diárias, viagem ou justificativa de trabalho (AMB-007, AMB-008,
+  AMB-010).
 
 ## 4. Entrada e saída
 
