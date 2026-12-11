@@ -215,8 +215,11 @@ A ordem em que as regras são aplicadas está no §8.
 **Regra:** antes de qualquer despesa ser analisada, a entrada é verificada na
 ordem abaixo. No primeiro item que falhar, a verificação para e a saída é a do
 §4.2, com `erro` igual à mensagem correspondente. Nenhuma despesa é processada.
-Dentro de um item, os campos são verificados na ordem em que aparecem. Um
-campo com valor nulo conta como ausente (AMB-020); um texto formado só por
+As linhas da tabela são verificadas de cima para baixo, e dentro de cada linha
+os campos na ordem em que a linha os lista; a ordem dos campos no arquivo não
+importa (AMB-024). Assim, no colaborador, primeiro se verifica se `id`, `nome` e
+`centro_custo` existem, nessa ordem, e só depois se cada um é texto não vazio,
+na mesma ordem; o período segue o mesmo padrão (itens 3 e 4). Um campo com valor nulo conta como ausente (AMB-020); um texto formado só por
 espaços conta como vazio (AMB-021). Valores
 citados nas mensagens aparecem como vieram na entrada.
 
@@ -237,7 +240,7 @@ citados nas mensagens aparecem como vieram na entrada.
 | 6 | `despesas` existe e é lista | `lista de despesas ausente` |
 | 7 | a lista tem ao menos uma despesa | `nenhuma despesa informada` |
 
-**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021.
+**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021; AMB-024.
 **Aceite:**
 - Competência `2026-07`, início `2026-06-25`, fim `2026-07-31` → saída `{"status": "entrada_invalida", "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"}`.
 - Competência `2026-07`, início `2026-07-20`, fim `2026-07-10` → `erro` = `período inválido: início 2026-07-20 posterior ao fim 2026-07-10`.
@@ -245,6 +248,8 @@ citados nas mensagens aparecem como vieram na entrada.
 - Colaborador com `nome: ""` → `erro` = `campo 'nome' inválido no colaborador`.
 - Colaborador com `nome: null` → `erro` = `campo 'nome' ausente no colaborador`.
 - Colaborador com `nome: "   "` → `erro` = `campo 'nome' inválido no colaborador`.
+- Colaborador `{"id": 5, "centro_custo": "x"}` (sem `nome`) → `erro` = `campo 'nome' ausente no colaborador` (presença antes do tipo).
+- Colaborador `{"nome": "", "id": "", "centro_custo": "x"}` → `erro` = `campo 'id' inválido no colaborador` (ordem da tabela, não do arquivo).
 - `periodo: null` → `erro` = `período ausente`.
 - `despesas: []` → `erro` = `nenhuma despesa informada`.
 - Início `2026-02-31` → `erro` = `data de início inválida: 2026-02-31`.
@@ -711,6 +716,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** é um valor financeiro, lido por pessoas; o formato brasileiro completo, com separadores, é o que o financeiro e o colaborador esperam ler.
 **Regra afetada:** RN-011
 
+### AMB-024 — Ordem de verificação dos campos na entrada inteira
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** (a política não trata de entrada malformada)
+**O que não está claro:** a validação da entrada inteira para no primeiro problema (AMB-016), então a ordem das verificações decide qual mensagem sai. Não estava dito se os campos são verificados na ordem da spec ou na ordem em que vêm no arquivo, nem se a presença de todos os campos do colaborador é verificada antes do tipo ou se cada campo é verificado por inteiro antes do próximo. Ex.: colaborador `{"id": 5, "centro_custo": "x"}`, sem `nome`, poderia dar "campo 'nome' ausente" ou "campo 'id' inválido".
+**Decisão:** a verificação segue a tabela da RN-001, linha a linha, de cima para baixo, e dentro de cada linha os campos na ordem em que a linha os lista. A ordem dos campos no arquivo não importa. No colaborador, primeiro se verifica se `id`, `nome` e `centro_custo` existem (nessa ordem) e só depois se cada um é texto não vazio (na mesma ordem), como já acontece no período (presença no item 3, formato no item 4). Exemplos: `{"id": 5, "centro_custo": "x"}` → "campo 'nome' ausente no colaborador"; `{"nome": "", "id": "", "centro_custo": "x"}` → "campo 'id' inválido no colaborador".
+**Justificativa:** segue a tabela como está escrita, trata colaborador e período do mesmo jeito, e a mesma entrada dá sempre a mesma mensagem, mesmo com os campos reordenados no arquivo.
+**Regra afetada:** RN-001
+
 
 ---
 
@@ -766,6 +780,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 43 | Categoria com quebra de linha na ponta | `"alimentacao\n"` | reconhecida como `alimentacao` | RN-004 |
 | 44 | Id repetido com caixa ou espaço diferente | nº 1 `d-003`; nº 4 `D-003 ` | nº 4 `id_repetido`, "id repetido: d-003"; na saída, `"id": "D-003 "` | RN-003 |
 | 45 | Valor de mil reais ou mais na justificativa | hospedagem R$ 1.480,00 com nota | justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite" | RN-011 |
+| 46 | Colaborador com campo ausente e outro inválido | `{"id": 5, "centro_custo": "x"}` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
 
 ## 8. Ordem de aplicação das regras
 

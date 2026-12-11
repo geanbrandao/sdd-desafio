@@ -10,6 +10,30 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-007 — Ordem de verificação da entrada inteira segue a tabela (AMB-024) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "os campos são
+verificados na ordem em que aparecem" não dizia se na ordem da spec ou do
+arquivo, nem se a presença vem antes do tipo no colaborador.
+
+**O que mudou na spec:** nova AMB-024 (de: ordem ambígua → para: tabela da
+RN-001 linha a linha; presença dos três campos do colaborador antes do tipo;
+ordem do arquivo não importa). RN-001 reescrita nesse ponto, com dois Aceites
+novos; §7 ganha o caso 46.
+
+**Por quê:** segue a tabela como está, iguala colaborador e período, e a mesma
+entrada dá sempre a mesma mensagem. Alternativas descartadas: campo a campo na
+ordem da tabela; ordem do arquivo.
+
+**O que isso invalidou:** nada implementado ainda.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-001 deve
+cobrir o caso 46 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-006 — Valores nas mensagens no formato brasileiro com milhar (AMB-023) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): o formato
