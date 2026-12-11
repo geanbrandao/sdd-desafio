@@ -10,6 +10,30 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-005 — Mensagem "id repetido" cita o id da primeira, como veio (AMB-022, complemento) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): com ids comparados
+normalizados (D-004), a mensagem `id repetido: <id>` podia citar dois ids
+escritos de forma diferente.
+
+**O que mudou na spec:** AMB-022 ganha o complemento (de: `<id>` indefinido →
+para: id da primeira despesa com aquele id, como veio). RN-003, tabela da
+RN-007, Aceite da RN-003 e caso 44 do §7 atualizados.
+
+**Por quê:** a normalização é só para comparar; a mensagem devolve o dado
+recebido, e citar a primeira segue o padrão da duplicata. Alternativa
+descartada: citar o id da própria despesa (repete o campo `id`).
+
+**O que isso invalidou:** nada implementado ainda; exemplos antigos (ids
+idênticos) continuam válidos.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-003 deve
+cobrir o caso 44 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-004 — Ids comparados normalizados no id repetido (AMB-022) · `2026-12-10`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): a RN-003 não dizia

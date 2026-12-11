@@ -287,7 +287,8 @@ Os valores seguem na saída exatamente como vieram. Se a despesa não é um obje
 **Regra:** entre as despesas cujo `id` é texto não vazio, uma despesa cujo `id`
 já apareceu numa posição anterior é recusada com o motivo `id_repetido`. Os ids
 são comparados em minúsculas e sem espaços nas pontas (AMB-022): `d-003`,
-`D-003` e `d-003 ` são o mesmo id; na saída, cada id aparece como veio. A
+`D-003` e `d-003 ` são o mesmo id; na saída, cada id aparece como veio, e a
+mensagem cita o id da primeira despesa com aquele id, como veio nela. A
 primeira com aquele `id` não recebe esse motivo. A verificação é feita mesmo
 que alguma das despesas tenha erro de formato em outro campo, e vale para
 conteúdo igual ou diferente.
@@ -295,7 +296,7 @@ conteúdo igual ou diferente.
 **Aceite:**
 - Nº 2 com `id: "d-003"` e valor −45,00; nº 5 com `id: "d-003"`, almoço de R$ 40,00 bem formatado → nº 2 com motivos `[valor_negativo]`; nº 5 com motivos `[id_repetido]` ("id repetido: d-003"), sem reembolso.
 - Duas despesas com o mesmo `id` e conteúdo idêntico → a segunda sai com `[id_repetido]`, não com `duplicata`.
-- Nº 1 com `id: "d-003"`; nº 4 com `id: "D-003"` ou `id: "d-003 "` → nº 4 com motivos `[id_repetido]`; na saída, nº 4 com o `id` como veio.
+- Nº 1 com `id: "d-003"`; nº 4 com `id: "D-003"` ou `id: "d-003 "` → nº 4 com motivos `[id_repetido]` e mensagem "id repetido: d-003"; na saída, nº 4 com o `id` como veio.
 
 ### RN-004 — Categoria reconhecida
 
@@ -365,7 +366,7 @@ despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
 | `valor_negativo` | `valor negativo` |
 | `valor_zero` | `valor igual a zero` |
 | `valor_casas_decimais` | `valor com mais de duas casas decimais` |
-| `id_repetido` | `id repetido: <id>` |
+| `id_repetido` | `id repetido: <id da primeira despesa com aquele id, como veio>` |
 | `categoria_nao_reconhecida` | `categoria '<categoria como veio>' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem` |
 | `fora_do_periodo` | `data <data> fora do período <inicio> a <fim>` |
 | `duplicata` | `duplicata de <id da primeira>` |
@@ -693,7 +694,9 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **O que não está claro:** a verificação de id repetido (AMB-018, decisão 2) não diz como dois ids são comparados: exatamente como vieram, ou normalizados como a categoria (AMB-013). Ex.: `d-003` e `D-003`, ou `d-003` e `d-003 ` (espaço no fim).
 **Decisão:** os ids são comparados depois de convertidos para minúsculas e sem espaços nas pontas (qualquer caractere em branco, AMB-021), como a categoria. Nenhuma outra conversão é feita. `d-003`, `D-003` e `d-003 ` são o mesmo id: a primeira na ordem da entrada segue e as seguintes recebem "id repetido". A normalização serve só para comparar: na saída, cada id aparece como veio. A mesma comparação define "id diferente" na verificação de duplicatas (AMB-011, AMB-019).
 **Justificativa:** o id, como a categoria, é um dado único da despesa; ids que diferem só em maiúsculas ou espaços são claramente o mesmo id digitado de forma diferente.
-**Regra afetada:** RN-003, RN-006
+**Decisão (complemento — id na mensagem):** a mensagem "id repetido" cita o id da primeira despesa com aquele id, exatamente como veio nela. Exemplo: nº 1 com `d-003` e nº 4 com `D-003 ` → a nº 4 sai com `"id": "D-003 "` e a mensagem "id repetido: d-003".
+**Justificativa (complemento):** a normalização serve só para comparar; a mensagem devolve o dado conforme foi recebido, e citar a primeira diz com quem o id colide, como já faz a mensagem de duplicata ("duplicata de d-006").
+**Regra afetada:** RN-003, RN-006, RN-007
 
 
 ---
@@ -748,7 +751,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 41 | Texto só com espaços no colaborador | `nome: " "` | `entrada_invalida`: "campo 'nome' inválido no colaborador" | RN-001 |
 | 42 | Texto só com tabulação e quebra de linha | `fornecedor: "\t\n"` | recusada `campo_vazio` (fornecedor) | RN-002 |
 | 43 | Categoria com quebra de linha na ponta | `"alimentacao\n"` | reconhecida como `alimentacao` | RN-004 |
-| 44 | Id repetido com caixa ou espaço diferente | nº 1 `d-003`; nº 4 `D-003 ` | nº 4 `id_repetido`; na saída, `id` como veio | RN-003 |
+| 44 | Id repetido com caixa ou espaço diferente | nº 1 `d-003`; nº 4 `D-003 ` | nº 4 `id_repetido`, "id repetido: d-003"; na saída, `"id": "D-003 "` | RN-003 |
 
 ## 8. Ordem de aplicação das regras
 
