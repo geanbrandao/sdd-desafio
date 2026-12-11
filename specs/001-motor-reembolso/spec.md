@@ -35,7 +35,10 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
 
 O sistema é acionado com um arquivo de entrada e um caminho de arquivo de saída
 (`calcular --input <entrada> --output <saída>`, interface fixa do desafio). Ele
-sempre grava o arquivo de saída (AMB-016).
+sempre grava o arquivo de saída (AMB-016) e termina com sucesso quando a saída
+foi gravada, inclusive com entrada inválida. A única exceção: sem caminho de
+saída, ou com um caminho que não pode ser gravado, não há onde gravar; o sistema
+mostra uma mensagem de erro no terminal e termina com falha (AMB-028).
 
 ### 4.1 Entrada
 
@@ -232,7 +235,7 @@ escrito como está no arquivo de entrada (AMB-025).
 
 | # | Verificação | Mensagem quando falha |
 |---|---|---|
-| 1 | O arquivo é um JSON legível e a raiz é um objeto | `arquivo de entrada ilegível` |
+| 1 | O arquivo existe, pode ser lido, é um JSON legível e a raiz é um objeto (AMB-028) | `arquivo de entrada ilegível` |
 | 2 | `colaborador` existe e é objeto | `colaborador ausente` |
 | 2 | `id`, `nome`, `centro_custo` existem no colaborador | `campo '<campo>' ausente no colaborador` |
 | 2 | cada um é texto não vazio | `campo '<campo>' inválido no colaborador` |
@@ -247,7 +250,7 @@ escrito como está no arquivo de entrada (AMB-025).
 | 6 | `despesas` existe e é lista | `lista de despesas ausente` |
 | 7 | a lista tem ao menos uma despesa | `nenhuma despesa informada` |
 
-**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021; AMB-024; AMB-025.
+**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021; AMB-024; AMB-025; AMB-028.
 **Aceite:**
 - Competência `2026-07`, início `2026-06-25`, fim `2026-07-31` → saída `{"status": "entrada_invalida", "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"}`.
 - Competência `2026-07`, início `2026-07-20`, fim `2026-07-10` → `erro` = `período inválido: início 2026-07-20 posterior ao fim 2026-07-10`.
@@ -259,6 +262,7 @@ escrito como está no arquivo de entrada (AMB-025).
 - Colaborador `{"nome": "", "id": "", "centro_custo": "x"}` → `erro` = `campo 'id' inválido no colaborador` (ordem da tabela, não do arquivo).
 - `periodo: null` → `erro` = `período ausente`.
 - `despesas: []` → `erro` = `nenhuma despesa informada`.
+- Caminho de entrada que não existe → saída gravada com `erro` = `arquivo de entrada ilegível`; termina com sucesso.
 - Início `2026-02-31` → `erro` = `data de início inválida: 2026-02-31`.
 - Início `20260701` (número) → `erro` = `data de início inválida: 20260701`.
 - Competência `true` → `erro` = `competência inválida: true`.
@@ -768,6 +772,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** o sistema não tem como prever toda entrada malformada; manter as verificações independentes deixa a regra simples, e a despesa é recusada de qualquer forma.
 **Regra afetada:** RN-006
 
+### AMB-028 — Falhas de execução
+
+**Tipo:** dado ausente
+**Texto original do RH:** (a política não trata de execução do sistema)
+**O que não está claro:** a AMB-016 diz que o sistema sempre grava o arquivo de saída, mas não cobre: arquivo de entrada inexistente ou sem permissão de leitura; caminho de saída ausente ou que não pode ser gravado; e como o sistema sinaliza o término (sucesso ou falha).
+**Decisão:** (1) arquivo de entrada inexistente ou que não pode ser lido é tratado como arquivo ilegível: saída `entrada_invalida` com "arquivo de entrada ilegível". (2) Sem caminho de saída, ou com caminho que não pode ser gravado, não há onde gravar: é a única exceção ao "sempre grava"; o sistema mostra uma mensagem de erro no terminal e termina com falha. (3) Sempre que o arquivo de saída é gravado, inclusive com `entrada_invalida`, o sistema termina com sucesso; termina com falha só no caso (2).
+**Justificativa:** quem chama o sistema sempre lê o arquivo de saída (AMB-016); a falha fica só para quando não existe arquivo para ler.
+**Regra afetada:** RN-001
+
 
 ---
 
@@ -829,6 +842,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 49 | Soma exata na fronteira da nota | na mesma data, sem nota e nesta ordem: alimentação R$ 5,12, transporte R$ 71,51, hospedagem R$ 23,37 | soma da data exatamente R$ 100,00; nota não exigida; três grupos `integral` (R$ 5,12, R$ 71,51, R$ 23,37) | RN-008, RN-009 |
 | 50 | Valor com expoente | valor `4.5e1` | recusada `tipo_invalido` (valor) | RN-002 |
 | 51 | Id repetido e duplicata na mesma despesa | nº 1 `x`, nº 2 `y`, nº 3 `x`, mesmo conteúdo | nº 2 `duplicata`; nº 3 `id_repetido`, `duplicata` ("duplicata de x") | RN-003, RN-006 |
+| 52 | Arquivo de entrada inexistente | caminho de entrada que não existe | saída `entrada_invalida`: "arquivo de entrada ilegível"; termina com sucesso | RN-001 |
+| 53 | Saída sem onde gravar | sem `--output`, ou caminho não gravável | mensagem de erro no terminal; nenhum arquivo; termina com falha | §4 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -856,7 +871,7 @@ O sistema está pronto quando:
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
 - [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
-- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001).
+- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável ele termina com falha, sem arquivo (AMB-028).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
 - [ ] Nenhum valor reembolsável de grupo passa do limite da categoria (R$ 60,00, R$ 80,00, R$ 250,00) e nenhum é negativo.
 

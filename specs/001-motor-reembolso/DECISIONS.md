@@ -10,6 +10,29 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-013 — Falhas de execução (AMB-028) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "sempre grava o
+arquivo de saída" não cobria entrada inexistente, saída não gravável nem o
+código de término.
+
+**O que mudou na spec:** nova AMB-028: entrada inexistente/sem leitura →
+"arquivo de entrada ilegível"; sem saída gravável → erro no terminal e término
+com falha (única exceção ao "sempre grava"); término com sucesso sempre que a
+saída é gravada. §4, RN-001 (linha 1 da tabela e Aceite), §9 e casos 52 e 53 do
+§7 atualizados.
+
+**Por quê:** quem chama sempre lê o arquivo de saída; falha só quando não há
+arquivo para ler.
+
+**O que isso invalidou:** nada implementado ainda.
+
+**Tasks afetadas:** nenhuma ainda; a task da CLI deve cobrir os casos 52 e 53.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-012 — Id repetido não exclui da comparação de duplicatas (AMB-027) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): não estava escrito
