@@ -10,6 +10,29 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-008 — Valor que não é texto aparece como veio na mensagem (AMB-025) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): as mensagens de
+competência/início/fim inválidos citam o valor "como veio", sem dizer como
+escrever um valor que não é texto.
+
+**O que mudou na spec:** nova AMB-025 (de: indefinido → para: texto sem aspas;
+outros tipos escritos como estão no arquivo; mesma mensagem, sem mensagem
+própria de tipo inválido). RN-001 ganha a frase e dois Aceites; §7 ganha o
+caso 47.
+
+**Por quê:** o campo é inválido; a mensagem devolve o que foi recebido.
+Alternativas descartadas: omitir o valor; mensagem nova de tipo inválido.
+
+**O que isso invalidou:** nada implementado ainda.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-001 deve
+cobrir o caso 47 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-007 — Ordem de verificação da entrada inteira segue a tabela (AMB-024) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): "os campos são

@@ -221,7 +221,9 @@ importa (AMB-024). Assim, no colaborador, primeiro se verifica se `id`, `nome` e
 `centro_custo` existem, nessa ordem, e só depois se cada um é texto não vazio,
 na mesma ordem; o período segue o mesmo padrão (itens 3 e 4). Um campo com valor nulo conta como ausente (AMB-020); um texto formado só por
 espaços conta como vazio (AMB-021). Valores
-citados nas mensagens aparecem como vieram na entrada.
+citados nas mensagens aparecem como vieram na entrada: um texto aparece sem
+aspas; um valor de outro tipo (número, verdadeiro/falso, lista, objeto) aparece
+escrito como está no arquivo de entrada (AMB-025).
 
 | # | Verificação | Mensagem quando falha |
 |---|---|---|
@@ -240,7 +242,7 @@ citados nas mensagens aparecem como vieram na entrada.
 | 6 | `despesas` existe e é lista | `lista de despesas ausente` |
 | 7 | a lista tem ao menos uma despesa | `nenhuma despesa informada` |
 
-**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021; AMB-024.
+**Origem:** AMB-016; AMB-009 (complemento); AMB-020; AMB-021; AMB-024; AMB-025.
 **Aceite:**
 - Competência `2026-07`, início `2026-06-25`, fim `2026-07-31` → saída `{"status": "entrada_invalida", "erro": "período inválido: início 2026-06-25 fora da competência 2026-07"}`.
 - Competência `2026-07`, início `2026-07-20`, fim `2026-07-10` → `erro` = `período inválido: início 2026-07-20 posterior ao fim 2026-07-10`.
@@ -253,6 +255,8 @@ citados nas mensagens aparecem como vieram na entrada.
 - `periodo: null` → `erro` = `período ausente`.
 - `despesas: []` → `erro` = `nenhuma despesa informada`.
 - Início `2026-02-31` → `erro` = `data de início inválida: 2026-02-31`.
+- Início `20260701` (número) → `erro` = `data de início inválida: 20260701`.
+- Competência `true` → `erro` = `competência inválida: true`.
 
 ### RN-002 — Formato de cada despesa
 
@@ -725,6 +729,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** segue a tabela como está escrita, trata colaborador e período do mesmo jeito, e a mesma entrada dá sempre a mesma mensagem, mesmo com os campos reordenados no arquivo.
 **Regra afetada:** RN-001
 
+### AMB-025 — Valor que não é texto nas mensagens da entrada inteira
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não trata de entrada malformada)
+**O que não está claro:** as mensagens de competência, início e fim inválidos citam o valor recebido "como veio na entrada", mas o campo pode chegar como número, verdadeiro/falso, lista ou objeto, e não estava dito como esse valor aparece na mensagem: escrito como está no arquivo, omitido, ou com uma mensagem própria de tipo inválido. Ex.: `"inicio": 20260701`.
+**Decisão:** o campo é inválido e a mensagem é a mesma de sempre, com o valor recebido: um texto aparece sem aspas (como nos exemplos já existentes); um valor de outro tipo aparece escrito como está no arquivo de entrada. Não há mensagem própria de tipo inválido. Exemplos: `"inicio": 20260701` → "data de início inválida: 20260701"; `"competencia": true` → "competência inválida: true"; `"fim": ["2026-07-31"]` → "data de fim inválida: ["2026-07-31"]". Valor nulo não chega aqui: conta como ausente (AMB-020).
+**Justificativa:** o campo é inválido; a mensagem de erro devolve o que foi recebido, como na AMB-022, para quem corrige a entrada ver exatamente o que chegou.
+**Regra afetada:** RN-001
+
 
 ---
 
@@ -781,6 +794,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 44 | Id repetido com caixa ou espaço diferente | nº 1 `d-003`; nº 4 `D-003 ` | nº 4 `id_repetido`, "id repetido: d-003"; na saída, `"id": "D-003 "` | RN-003 |
 | 45 | Valor de mil reais ou mais na justificativa | hospedagem R$ 1.480,00 com nota | justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite" | RN-011 |
 | 46 | Colaborador com campo ausente e outro inválido | `{"id": 5, "centro_custo": "x"}` | `entrada_invalida`: "campo 'nome' ausente no colaborador" | RN-001 |
+| 47 | Data do período que não é texto | `inicio: 20260701` (número) | `entrada_invalida`: "data de início inválida: 20260701" | RN-001 |
 
 ## 8. Ordem de aplicação das regras
 
