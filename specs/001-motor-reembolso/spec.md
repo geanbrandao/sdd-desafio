@@ -66,7 +66,8 @@ só por espaços conta como vazio (AMB-021). Em toda a spec, "espaço" é qualqu
 caractere em branco: espaço, tabulação, quebra de linha e similares (AMB-021).
 "Texto" é uma cadeia de caracteres; um número ou verdadeiro/falso no lugar de
 texto é tipo inválido. "Número" é um valor numérico; um texto como `"45,00"` é
-tipo inválido. Um valor tem até duas casas decimais quando, como está escrito
+tipo inválido, e um número escrito com expoente (ex.: `4.5e1`) também é tipo
+inválido (AMB-026). Um valor tem até duas casas decimais quando, como está escrito
 no arquivo de entrada, tem no máximo dois dígitos depois do ponto decimal,
 contando zeros à direita (AMB-026): 54.9, 54.90 e 89 são válidos; 33.333 e
 33.330 não são.
@@ -288,6 +289,7 @@ Os valores seguem na saída exatamente como vieram. Se a despesa não é um obje
 - d-011 (valor 33,333) → recusada com motivos `[valor_casas_decimais]`.
 - Valor 54.9, 54.90 e 89 → válidos.
 - Valor 33.330 → `valor_casas_decimais` (três dígitos escritos depois do ponto, mesmo com zero no fim).
+- Valor `4.5e1` → `tipo_invalido` (valor).
 - Despesa com `data: "2026-07-32"`, `valor: 0` e sem `tem_nota_fiscal` → motivos, nesta ordem: `data_invalida`, `valor_zero`, `campo_ausente` (tem_nota_fiscal).
 - Despesa com `valor: "45,00"` → `tipo_invalido` (valor).
 - Despesa com `tem_nota_fiscal: null` → `campo_ausente` ("campo 'tem_nota_fiscal' ausente"); não se assume "sem nota".
@@ -752,6 +754,8 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Decisão:** as casas decimais são contadas como estão escritas no arquivo de entrada, incluindo zeros à direita. Um valor com mais de dois dígitos depois do ponto decimal é erro de formato (AMB-014), mesmo que os dígitos a mais sejam zeros. Exemplos: 54.9, 54.90 e 89 são válidos; 33.333, 33.330 e 45.000 são recusados com "valor com mais de duas casas decimais".
 **Justificativa:** três dígitos depois do ponto indicam erro de digitação, e o zero no fim não garante a quantia: quem escreveu 33.330 pode ter querido dizer 333,30. O sistema não adivinha; a despesa é recusada para ser corrigida. A comparação de valores como quantia na duplicata (AMB-019) continua valendo, porque só despesas sem erro de formato são comparadas.
 **Complemento — exatidão:** valores e somas são exatos ao centavo, sem erro de arredondamento, em todas as regras (nota fiscal por data, limite por grupo, total). Não é uma escolha entre leituras de negócio, e sim o registro explícito do que as fronteiras já pressupõem: uma soma de exatamente R$ 100,00 não é "acima de R$ 100,00" (AMB-004), e uma soma de exatamente o limite é `integral` (RN-009). Exemplo: R$ 5,12 + R$ 71,51 + R$ 23,37 na mesma data, sem nota, somam exatamente R$ 100,00 e não exigem nota.
+**Complemento 2 — notação com expoente:** um valor escrito com expoente (ex.: `4.5e1`, que vale 45) é recusado com tipo inválido, qualquer que seja a quantia. Valor em reais se escreve com dígitos e, opcionalmente, ponto decimal.
+**Justificativa (complemento 2):** não é como se escreve dinheiro, e aceitar exigiria uma exceção à contagem de casas como escritas.
 **Regra afetada:** RN-002, RN-008, RN-009, RN-012
 
 
@@ -813,6 +817,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 47 | Data do período que não é texto | `inicio: 20260701` (número) | `entrada_invalida`: "data de início inválida: 20260701" | RN-001 |
 | 48 | Zero à direita além da segunda casa | valor `33.330` | recusada `valor_casas_decimais` | RN-002 |
 | 49 | Soma exata na fronteira da nota | na mesma data, sem nota e nesta ordem: alimentação R$ 5,12, transporte R$ 71,51, hospedagem R$ 23,37 | soma da data exatamente R$ 100,00; nota não exigida; três grupos `integral` (R$ 5,12, R$ 71,51, R$ 23,37) | RN-008, RN-009 |
+| 50 | Valor com expoente | valor `4.5e1` | recusada `tipo_invalido` (valor) | RN-002 |
 
 ## 8. Ordem de aplicação das regras
 

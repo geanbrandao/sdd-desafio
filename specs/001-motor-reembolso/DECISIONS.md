@@ -10,6 +10,27 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-011 — Valor com expoente é tipo inválido (AMB-026, complemento 2) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): com casas contadas
+como escritas (D-009), um valor como `4.5e1` não tinha tratamento definido.
+
+**O que mudou na spec:** AMB-026 ganha o complemento 2 (valor com expoente →
+`tipo_invalido`); §4.1 ganha a frase; RN-002 ganha Aceite; §7 ganha o caso 50.
+
+**Por quê:** não é como se escreve dinheiro; aceitar exigiria exceção à
+contagem de casas como escritas. Alternativa descartada: aceitar e contar as
+casas da quantia final.
+
+**O que isso invalidou:** nada implementado ainda.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-002 deve
+cobrir o caso 50 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-010 — Valores e somas exatos ao centavo (AMB-026, complemento) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): a spec pressupunha
