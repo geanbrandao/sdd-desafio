@@ -1,9 +1,8 @@
 # CLAUDE.md
 
 > Este arquivo é lido pelo Claude Code no início de toda sessão. É onde moram as
-> convenções que você não quer repetir em todo prompt.
-> Substitua os `<...>` e apague o que não usar. Mantenha curto — CLAUDE.md longo
-> é CLAUDE.md ignorado.
+> convenções que você não quer repetir em todo prompt. Mantenha curto — CLAUDE.md
+> longo é CLAUDE.md ignorado.
 
 ## O projeto
 
@@ -51,16 +50,36 @@ O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRA
 
 ## Stack e comandos
 
-- Linguagem: `<...>`
-- Rodar: `<comando>`
-- Testes: `<comando>`
-- Lint/format: `<comando>`
+- Linguagem: Python 3.10+, **só biblioteca padrão** (sem pip, sem venv). Por quê: `plan.md` DT-001.
+- Rodar: `python3 -m reembolso calcular --input exemplos/despesas-exemplo.json --output resultado.json`
+- Testes: `python3 -m unittest`
+- Lint/format: sem ferramenta externa (evita dependência); PEP 8 por convenção, anotações de tipo em tudo.
 
 ## Convenções de código
 
-- `<nomenclatura, estrutura de pastas, tratamento de erro, o que for relevante>`
-- Valores monetários: `<como são representados — decimal, centavos em inteiro, etc.>`
+- Estrutura: `reembolso/` (código) e `tests/` (testes), conforme `plan.md` §2.
+  Núcleo de regras (`motor` e abaixo) é puro: não abre arquivo, não lê `argv`,
+  não escreve no terminal, não chama `sys.exit`. I/O só em `cli`, `leitura`, `escrita`.
+- Limites e categorias da política só em `reembolso/politica.py`; textos de
+  mensagens só em `reembolso/mensagens.py`, copiados da spec. Nunca repetir um
+  número ou uma mensagem da política em outro lugar.
+- Comentários e docstrings citam o ID da spec (`# RN-008`, `AMB-026`), não
+  reexplicam a regra.
+- Testes: `test_<id da spec>_<o que verifica>` (ex.: `test_rn008_...`,
+  `test_caso49_...`); um teste por item de Aceite e por caso do §7. Ver `plan.md` §6.
+- Erro de entrada não é exceção: vira `EntradaInvalida` ou `Motivo` (spec RN-001, RN-007).
+  Exceção só para falha de I/O, tratada na `cli` (códigos 0/1/2, `plan.md` DT-010).
+- Tipos: `bool` testado com `type(v) is bool`; número da entrada é sempre `NumeroLido`.
+- Valores monetários: `decimal.Decimal`, criado a partir do **texto** do número
+  no arquivo (`NumeroLido.literal`) ou de constante escrita como texto
+  (`Decimal("60.00")`). **Nunca `float`** em dinheiro, nem `Decimal(<float>)`.
+  Sem arredondamento no núcleo. Saída com duas casas, escrita pelo serializador
+  próprio (`plan.md` DT-007). Formato `R$ 1.480,00` só nas mensagens, sem `locale`.
 
 ## Fora de escopo
 
-- `<o que este projeto explicitamente não faz — evita que o agente invente feature>`
+- Tudo o que está no §3 da spec (`specs/001-motor-reembolso/spec.md`). Não
+  implementar nada dali, nem "de bônus".
+- Ampliação de limites em viagem: nunca aplicada (RN-010). Não criar constante
+  nem parâmetro para ela.
+- Qualquer interface além de `calcular --input --output` (sem `--help`, sem API, sem endpoint).
