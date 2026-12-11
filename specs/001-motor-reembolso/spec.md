@@ -354,13 +354,14 @@ iguais) e indicação de nota fiscal. A primeira de um conjunto de duplicatas, n
 ordem da entrada, segue pelas demais regras; cada uma das seguintes é recusada
 com o motivo `duplicata`, citando o `id` da primeira. A verificação é feita
 mesmo que as despesas tenham outros motivos de recusa (categoria, período).
-**Origem:** política do RH, item 8; AMB-011; AMB-019 (decisões 2 e 3).
+**Origem:** política do RH, item 8; AMB-011; AMB-019 (decisões 2 e 3); AMB-027.
 **Aceite:**
 - d-006 e d-007 → d-006 no grupo de 09/07 (R$ 54,90); d-007 recusada: "duplicata de d-006". A data reembolsa R$ 54,90.
 - d-003 e d-004 (valores e descrições diferentes) → não são duplicatas.
 - Duas despesas iguais exceto categoria `alimentacao` / `ALIMENTACAO ` → duplicatas.
 - Duas despesas iguais exceto valor 45 / 45.00 → duplicatas.
 - Duas despesas iguais exceto descrição `Almoco` / `almoco` → não são duplicatas.
+- Nº 1 `id: "x"`, nº 2 `id: "y"` e nº 3 `id: "x"`, todas com o mesmo almoço → nº 2 com `[duplicata]` ("duplicata de x"); nº 3 com `[id_repetido, duplicata]` ("id repetido: x", "duplicata de x") (AMB-027).
 - Duas despesas idênticas com valor −45,00 → ambas com motivos `[valor_negativo]`, nenhuma com `duplicata`.
 
 ### RN-007 — Recusa individual: motivos e exclusão das somas
@@ -758,6 +759,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (complemento 2):** não é como se escreve dinheiro, e aceitar exigiria uma exceção à contagem de casas como escritas.
 **Regra afetada:** RN-002, RN-008, RN-009, RN-012
 
+### AMB-027 — Despesa com id repetido na comparação de duplicatas
+
+**Tipo:** unidade de aplicação
+**Texto original do RH:** "Duplicatas devem ser tratadas."
+**O que não está claro:** uma despesa já recusada por id repetido (AMB-018) ainda é comparada como duplicata (AMB-011)? Ex.: nº 1 `id: "x"`, nº 2 `id: "y"`, nº 3 `id: "x"`, todas com o mesmo conteúdo: a nº 3 tem id repetido da nº 1 e conteúdo igual ao da nº 2.
+**Decisão:** sim, as duas verificações são independentes (AMB-019). Um conjunto de duplicatas reúne todas as despesas sem erro de formato com o mesmo conteúdo; a primeira dele, na ordem da entrada, segue, e as demais recebem "duplicata de <id da primeira>". No exemplo: nº 2 sai com "duplicata de x"; nº 3 sai com "id repetido: x" e "duplicata de x".
+**Justificativa:** o sistema não tem como prever toda entrada malformada; manter as verificações independentes deixa a regra simples, e a despesa é recusada de qualquer forma.
+**Regra afetada:** RN-006
+
 
 ---
 
@@ -818,6 +828,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 48 | Zero à direita além da segunda casa | valor `33.330` | recusada `valor_casas_decimais` | RN-002 |
 | 49 | Soma exata na fronteira da nota | na mesma data, sem nota e nesta ordem: alimentação R$ 5,12, transporte R$ 71,51, hospedagem R$ 23,37 | soma da data exatamente R$ 100,00; nota não exigida; três grupos `integral` (R$ 5,12, R$ 71,51, R$ 23,37) | RN-008, RN-009 |
 | 50 | Valor com expoente | valor `4.5e1` | recusada `tipo_invalido` (valor) | RN-002 |
+| 51 | Id repetido e duplicata na mesma despesa | nº 1 `x`, nº 2 `y`, nº 3 `x`, mesmo conteúdo | nº 2 `duplicata`; nº 3 `id_repetido`, `duplicata` ("duplicata de x") | RN-003, RN-006 |
 
 ## 8. Ordem de aplicação das regras
 

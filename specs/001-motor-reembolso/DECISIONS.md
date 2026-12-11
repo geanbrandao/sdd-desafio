@@ -10,6 +10,27 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-012 — Id repetido não exclui da comparação de duplicatas (AMB-027) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): não estava escrito
+se despesa com id repetido ainda é comparada como duplicata.
+
+**O que mudou na spec:** nova AMB-027 (mantém e explicita o comportamento:
+verificações independentes; conjunto de duplicatas cita a primeira). RN-006
+ganha Aceite; §7 ganha o caso 51.
+
+**Por quê:** o sistema não prevê toda entrada malformada; regra simples, e a
+despesa é recusada de qualquer forma. Alternativa descartada: excluir despesa
+com id repetido da comparação (mensagem mais limpa, mais uma exceção).
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** nenhuma ainda; a task de RN-006 deve cobrir o caso 51.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-011 — Valor com expoente é tipo inválido (AMB-026, complemento 2) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): com casas contadas
