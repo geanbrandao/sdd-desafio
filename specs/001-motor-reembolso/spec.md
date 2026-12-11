@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.1 · **Status:** pronta para planejamento · **Última alteração:** 2026-12-10
+**Versão:** 1.1 · **Status:** pronta para planejamento · **Última alteração:** 2026-12-11
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui pode citar linguagem, biblioteca, classe, função ou estrutura de pasta.
@@ -52,7 +52,11 @@ O sistema é acionado com um arquivo de entrada e um caminho de arquivo de saíd
 sempre grava o arquivo de saída (AMB-016) e termina com sucesso quando a saída
 foi gravada, inclusive com entrada inválida. A única exceção: sem caminho de
 saída, ou com um caminho que não pode ser gravado, não há onde gravar; o sistema
-mostra uma mensagem de erro no terminal e termina com falha (AMB-028).
+mostra uma mensagem de erro no terminal e termina com falha (AMB-028). Um comando
+fora dessa interface (sem `--input`, sem o subcomando `calcular` ou com argumento
+desconhecido) é erro de chamada, não de dados: o sistema mostra no terminal o
+erro e a forma correta de uso, não grava arquivo e termina com falha, mesmo que
+`--output` tenha sido informado (AMB-028, complemento).
 
 ### 4.1 Entrada
 
@@ -793,7 +797,9 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **O que não está claro:** a AMB-016 diz que o sistema sempre grava o arquivo de saída, mas não cobre: arquivo de entrada inexistente ou sem permissão de leitura; caminho de saída ausente ou que não pode ser gravado; e como o sistema sinaliza o término (sucesso ou falha).
 **Decisão:** (1) arquivo de entrada inexistente ou que não pode ser lido é tratado como arquivo ilegível: saída `entrada_invalida` com "arquivo de entrada ilegível". (2) Sem caminho de saída, ou com caminho que não pode ser gravado, não há onde gravar: é a única exceção ao "sempre grava"; o sistema mostra uma mensagem de erro no terminal e termina com falha. (3) Sempre que o arquivo de saída é gravado, inclusive com `entrada_invalida`, o sistema termina com sucesso; termina com falha só no caso (2).
 **Justificativa:** quem chama o sistema sempre lê o arquivo de saída (AMB-016); a falha fica só para quando não existe arquivo para ler.
-**Regra afetada:** RN-001
+**Decisão (complemento — comando fora da interface):** um comando que não segue a interface do §4 — sem `--input`, sem o subcomando `calcular`, com outro subcomando ou com argumento desconhecido — é erro de chamada, não de dados. O sistema mostra no terminal o que está errado e a forma correta de uso, não grava arquivo e termina com falha, mesmo que `--output` tenha sido informado. Exemplo: `calcular --output resultado.json` (sem `--input`) → erro no terminal, nenhum arquivo gravado, término com falha. A decisão (1) continua valendo para um `--input` informado que aponta para arquivo inexistente ou ilegível.
+**Justificativa (complemento):** a AMB-016 e esta AMB tratam dos dados recebidos; um comando errado não chegou a ser uma execução do sistema. Gravar "arquivo de entrada ilegível" seria uma mensagem falsa (o arquivo não foi lido, faltou o argumento). Mostrar o erro e o uso correto é o comportamento esperado de uma ferramenta de terminal.
+**Regra afetada:** RN-001; §4
 
 
 ---
@@ -858,6 +864,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 51 | Id repetido e duplicata na mesma despesa | nº 1 `x`, nº 2 `y`, nº 3 `x`, mesmo conteúdo | nº 2 `duplicata`; nº 3 `id_repetido`, `duplicata` ("duplicata de x") | RN-003, RN-006 |
 | 52 | Arquivo de entrada inexistente | caminho de entrada que não existe | saída `entrada_invalida`: "arquivo de entrada ilegível"; termina com sucesso | RN-001 |
 | 53 | Saída sem onde gravar | sem `--output`, ou caminho não gravável | mensagem de erro no terminal; nenhum arquivo; termina com falha | §4 |
+| 54 | Comando fora da interface | `calcular --output resultado.json` (sem `--input`); ou argumento desconhecido; ou sem `calcular` | erro e forma de uso no terminal; nenhum arquivo, mesmo com `--output`; termina com falha | §4 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -885,7 +892,7 @@ O sistema está pronto quando:
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
 - [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
-- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável ele termina com falha, sem arquivo (AMB-028).
+- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável ou com comando fora da interface ele termina com falha, sem arquivo (AMB-028).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
 - [ ] Nenhum valor reembolsável de grupo passa do limite da categoria (R$ 60,00, R$ 80,00, R$ 250,00) e nenhum é negativo.
 

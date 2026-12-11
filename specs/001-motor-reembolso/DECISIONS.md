@@ -10,6 +10,32 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-016 — Comando fora da interface é falha de execução (AMB-028, complemento) · `2026-12-11`
+
+**Gatilho:** escrita do plan (sessão 04): ao definir a leitura dos argumentos da
+CLI, a AMB-028 não dizia o que fazer com um comando que não segue a interface
+(sem `--input`, sem `calcular`, argumento desconhecido). Qualquer escolha no
+plan seria regra fora da spec.
+
+**O que mudou na spec:** AMB-028 ganha o complemento (de: indefinido → para:
+erro e forma de uso no terminal, nenhum arquivo gravado, término com falha,
+mesmo com `--output` informado). §4 e §9 atualizados; §7 ganha o caso 54.
+
+**Por quê:** erro de chamada é diferente de erro nos dados; um comando errado
+não chegou a ser uma execução do sistema, e o esperado de uma ferramenta de
+terminal é mostrar o erro e o uso correto. Alternativa descartada: tratar a
+falta de `--input` como "arquivo de entrada ilegível" e gravar a saída (segue o
+"sempre grava", mas a mensagem seria falsa: o arquivo não foi lido, faltou o
+argumento).
+
+**O que isso invalidou:** nada implementado ainda.
+
+**Tasks afetadas:** nenhuma ainda; a task da CLI deve cobrir o caso 54 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-015 — Escopo negativo ampliado (§3) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): o §3 tinha só dois
