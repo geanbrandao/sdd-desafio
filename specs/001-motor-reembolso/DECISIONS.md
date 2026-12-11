@@ -64,7 +64,8 @@ código de término.
 "arquivo de entrada ilegível"; sem saída gravável → erro no terminal e término
 com falha (única exceção ao "sempre grava"); término com sucesso sempre que a
 saída é gravada. §4, RN-001 (linha 1 da tabela e Aceite), §9 e casos 52 e 53 do
-§7 atualizados.
+§7 atualizados. A AMB-016 (decisão 1) foi alinhada depois, em commit
+separado: dizia que não havia outra forma de sinalizar falha além do arquivo.
 
 **Por quê:** quem chama sempre lê o arquivo de saída; falha só quando não há
 arquivo para ler.
