@@ -111,7 +111,9 @@ recusada individualmente) ou em `despesas_recusadas`.
 
 Valores monetários na saída são números com até duas casas decimais e são
 comparados pelo valor (110.5 e 110.50 são iguais). Nas mensagens de texto,
-valores aparecem como `R$ 110,50`.
+valores aparecem no formato brasileiro, sempre com duas casas decimais, vírgula
+decimal e ponto separando os milhares (AMB-023): `R$ 110,50`, `R$ 1.480,00`,
+`R$ 12.345,67`.
 
 **Exemplo — saída para `exemplos/despesas-exemplo.json`:**
 
@@ -427,13 +429,15 @@ ou que a descrição indique viagem.
 **Regra:** o valor reembolsável é informado por grupo (data e categoria), não
 por despesa; cada despesa aparece no seu grupo com `id`, `descricao`, `valor` e
 `tem_nota_fiscal`, sem valor reembolsável próprio. A justificativa do grupo é,
-conforme a situação (valores no formato `R$ 110,50`):
+conforme a situação (valores no formato do §4.3: `R$ 110,50`, `R$ 1.480,00`):
 - `integral`: `soma R$ <soma do grupo> dentro do limite de R$ <limite>`
 - `parcial`: `soma R$ <soma do grupo> acima do limite de R$ <limite>; reembolsado o limite`
 - `recusado`: `nota fiscal obrigatória na data <data> (soma da data R$ <soma da data> acima de R$ 100,00) e ausente em: <ids das despesas sem nota da data, de todas as categorias, na ordem da entrada, separados por vírgula e espaço>`
 
-**Origem:** política do RH, item 4; AMB-003.
-**Aceite:** a saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 60.00.
+**Origem:** política do RH, item 4; AMB-003; AMB-023.
+**Aceite:**
+- A saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 60.00.
+- Hospedagem de R$ 1.480,00 com nota → justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite"; `valor_informado` 1480.00 (número, sem formatação).
 
 ### RN-012 — Total e completude da saída
 
@@ -698,6 +702,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (complemento):** a normalização serve só para comparar; a mensagem devolve o dado conforme foi recebido, e citar a primeira diz com quem o id colide, como já faz a mensagem de duplicata ("duplicata de d-006").
 **Regra afetada:** RN-003, RN-006, RN-007
 
+### AMB-023 — Formato dos valores em reais nas mensagens
+
+**Tipo:** fronteira
+**Texto original do RH:** (a política não define como valores são apresentados)
+**O que não está claro:** as mensagens e justificativas mostram valores "como `R$ 110,50`", mas todos os exemplos ficam abaixo de mil reais; não está dito se valores a partir de R$ 1.000,00 levam separador de milhar (`R$ 1480,00` ou `R$ 1.480,00`).
+**Decisão:** nas mensagens e justificativas, valores em reais seguem o formato brasileiro: prefixo `R$ ` (com espaço), ponto separando os milhares, vírgula decimal e sempre duas casas decimais. Exemplos: `R$ 60,00`, `R$ 1.480,00`, `R$ 12.345,67`. Isto vale só para o texto: os campos numéricos da saída (`valor_informado`, `valor_reembolsavel`, `total_reembolsavel`, `limite`, `valor` de cada despesa) continuam números, sem formatação.
+**Justificativa:** é um valor financeiro, lido por pessoas; o formato brasileiro completo, com separadores, é o que o financeiro e o colaborador esperam ler.
+**Regra afetada:** RN-011
+
 
 ---
 
@@ -752,6 +765,7 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 42 | Texto só com tabulação e quebra de linha | `fornecedor: "\t\n"` | recusada `campo_vazio` (fornecedor) | RN-002 |
 | 43 | Categoria com quebra de linha na ponta | `"alimentacao\n"` | reconhecida como `alimentacao` | RN-004 |
 | 44 | Id repetido com caixa ou espaço diferente | nº 1 `d-003`; nº 4 `D-003 ` | nº 4 `id_repetido`, "id repetido: d-003"; na saída, `"id": "D-003 "` | RN-003 |
+| 45 | Valor de mil reais ou mais na justificativa | hospedagem R$ 1.480,00 com nota | justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite" | RN-011 |
 
 ## 8. Ordem de aplicação das regras
 

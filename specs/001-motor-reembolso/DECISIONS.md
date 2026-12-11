@@ -10,6 +10,29 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-006 — Valores nas mensagens no formato brasileiro com milhar (AMB-023) · `2026-12-11`
+
+**Gatilho:** revisão adversarial da spec v1.0 (sessão 03): o formato
+"`R$ 110,50`" não dizia se valores a partir de mil levam separador de milhar.
+
+**O que mudou na spec:** nova AMB-023 (de: indefinido acima de mil → para:
+`R$ ` + ponto de milhar + vírgula decimal + duas casas, ex. `R$ 1.480,00`; só
+no texto, campos numéricos sem formatação). §4.3 e RN-011 atualizados; novo
+Aceite na RN-011; §7 ganha o caso 45.
+
+**Por quê:** é valor financeiro lido por pessoas; o formato brasileiro com
+separadores é o esperado. Alternativa descartada: sem separador (`R$ 1480,00`).
+
+**O que isso invalidou:** nada implementado ainda; exemplos existentes (abaixo
+de mil) não mudam.
+
+**Tasks afetadas:** nenhuma ainda (tasks.md não escrito); a task de RN-011 deve
+cobrir o caso 45 do §7.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-005 — Mensagem "id repetido" cita o id da primeira, como veio (AMB-022, complemento) · `2026-12-11`
 
 **Gatilho:** revisão adversarial da spec v1.0 (sessão 03): com ids comparados
