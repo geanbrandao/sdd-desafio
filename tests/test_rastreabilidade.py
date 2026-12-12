@@ -23,7 +23,7 @@ PENDENTES = [
     "caso 32", "caso 33", "caso 34", "caso 35", "caso 36", "caso 37",
     "caso 38", "caso 39", "caso 40", "caso 41", "caso 42", "caso 43",
     "caso 44", "caso 45", "caso 46", "caso 47", "caso 48", "caso 49",
-    "caso 50", "caso 51", "caso 52", "caso 53", "caso 54",
+    "caso 50", "caso 51", "caso 53", "caso 54",
 ]
 
 

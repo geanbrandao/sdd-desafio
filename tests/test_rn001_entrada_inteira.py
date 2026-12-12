@@ -1,10 +1,12 @@
 """RN-001 — Validação da entrada inteira."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from reembolso.leitura import Ilegivel, ler_arquivo, ler_texto
+from tests.apoio import rodar_cli
 
 
 class TestRN001Leitura(unittest.TestCase):
@@ -43,6 +45,22 @@ class TestRN001Leitura(unittest.TestCase):
                       "true"]:
             with self.subTest(texto=texto):
                 self.assertIsInstance(ler_texto(texto), Ilegivel)
+
+    def test_rn001_entrada_inexistente_grava_saida_e_termina_com_sucesso(
+        self,
+    ) -> None:
+        saida = self.pasta / "resultado.json"
+        processo = rodar_cli(
+            "calcular",
+            "--input", str(self.pasta / "nao-existe.json"),
+            "--output", str(saida),
+        )
+        self.assertEqual(processo.returncode, 0, processo.stderr)
+        self.assertEqual(
+            json.loads(saida.read_text(encoding="utf-8")),
+            {"status": "entrada_invalida",
+             "erro": "arquivo de entrada ilegível"},
+        )
 
 
 if __name__ == "__main__":

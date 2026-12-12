@@ -73,7 +73,7 @@
   - **Aceite:** `test_caso18_arquivo_nao_json_ilegivel`
   - **Commit:**
 
-- [ ] **T-004** — CLI mínima e escrita da saída de entrada inválida
+- [x] **T-004** — CLI mínima e escrita da saída de entrada inválida
   - `__main__.py`, `cli.py` (`calcular --input --output`), `escrita.py` só para o
     §4.2. Entrada válida ainda não é gravada (T-019).
   - **Atende:** RN-001 (Aceite: entrada inexistente), AMB-016 (decisão 1),
