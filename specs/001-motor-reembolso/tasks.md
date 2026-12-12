@@ -43,7 +43,7 @@
 
 ## Fase 1 — Fundação
 
-- [ ] **T-001** — Esqueleto do pacote e teste de rastreabilidade
+- [x] **T-001** — Esqueleto do pacote e teste de rastreabilidade
   - `reembolso/__init__.py`, `tests/__init__.py`,
     `tests/test_rastreabilidade.py` com `PENDENTES` contendo RN-001…RN-013 e os
     casos 1…54.
