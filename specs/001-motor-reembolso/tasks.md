@@ -53,7 +53,7 @@
     `test_dt011_pendentes_existem_na_spec`
   - **Commit:**
 
-- [ ] **T-002** — Leitura: número como texto e texto-fonte dos valores
+- [x] **T-002** — Leitura: número como texto e texto-fonte dos valores
   - `leitura.py` + `NumeroLido`, `ObjetoLido`, `Ilegivel` (plan §3, DT-002,
     DT-004). Ilegível: inexistente, sem leitura, não UTF-8, JSON inválido,
     `NaN`/`Infinity`, raiz não objeto.
