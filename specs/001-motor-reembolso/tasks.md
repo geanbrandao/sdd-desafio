@@ -65,7 +65,7 @@
     `test_rn001_arquivo_nao_utf8_ilegivel`, `test_rn001_raiz_nao_objeto_ilegivel`
   - **Commit:**
 
-- [ ] **T-003** — Modelo e motor com o passo 1 mínimo
+- [x] **T-003** — Modelo e motor com o passo 1 mínimo
   - `modelo.py` (estruturas do plan §3), `motor.processar` chamando os passos do
     §8, por enquanto só `Ilegivel` → `EntradaInvalida`; `mensagens.py` com a
     primeira mensagem; apoio de teste que lê um JSON em texto e chama o motor.

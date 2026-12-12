@@ -17,7 +17,7 @@ PENDENTES = [
     "RN-008", "RN-009", "RN-010", "RN-011", "RN-012", "RN-013",
     "caso 1", "caso 2", "caso 3", "caso 4", "caso 5", "caso 6", "caso 7",
     "caso 8", "caso 9", "caso 10", "caso 11", "caso 12", "caso 13",
-    "caso 14", "caso 15", "caso 16", "caso 17", "caso 18", "caso 19",
+    "caso 14", "caso 15", "caso 16", "caso 17", "caso 19",
     "caso 20", "caso 21", "caso 22", "caso 23", "caso 24", "caso 25",
     "caso 26", "caso 27", "caso 28", "caso 29", "caso 30", "caso 31",
     "caso 32", "caso 33", "caso 34", "caso 35", "caso 36", "caso 37",
