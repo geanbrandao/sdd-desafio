@@ -50,9 +50,12 @@ O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRA
 
 ## Stack e comandos
 
-- Linguagem: Python 3.10+, **só biblioteca padrão** (sem pip, sem venv). Por quê: `plan.md` DT-001.
+- Linguagem: Python 3.9+ (o `/usr/bin/python3` do macOS), **só biblioteca padrão**
+  (sem pip, sem venv). Por quê: `plan.md` DT-001. Nada posterior ao 3.9: sem `X | Y`
+  em tipos (usar `Optional`/`Union`), sem `match`, sem `dataclass(slots=/kw_only=)`,
+  sem `zip(strict=)`, sem `with (...)` entre parênteses, sem `enterContext`.
 - Rodar: `python3 -m reembolso calcular --input exemplos/despesas-exemplo.json --output resultado.json`
-- Testes: `python3 -m unittest`
+- Testes: `/usr/bin/python3 -m unittest` (garante o 3.9; aqui `python3` é o do Homebrew)
 - Lint/format: sem ferramenta externa (evita dependência); PEP 8 por convenção, anotações de tipo em tudo.
 
 ## Convenções de código

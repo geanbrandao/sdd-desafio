@@ -1,6 +1,6 @@
 # Plano Técnico — Motor de Cálculo de Reembolso
 
-**Versão:** 1.0 · **Baseado na spec:** 1.1 (até D-016)
+**Versão:** 1.1 · **Baseado na spec:** 1.1 (até D-016)
 
 > Aqui mora o COMO. Este arquivo pode e deve falar de linguagem, biblioteca e
 > arquitetura. O que ele **não** pode é introduzir regra de negócio nova — se
@@ -12,7 +12,7 @@
 
 | Escolha | O quê | Por quê | O que descartei e por quê |
 |---|---|---|---|
-| Linguagem | Python 3.10+, **só biblioteca padrão** | `python3` já vem no macOS e na maioria dos Linux; sem `pip`, sem venv: o README roda sem ajuste (rubrica, critério 5) | Kotlin/JVM: exige JDK 17+ e rede para baixar dependências na primeira execução. Node 22: sem tipo decimal nativo e a leitura do número como escrito (`context.source`) só existe a partir do Node 21. Go (direto ou via Docker): exige Go ou Docker no avaliador, e Docker obriga a montar volumes para os caminhos de `--input`/`--output` (DT-001) |
+| Linguagem | Python 3.9+, **só biblioteca padrão** | `python3` já vem no macOS (`/usr/bin/python3`, 3.9.6) e na maioria dos Linux; sem `pip`, sem venv: o README roda sem ajuste (rubrica, critério 5) | Kotlin/JVM: exige JDK 17+ e rede para baixar dependências na primeira execução. Node 22: sem tipo decimal nativo e a leitura do número como escrito (`context.source`) só existe a partir do Node 21. Go (direto ou via Docker): exige Go ou Docker no avaliador, e Docker obriga a montar volumes para os caminhos de `--input`/`--output` (DT-001) |
 | Testes | `unittest` (biblioteca padrão) | `python3 -m unittest` sem instalar nada | `pytest`: mais ergonômico, mas é dependência externa |
 | Parsing/validação | módulo `json` com leitura do número como texto e captura do texto exato de cada valor (DT-002, DT-004); validação escrita à mão, campo a campo, na ordem da spec | as mensagens e a ordem dos motivos são definidas pela spec (RN-001, RN-007); uma biblioteca de schema imporia mensagens e ordem próprias | `jsonschema`/`pydantic`: dependência externa, mensagens próprias, ordem de erros não controlável |
 | Aritmética monetária | `decimal.Decimal` construído a partir do **texto** do número no arquivo; nunca `float` | exato ao centavo (AMB-026, complemento): 5.12 + 71.51 + 23.37 == 100.00 | `float`: 5.12 + 71.51 + 23.37 = 100.00000000000001, que é "acima de R$ 100,00" e recusaria a data do caso 49. Centavos em `int`: também exato, mas exige converter o texto à mão; o `Decimal` lê o texto direto (DT-003) |
@@ -131,17 +131,28 @@ Por que constantes em código e não arquivo de configuração: ver DT-006.
 
 ## 5. Decisões técnicas
 
-### DT-001 — Python 3.10+ só com biblioteca padrão
+### DT-001 — Python 3.9+ só com biblioteca padrão
 
 **Contexto:** o README precisa rodar sem ajuste manual (rubrica, critério 5). O
-avaliador roda o sistema e os testes na máquina dele.
-**Decisão:** Python 3.10+, sem nenhuma dependência externa.
+avaliador roda o sistema e os testes na máquina dele. O `/usr/bin/python3` do
+macOS (Command Line Tools) é o 3.9.6.
+**Decisão:** Python 3.9+, sem nenhuma dependência externa. Sintaxe e recursos
+posteriores ao 3.9 não são usados:
+- `X | Y` em tipos: usar `Optional[X]` / `Union[X, Y]` do `typing`; em
+  `isinstance`, tupla de tipos;
+- `match`/`case`;
+- `@dataclass(slots=..., kw_only=...)`, `zip(strict=...)`, `typing.TypeAlias`;
+- vários gerenciadores num `with (...)` entre parênteses;
+- `TestCase.enterContext` (3.11).
+
+`list[str]` e `dict[str, str]` valem (3.9).
 **Alternativa descartada:** Kotlin/JVM, porque exige JDK e rede no primeiro
 build. Node 22, porque não tem decimal nativo e a leitura do texto do número
 depende do Node 21+. Go, porque exige Go instalado; via Docker, troca isso por
 exigir Docker e montar volumes para `--input`/`--output`, uma camada a mais
 para falhar no avaliador.
-**Consequência:** zero instalação. Por outro lado, a tipagem é dinâmica e erro
+**Consequência:** zero instalação. O 3.9 está sem atualizações desde out/2025,
+o que pesa pouco: só biblioteca padrão, sem execução como serviço. Por outro lado, a tipagem é dinâmica e erro
 de tipo só aparece em teste, o que se compensa com testes por regra e anotações
 de tipo.
 
@@ -403,7 +414,8 @@ fixam em teste.
 | Risco | Probabilidade | O que faço se acontecer |
 |---|---|---|
 | `json.scanner.py_make_scanner` (não documentado) muda numa versão futura do Python (DT-004) | baixa | `test_dt004_fonte_exata_de_valor` falha primeiro; substituir por um leitor próprio de JSON só para capturar trechos, sem mudar o núcleo |
-| Máquina do avaliador com Python < 3.10 | baixa | README declara a versão; o código evita recursos posteriores a 3.10; `__main__` checa a versão e termina com mensagem clara |
+| Máquina do avaliador com Python < 3.9 | baixa | README declara a versão; o código evita recursos posteriores a 3.9 (DT-001); `__main__` checa a versão e termina com mensagem clara |
+| Recurso do 3.10+ entrar por descuido (o `python3` desta máquina é o do Homebrew, mais novo) | média | suíte rodada com `/usr/bin/python3 -m unittest` (3.9) antes de cada commit |
 | `float` entrar por descuido (ex.: `json.loads` padrão num teste, `Decimal(0.1)`) | média | `test_dt007_saida_sem_float` e o caso 49; regra de convenção no CLAUDE.md: nunca `float` em dinheiro |
 | `bool` aceito como número ou número como `bool` | média | DT-002 tira `int`/`float` da árvore; testes `tem_nota_fiscal: 1` → `tipo_invalido` e `valor: true` → `tipo_invalido` |
 | Mensagem com texto ligeiramente diferente da tabela da spec | média | textos só em `mensagens.py`; testes comparam a mensagem inteira, copiada da spec |
