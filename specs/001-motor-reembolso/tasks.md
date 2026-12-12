@@ -51,7 +51,7 @@
   - **Aceite:** `test_dt011_toda_rn_e_caso_tem_teste_ou_esta_pendente`,
     `test_dt011_pendente_com_teste_sai_da_lista`,
     `test_dt011_pendentes_existem_na_spec`
-  - **Commit:**
+  - **Commit:** `d97d7bc`
 
 - [x] **T-002** — Leitura: número como texto e texto-fonte dos valores
   - `leitura.py` + `NumeroLido`, `ObjetoLido`, `Ilegivel` (plan §3, DT-002,
@@ -63,7 +63,7 @@
     `test_dt004_fonte_exata_de_valor`, `test_rn001_arquivo_inexistente_ilegivel`,
     `test_rn001_json_invalido_ilegivel`, `test_rn001_nan_e_infinity_ilegivel`,
     `test_rn001_arquivo_nao_utf8_ilegivel`, `test_rn001_raiz_nao_objeto_ilegivel`
-  - **Commit:**
+  - **Commit:** `0be7d3d`
 
 - [x] **T-003** — Modelo e motor com o passo 1 mínimo
   - `modelo.py` (estruturas do plan §3), `motor.processar` chamando os passos do
@@ -71,7 +71,7 @@
     primeira mensagem; apoio de teste que lê um JSON em texto e chama o motor.
   - **Atende:** RN-001 (item 1), §8 (passo 1)
   - **Aceite:** `test_caso18_arquivo_nao_json_ilegivel`
-  - **Commit:**
+  - **Commit:** `9f78a9c`
 
 - [x] **T-004** — CLI mínima e escrita da saída de entrada inválida
   - `__main__.py`, `cli.py` (`calcular --input --output`), `escrita.py` só para o
@@ -80,7 +80,7 @@
     AMB-028 (decisões 1 e 3), §4.2
   - **Aceite:** `test_caso52_entrada_inexistente_grava_ilegivel_sucesso`,
     `test_rn001_entrada_inexistente_grava_saida_e_termina_com_sucesso`
-  - **Commit:**
+  - **Commit:** `53056b8`
 
 ## Fase 2 — Regras de negócio (na ordem do §8)
 
