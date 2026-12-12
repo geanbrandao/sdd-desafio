@@ -19,7 +19,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 03 | Revisão adversarial da spec v1.0 | — (pré-tasks) | [P-03](#p-03--revisão-adversarial-da-spec) | Spec v1.1: 9 decisões novas (AMB-020..028), 8 itens no §3, 16 casos no §7 (38–53) e 2 contradições de redação corrigidas, tudo com entradas D-001..D-015 no `DECISIONS.md`. A orquestradora tinha notado 4 pontos e não os passou no prompt: a sessão achou os 4 sozinha (§3 com resto de template, AMB-028, AMB-027 e a tabela duplicada entre AMB-016 e RN-001). Ficou a data do cabeçalho desatualizada | `1a3953b`..`46a8268` (20 commits `docs(spec)`), export `3722bd7` |
 | 04 | Plan + stack e comandos no `CLAUDE.md` | — (pré-tasks) | [P-04](#p-04--plan) | Plan v1.0: Python só com biblioteca padrão, núcleo puro, `Decimal` a partir do texto do número, DT-001..012, mapa RN/§7 → teste, teste de rastreabilidade. Spec: D-016 (comando fora da interface, caso 54). Na conferência, a orquestradora achou um erro: o plan afirma que "`python3` já vem no macOS" e exige 3.10+, mas o `python3` do sistema no macOS é **3.9.6** (`/usr/bin/python3`, conferido nesta máquina). O avaliador que rodar o README num Mac sem Homebrew falha. A correção vai na 05 | `9d3e6d7`..`c4c1d45`, export `538aec8` |
 | 05 | Corrige a versão mínima do Python (DT-001) e escreve o `tasks.md` | — (pré-tasks) | [P-05](#p-05--tasks) | Plan 1.1 com Python 3.9+ e suíte rodada com `/usr/bin/python3`. `tasks.md` com T-001..T-022 em 4 fases e matriz de cobertura completa (13 RN, 28 AMB, 54 casos). Casos do §7 ficam dentro da task da regra; `test_rastreabilidade` entra na T-001 com uma lista `PENDENTES` que só encolhe, então a suíte fica verde a cada commit | `d512716`, `12f0274`, export `80ae663` |
-| 06 | Implementação, fase 1: fundação | T-001..T-004 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | _pendente_ | _pendente_ |
+| 06 | Implementação, fase 1: fundação | T-001..T-004 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | 4 tasks, com uma parada para o ok do usuário antes de cada commit. Suíte com 13 testes verde no 3.9.6 e no 3.14. A DT-004 funcionou no 3.9 como o plan descreve. Na conferência, a orquestradora achou uma lacuna: o `test_rastreabilidade` aceita **um** teste por ID, então a RN-001 saiu de `PENDENTES` na T-002 com 6 dos seus ~20 testes de Aceite. O "Aceite" do `tasks.md` não é verificado por nenhum teste. A proposta de correção vai na 07 (passo 0) | `d97d7bc`..`53056b8`, hashes `3e46432`, export `9139ad2` |
+| 07 | Implementação: validação | T-005..T-008 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) + passo 0 | _pendente_ | _pendente_ |
 
 ## Sequência planejada — Dia 1
 
@@ -215,4 +216,16 @@ escolher. Regra nova é bug de spec e vai para o DECISIONS.md primeiro.
 
 No fim: um commit docs(tasks) preenchendo os hashes das tasks da sessão. Me lembre
 do /export docs/sessions/<NN-arquivo>.md e do commit docs(sessions).
+```
+
+**Passo 0 da sessão 07** (vai antes do P-IMPL):
+
+```
+0. Antes das tasks: o test_rastreabilidade (DT-011) só exige um teste por RN, então
+   a RN-001 já saiu de PENDENTES com a maior parte do seu Aceite sem teste. Me
+   proponha um teste que leia o tasks.md e falhe se uma task marcada [x] tiver um
+   nome do "Aceite" sem teste correspondente em tests/. Diga o que muda no plan
+   (DT-011) e no tasks.md. Se eu aprovar: docs(plan) no DT-011, docs(tasks)
+   criando a T-023 (a numeração continua, sem renumerar) e feat(T-023) com o
+   teste e a suíte verde. Tudo antes da T-005.
 ```
