@@ -18,7 +18,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 02 | Decidir os pontos pendentes e escrever o restante da spec (§1–§5, §7–§9) | — (pré-tasks) | [P-02](#p-02--spec-completa) | Os 6 pontos pendentes foram decididos: AMB-016..019 e complementos das AMB-005 e 009. Spec completa: RN-001..013, schema de saída com o exemplo inteiro (total 472,10), 37 casos de borda, ordem de aplicação em 10 passos, 7 critérios de aceite. As 14 despesas foram conferidas à mão. A spec v1.0 fica como base: daqui em diante, toda mudança entra no `DECISIONS.md` | `b21e637`..`4a37358` (17 commits `docs(spec)`), export `11f31a0` |
 | 03 | Revisão adversarial da spec v1.0 | — (pré-tasks) | [P-03](#p-03--revisão-adversarial-da-spec) | Spec v1.1: 9 decisões novas (AMB-020..028), 8 itens no §3, 16 casos no §7 (38–53) e 2 contradições de redação corrigidas, tudo com entradas D-001..D-015 no `DECISIONS.md`. A orquestradora tinha notado 4 pontos e não os passou no prompt: a sessão achou os 4 sozinha (§3 com resto de template, AMB-028, AMB-027 e a tabela duplicada entre AMB-016 e RN-001). Ficou a data do cabeçalho desatualizada | `1a3953b`..`46a8268` (20 commits `docs(spec)`), export `3722bd7` |
 | 04 | Plan + stack e comandos no `CLAUDE.md` | — (pré-tasks) | [P-04](#p-04--plan) | Plan v1.0: Python só com biblioteca padrão, núcleo puro, `Decimal` a partir do texto do número, DT-001..012, mapa RN/§7 → teste, teste de rastreabilidade. Spec: D-016 (comando fora da interface, caso 54). Na conferência, a orquestradora achou um erro: o plan afirma que "`python3` já vem no macOS" e exige 3.10+, mas o `python3` do sistema no macOS é **3.9.6** (`/usr/bin/python3`, conferido nesta máquina). O avaliador que rodar o README num Mac sem Homebrew falha. A correção vai na 05 | `9d3e6d7`..`c4c1d45`, export `538aec8` |
-| 05 | Corrige a versão mínima do Python (DT-001) e escreve o `tasks.md` | — (pré-tasks) | [P-05](#p-05--tasks) | _pendente_ | _pendente_ |
+| 05 | Corrige a versão mínima do Python (DT-001) e escreve o `tasks.md` | — (pré-tasks) | [P-05](#p-05--tasks) | Plan 1.1 com Python 3.9+ e suíte rodada com `/usr/bin/python3`. `tasks.md` com T-001..T-022 em 4 fases e matriz de cobertura completa (13 RN, 28 AMB, 54 casos). Casos do §7 ficam dentro da task da regra; `test_rastreabilidade` entra na T-001 com uma lista `PENDENTES` que só encolhe, então a suíte fica verde a cada commit | `d512716`, `12f0274`, export `80ae663` |
+| 06 | Implementação, fase 1: fundação | T-001..T-004 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | _pendente_ | _pendente_ |
 
 ## Sequência planejada — Dia 1
 
@@ -32,9 +33,7 @@ A partir da 06, cada sessão executa um bloco de tasks do `tasks.md`.
 | 03 | Revisão adversarial da spec por uma sessão que não participou dela: processa `despesas-exemplo.json` à mão usando só a spec e aponta onde não deu para decidir | Lacunas → correção da spec + `DECISIONS.md` | `docs(spec):` |
 | 04 | Plan: stack (escolhida pelo usuário), arquitetura, aritmética monetária, representação da política, estratégia de testes. Preenche a stack e os comandos no `CLAUDE.md` | `plan.md`, `CLAUDE.md` | `docs(plan):` |
 | 05 | Tasks T-001..T-0NN, cada uma com RN/AMB atendidas e critério de aceite, mais a matriz de cobertura | `tasks.md` | `docs(tasks):` |
-| 06 | Implementação, fase 1 (fundação: leitura da entrada, modelo, esqueleto da CLI) | código + testes, `[x]` no `tasks.md` | `feat(T-0NN):` / `test(T-0NN):` |
-| 07 | Implementação, fase 2 (regras de negócio) | idem | idem |
-| 08 | Implementação, fases 3 e 4 (casos de borda, saída e CLI) e README do projeto | idem; o exemplo roda pelo README | idem |
+| 06–10 | Implementação, em 5 sessões (ver [Sequência de implementação](#sequência-de-implementação), revista depois da 05) | código + testes, `[x]` no `tasks.md`; o exemplo roda pelo README | `feat(T-0NN):` |
 
 O gate entre as fases: a sessão seguinte só é despachada depois que a anterior foi
 commitada e exportada. A orquestradora confere `tasks.md` + `git log` antes de propor
@@ -176,4 +175,44 @@ docs/ORQUESTRACAO.md. Não escreva código.
    spec, pare e me diga.
 5. Commit docs(tasks). Me lembre do /export docs/sessions/05-tasks.md e do commit
    docs(sessions).
+```
+
+### Sequência de implementação
+
+Ela segue as fases do `tasks.md`, com cerca de 4 tasks por sessão para o contexto
+não ficar grande demais:
+
+| Sessão | Tasks | Bloco | Export |
+|---|---|---|---|
+| 06 | T-001..T-004 | Fundação: rastreabilidade, leitura, motor, CLI mínima | `06-impl-fundacao.md` |
+| 07 | T-005..T-008 | RN-001 (entrada inteira) e RN-002 (formato da despesa) | `07-impl-validacao.md` |
+| 08 | T-009..T-013 | RN-003..RN-007 (recusa individual) | `08-impl-recusa-individual.md` |
+| 09 | T-014..T-016 | RN-008..RN-010 e RN-013 (cálculo) | `09-impl-calculo.md` |
+| 10 | T-017..T-022 | Saída, exemplo do §4.3, CLI completa, README | `10-impl-saida-cli-readme.md` |
+
+### P-IMPL — Implementação (modelo reutilizado)
+
+Troque `<TAREFAS>` e `<NN-arquivo>` a cada sessão.
+
+```
+Leia CLAUDE.md, specs/001-motor-reembolso/tasks.md e plan.md, e as seções da spec
+citadas em "Atende" das tasks <TAREFAS>. Não leia docs/sessions/ nem
+docs/ORQUESTRACAO.md.
+
+Objetivo: implementar as tasks <TAREFAS>, uma por vez, na ordem.
+
+Para cada task:
+1. Escreva primeiro os testes do "Aceite", com os nomes exatos, a partir da spec
+   (os números do Aceite das RN e do §7), não a partir do código.
+2. Implemente o mínimo para passar. Tire os IDs da task de PENDENTES.
+3. Rode /usr/bin/python3 -m unittest. A suíte inteira precisa estar verde.
+4. Pare e me mostre: testes criados, resultado da suíte e arquivos tocados. Só
+   commite com meu ok: um commit feat(T-NNN) com código, testes e o [x] da task.
+
+Se um teste do Aceite contradiz a spec, se a spec não basta para decidir um
+comportamento ou se o plan não funciona como descrito, pare e me diga antes de
+escolher. Regra nova é bug de spec e vai para o DECISIONS.md primeiro.
+
+No fim: um commit docs(tasks) preenchendo os hashes das tasks da sessão. Me lembre
+do /export docs/sessions/<NN-arquivo>.md e do commit docs(sessions).
 ```
