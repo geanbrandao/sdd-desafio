@@ -36,3 +36,8 @@ CAMPO_AUSENTE = ("campo_ausente", "campo '{campo}' ausente")
 TIPO_INVALIDO = ("tipo_invalido", "campo '{campo}' com tipo inválido")
 CAMPO_VAZIO = ("campo_vazio", "campo '{campo}' vazio")
 DATA_INVALIDA = ("data_invalida", "data inválida: {data}")
+VALOR_NEGATIVO = ("valor_negativo", "valor negativo")
+VALOR_ZERO = ("valor_zero", "valor igual a zero")
+VALOR_CASAS_DECIMAIS = (
+    "valor_casas_decimais", "valor com mais de duas casas decimais"
+)

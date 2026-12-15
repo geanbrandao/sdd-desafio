@@ -8,6 +8,7 @@ from tests.apoio import (
     despesa,
     entrada_com_despesas,
     entrada_valida,
+    numero,
     processar_entrada,
     processar_texto,
 )
@@ -119,6 +120,46 @@ class TestCasosBorda(unittest.TestCase):
             entrada_com_despesas(despesa(1, fornecedor="\t\n")))
         self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
             1, "d-001", [Motivo("campo_vazio", "campo 'fornecedor' vazio")])])
+
+    def _recusadas_pelo_valor(self, valor: object) -> list:
+        return processar_entrada(
+            entrada_com_despesas(despesa(1, valor=valor))).recusadas
+
+    def test_caso19_valor_zero(self) -> None:
+        self.assertEqual(self._recusadas_pelo_valor(numero("0")), [
+            AvaliacaoDespesa(1, "d-001", [
+                Motivo("valor_zero", "valor igual a zero")])])
+
+    def test_caso21_tres_casas_sem_arredondar(self) -> None:
+        self.assertEqual(self._recusadas_pelo_valor(numero("33.333")), [
+            AvaliacaoDespesa(1, "d-001", [Motivo(
+                "valor_casas_decimais",
+                "valor com mais de duas casas decimais")])])
+
+    def test_caso22_valor_como_texto(self) -> None:
+        self.assertEqual(self._recusadas_pelo_valor("45,00"), [
+            AvaliacaoDespesa(1, "d-001", [Motivo(
+                "tipo_invalido", "campo 'valor' com tipo inválido")])])
+
+    def test_caso25_varios_erros_em_ordem(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(despesa(
+            1, data="2026-07-32", valor=numero("0"),
+            tem_nota_fiscal=AUSENTE)))
+        self.assertEqual(
+            [m.codigo for m in resultado.recusadas[0].motivos],
+            ["data_invalida", "valor_zero", "campo_ausente"],
+        )
+
+    def test_caso48_zero_a_direita_terceira_casa(self) -> None:
+        self.assertEqual(self._recusadas_pelo_valor(numero("33.330")), [
+            AvaliacaoDespesa(1, "d-001", [Motivo(
+                "valor_casas_decimais",
+                "valor com mais de duas casas decimais")])])
+
+    def test_caso50_valor_com_expoente(self) -> None:
+        self.assertEqual(self._recusadas_pelo_valor(numero("4.5e1")), [
+            AvaliacaoDespesa(1, "d-001", [Motivo(
+                "tipo_invalido", "campo 'valor' com tipo inválido")])])
 
 
 if __name__ == "__main__":

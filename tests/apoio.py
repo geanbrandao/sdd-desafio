@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -75,11 +76,24 @@ def entrada_com_despesas(*despesas: Any) -> Dict[str, Any]:
     return entrada
 
 
+_MARCA_NUMERO = "§numero§"
+
+
+def numero(literal: str) -> str:
+    """Número escrito no JSON exatamente como `literal` (ex.: "33.330")."""
+    return _MARCA_NUMERO + literal
+
+
 def processar_entrada(
     entrada: Dict[str, Any],
 ) -> Union[EntradaInvalida, Processado]:
-    """Entrada montada em dicionário (sem float) → texto JSON → motor."""
-    return processar_texto(json.dumps(entrada, ensure_ascii=False))
+    """Entrada montada em dicionário (sem float) → texto JSON → motor.
+
+    Os valores criados por numero() viram o número escrito como veio.
+    """
+    texto = json.dumps(entrada, ensure_ascii=False)
+    texto = re.sub('"' + _MARCA_NUMERO + '([^"]*)"', r"\1", texto)
+    return processar_texto(texto)
 
 
 RAIZ = Path(__file__).resolve().parent.parent

@@ -8,8 +8,14 @@ from tests.apoio import (
     AUSENTE,
     despesa,
     entrada_com_despesas,
+    numero,
     processar_entrada,
 )
+
+NEGATIVO = Motivo("valor_negativo", "valor negativo")
+ZERO = Motivo("valor_zero", "valor igual a zero")
+CASAS = Motivo("valor_casas_decimais", "valor com mais de duas casas decimais")
+VALOR_TIPO = Motivo("tipo_invalido", "campo 'valor' com tipo inválido")
 
 
 def recusadas(*despesas: Any) -> List[AvaliacaoDespesa]:
@@ -84,6 +90,60 @@ class TestRN002FormatoTextoDataNota(unittest.TestCase):
             [AvaliacaoDespesa(3, None, [Motivo(
                 "campo_ausente", "campo 'id' ausente")])],
         )
+
+
+class TestRN002Valor(unittest.TestCase):
+    """RN-002: `valor` (AMB-012, AMB-014, AMB-017, AMB-026)."""
+
+    def assertMotivosDoValor(self, valor: Any, motivos: List[Motivo]) -> None:
+        self.assertEqual(
+            recusadas(despesa(1, valor=valor)),
+            [AvaliacaoDespesa(1, "d-001", motivos)],
+        )
+
+    def test_rn002_d009_valor_negativo(self) -> None:
+        self.assertMotivosDoValor(numero("-45.00"), [NEGATIVO])
+
+    def test_rn002_d011_mais_de_duas_casas(self) -> None:
+        self.assertMotivosDoValor(numero("33.333"), [CASAS])
+
+    def test_rn002_valores_54_9_54_90_89_validos(self) -> None:
+        for literal in ["54.9", "54.90", "89"]:
+            with self.subTest(valor=literal):
+                self.assertEqual(
+                    recusadas(despesa(1, valor=numero(literal))), [])
+
+    def test_rn002_33_330_casas_como_escritas(self) -> None:
+        for literal in ["33.330", "45.000"]:  # AMB-026
+            with self.subTest(valor=literal):
+                self.assertMotivosDoValor(numero(literal), [CASAS])
+
+    def test_rn002_expoente_tipo_invalido(self) -> None:
+        for literal in ["4.5e1", "4.5E+1"]:
+            with self.subTest(valor=literal):
+                self.assertMotivosDoValor(numero(literal), [VALOR_TIPO])
+
+    def test_rn002_varios_motivos_em_ordem(self) -> None:
+        self.assertEqual(
+            recusadas(despesa(1, data="2026-07-32", valor=numero("0"),
+                              tem_nota_fiscal=AUSENTE)),
+            [AvaliacaoDespesa(1, "d-001", [
+                Motivo("data_invalida", "data inválida: 2026-07-32"),
+                ZERO,
+                Motivo("campo_ausente", "campo 'tem_nota_fiscal' ausente"),
+            ])],
+        )
+
+    def test_rn002_valor_texto_tipo_invalido(self) -> None:
+        self.assertMotivosDoValor("45,00", [VALOR_TIPO])
+
+    def test_rn002_valor_booleano_tipo_invalido(self) -> None:
+        for valor in [True, False]:
+            with self.subTest(valor=valor):
+                self.assertMotivosDoValor(valor, [VALOR_TIPO])
+
+    def test_rn002_negativo_e_casas_nessa_ordem(self) -> None:
+        self.assertMotivosDoValor(numero("-45.333"), [NEGATIVO, CASAS])
 
 
 if __name__ == "__main__":

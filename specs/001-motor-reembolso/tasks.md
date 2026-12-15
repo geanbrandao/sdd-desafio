@@ -144,7 +144,7 @@
     `test_caso42_fornecedor_tab_e_quebra`
   - **Commit:**
 
-- [ ] **T-008** — RN-002: valor (negativo, zero, casas como escritas, expoente, tipo)
+- [x] **T-008** — RN-002: valor (negativo, zero, casas como escritas, expoente, tipo)
   - **Atende:** RN-002, AMB-012, AMB-014, AMB-017, AMB-026 (casas e
     complemento 2); casos 19, 21, 22, 25, 48, 50
   - **Aceite:** `test_rn002_d009_valor_negativo`,

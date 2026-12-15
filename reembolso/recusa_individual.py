@@ -3,10 +3,11 @@
 Núcleo puro. Os motivos são acumulados na ordem da RN-007.
 """
 
+from decimal import Decimal
 from typing import Any, List, Optional, Tuple
 
 from reembolso import mensagens
-from reembolso.leitura import ObjetoLido
+from reembolso.leitura import NumeroLido, ObjetoLido
 from reembolso.modelo import AvaliacaoDespesa, Motivo
 from reembolso.validacao_entrada import data_real, texto_nao_vazio
 
@@ -36,6 +37,25 @@ def _data(despesa: ObjetoLido) -> List[Motivo]:
     return motivos
 
 
+def _valor(despesa: ObjetoLido) -> List[Motivo]:
+    """RN-002: `valor` presente, número, > 0, até duas casas (DT-002)."""
+    valor = despesa.get("valor")
+    if valor is None:  # AMB-020
+        return [_motivo(mensagens.CAMPO_AUSENTE, campo="valor")]
+    if not isinstance(valor, NumeroLido) or "e" in valor.literal.lower():
+        # texto, verdadeiro/falso, lista...; expoente (AMB-026, complemento 2)
+        return [_motivo(mensagens.TIPO_INVALIDO, campo="valor")]
+    motivos = []
+    quantia = Decimal(valor.literal)
+    if quantia < 0:
+        motivos.append(_motivo(mensagens.VALOR_NEGATIVO))  # AMB-012
+    elif quantia == 0:
+        motivos.append(_motivo(mensagens.VALOR_ZERO))  # AMB-017
+    if len(valor.literal.partition(".")[2]) > 2:  # como escrito (AMB-026)
+        motivos.append(_motivo(mensagens.VALOR_CASAS_DECIMAIS))  # AMB-014
+    return motivos
+
+
 def _tem_nota_fiscal(despesa: ObjetoLido) -> List[Motivo]:
     """RN-002: `tem_nota_fiscal` presente e verdadeiro ou falso."""
     valor = despesa.get("tem_nota_fiscal")
@@ -54,6 +74,7 @@ def _formato(despesa: ObjetoLido) -> List[Motivo]:
         + _texto(despesa, "categoria", nao_vazio=False)
         + _texto(despesa, "descricao", nao_vazio=True)
         + _texto(despesa, "fornecedor", nao_vazio=True)
+        + _valor(despesa)
         + _tem_nota_fiscal(despesa)
     )
 
