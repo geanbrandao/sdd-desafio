@@ -114,7 +114,7 @@
     `test_caso46_ausente_antes_de_invalido`, `test_caso47_inicio_numero`
   - **Commit:**
 
-- [ ] **T-006** — RN-001 itens 5 a 7: coerência do período e lista de despesas
+- [x] **T-006** — RN-001 itens 5 a 7: coerência do período e lista de despesas
   - **Atende:** RN-001, AMB-009 (complemento), AMB-016; casos 14, 15, 17
   - **Aceite:** `test_rn001_inicio_fora_da_competencia`,
     `test_rn001_fim_fora_da_competencia`, `test_rn001_inicio_posterior_ao_fim`,

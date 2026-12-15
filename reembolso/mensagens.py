@@ -16,3 +16,16 @@ CAMPO_AUSENTE_PERIODO = "campo '{campo}' ausente no período"
 COMPETENCIA_INVALIDA = "competência inválida: {valor}"
 INICIO_INVALIDO = "data de início inválida: {valor}"
 FIM_INVALIDO = "data de fim inválida: {valor}"
+
+# RN-001, tabela, item 5
+INICIO_FORA_DA_COMPETENCIA = (
+    "período inválido: início {inicio} fora da competência {competencia}"
+)
+FIM_FORA_DA_COMPETENCIA = (
+    "período inválido: fim {fim} fora da competência {competencia}"
+)
+INICIO_POSTERIOR_AO_FIM = "período inválido: início {inicio} posterior ao fim {fim}"
+
+# RN-001, tabela, itens 6 e 7
+DESPESAS_AUSENTE = "lista de despesas ausente"
+NENHUMA_DESPESA = "nenhuma despesa informada"

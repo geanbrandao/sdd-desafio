@@ -5,14 +5,14 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Union
 
 from reembolso import motor
 from reembolso.leitura import ler_texto
-from reembolso.modelo import EntradaInvalida
+from reembolso.modelo import EntradaInvalida, Processado
 
 
-def processar_texto(texto: str) -> EntradaInvalida:
+def processar_texto(texto: str) -> Union[EntradaInvalida, Processado]:
     """Lê o texto como o arquivo seria lido e chama o motor, sem disco."""
     return motor.processar(ler_texto(texto))
 
@@ -49,7 +49,9 @@ def entrada_valida() -> Dict[str, Any]:
     return copy.deepcopy(_ENTRADA_VALIDA)
 
 
-def processar_entrada(entrada: Dict[str, Any]) -> EntradaInvalida:
+def processar_entrada(
+    entrada: Dict[str, Any],
+) -> Union[EntradaInvalida, Processado]:
     """Entrada montada em dicionário (sem float) → texto JSON → motor."""
     return processar_texto(json.dumps(entrada, ensure_ascii=False))
 

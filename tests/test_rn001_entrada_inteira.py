@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from reembolso.leitura import Ilegivel, ler_arquivo, ler_texto
-from reembolso.modelo import EntradaInvalida
+from reembolso.modelo import EntradaInvalida, Processado
 from tests.apoio import (
     entrada_valida,
     processar_entrada,
@@ -162,6 +162,77 @@ class TestRN001ColaboradorEPeriodo(unittest.TestCase):
                 entrada = entrada_valida()
                 entrada["periodo"]["inicio"] = inicio
                 self.assertErro(entrada, "data de início inválida: " + inicio)
+
+
+class TestRN001PeriodoEDespesas(unittest.TestCase):
+    """RN-001, itens 5 a 7 da tabela (AMB-009, complemento; AMB-016)."""
+
+    def assertErro(self, entrada: dict, erro: str) -> None:
+        self.assertEqual(processar_entrada(entrada), EntradaInvalida(erro=erro))
+
+    def _periodo(self, competencia: str, inicio: str, fim: str) -> dict:
+        entrada = entrada_valida()
+        entrada["periodo"] = {
+            "competencia": competencia, "inicio": inicio, "fim": fim,
+        }
+        return entrada
+
+    def test_rn001_inicio_fora_da_competencia(self) -> None:
+        self.assertErro(
+            self._periodo("2026-07", "2026-06-25", "2026-07-31"),
+            "período inválido: início 2026-06-25 fora da competência 2026-07",
+        )
+
+    def test_rn001_fim_fora_da_competencia(self) -> None:
+        self.assertErro(
+            self._periodo("2026-07", "2026-07-01", "2026-08-01"),
+            "período inválido: fim 2026-08-01 fora da competência 2026-07",
+        )
+
+    def test_rn001_inicio_posterior_ao_fim(self) -> None:
+        self.assertErro(
+            self._periodo("2026-07", "2026-07-20", "2026-07-10"),
+            "período inválido: início 2026-07-20 posterior ao fim 2026-07-10",
+        )
+
+    def test_rn001_despesas_ausente(self) -> None:
+        for despesas in ["<sem a chave>", None, {"id": "d-001"}]:
+            with self.subTest(despesas=despesas):
+                entrada = entrada_valida()
+                if despesas == "<sem a chave>":
+                    del entrada["despesas"]
+                else:
+                    entrada["despesas"] = despesas
+                self.assertErro(entrada, "lista de despesas ausente")
+
+    def test_rn001_despesas_vazia(self) -> None:
+        entrada = entrada_valida()
+        entrada["despesas"] = []
+        self.assertErro(entrada, "nenhuma despesa informada")
+
+    def test_rn001_entrada_valida_copia_colaborador_e_periodo(self) -> None:
+        entrada = entrada_valida()
+        # §4.1: campo fora da tabela é ignorado; os três vêm como vieram.
+        entrada["colaborador"] = {
+            "cargo": "analista", "centro_custo": " CC-ENG ",
+            "nome": "Marina Volpi", "id": "c-0417",
+        }
+        entrada["periodo"] = {
+            "fim": "2026-07-15", "competencia": "2026-07",
+            "inicio": "2026-07-15", "obs": 1,
+        }
+        resultado = processar_entrada(entrada)
+        self.assertIsInstance(resultado, Processado)
+        self.assertEqual(
+            list(resultado.colaborador.items()),
+            [("id", "c-0417"), ("nome", "Marina Volpi"),
+             ("centro_custo", " CC-ENG ")],
+        )
+        self.assertEqual(
+            list(resultado.periodo.items()),
+            [("competencia", "2026-07"), ("inicio", "2026-07-15"),
+             ("fim", "2026-07-15")],
+        )
 
 
 if __name__ == "__main__":

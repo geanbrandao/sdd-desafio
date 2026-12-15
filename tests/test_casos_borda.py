@@ -54,6 +54,33 @@ class TestCasosBorda(unittest.TestCase):
             EntradaInvalida(erro="data de início inválida: 20260701"),
         )
 
+    def test_caso14_inicio_fora_da_competencia(self) -> None:
+        entrada = entrada_valida()
+        entrada["periodo"]["inicio"] = "2026-06-25"
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="período inválido: início 2026-06-25 fora"
+                                 " da competência 2026-07"),
+        )
+
+    def test_caso15_inicio_depois_do_fim(self) -> None:
+        entrada = entrada_valida()
+        entrada["periodo"]["inicio"] = "2026-07-20"
+        entrada["periodo"]["fim"] = "2026-07-10"
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="período inválido: início 2026-07-20"
+                                 " posterior ao fim 2026-07-10"),
+        )
+
+    def test_caso17_lista_vazia(self) -> None:
+        entrada = entrada_valida()
+        entrada["despesas"] = []
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="nenhuma despesa informada"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,11 +2,11 @@
 
 import re
 from datetime import date
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 from reembolso import mensagens
 from reembolso.leitura import ObjetoLido
-from reembolso.modelo import EntradaInvalida
+from reembolso.modelo import EntradaInvalida, EntradaValida
 
 CAMPOS_COLABORADOR = ("id", "nome", "centro_custo")  # RN-001, item 2
 CAMPOS_PERIODO = ("competencia", "inicio", "fim")    # RN-001, item 3
@@ -40,8 +40,8 @@ def _citado(objeto: ObjetoLido, campo: str) -> str:
     return valor if isinstance(valor, str) else objeto.fontes[campo]
 
 
-def validar(documento: ObjetoLido) -> Optional[EntradaInvalida]:
-    """RN-001, itens 2 a 4, na ordem da tabela (AMB-024); None se passou."""
+def validar(documento: ObjetoLido) -> Union[EntradaInvalida, EntradaValida]:
+    """RN-001, itens 2 a 7, na ordem da tabela (AMB-024)."""
     colaborador = documento.get("colaborador")
     if not isinstance(colaborador, ObjetoLido):
         return EntradaInvalida(mensagens.COLABORADOR_AUSENTE)
@@ -69,10 +69,36 @@ def validar(documento: ObjetoLido) -> Optional[EntradaInvalida]:
             and _COMPETENCIA.fullmatch(competencia)):
         return EntradaInvalida(mensagens.COMPETENCIA_INVALIDA.format(
             valor=_citado(periodo, "competencia")))
-    if data_real(periodo["inicio"]) is None:
+    inicio = data_real(periodo["inicio"])
+    if inicio is None:
         return EntradaInvalida(mensagens.INICIO_INVALIDO.format(
             valor=_citado(periodo, "inicio")))
-    if data_real(periodo["fim"]) is None:
+    fim = data_real(periodo["fim"])
+    if fim is None:
         return EntradaInvalida(mensagens.FIM_INVALIDO.format(
             valor=_citado(periodo, "fim")))
-    return None
+
+    # Item 5 (AMB-009, complemento): os textos já passaram pelo item 4.
+    textos = {campo: periodo[campo] for campo in CAMPOS_PERIODO}
+    mes = (int(competencia[0:4]), int(competencia[5:7]))
+    if (inicio.year, inicio.month) != mes:
+        return EntradaInvalida(
+            mensagens.INICIO_FORA_DA_COMPETENCIA.format(**textos))
+    if (fim.year, fim.month) != mes:
+        return EntradaInvalida(
+            mensagens.FIM_FORA_DA_COMPETENCIA.format(**textos))
+    if inicio > fim:
+        return EntradaInvalida(mensagens.INICIO_POSTERIOR_AO_FIM.format(**textos))
+
+    despesas = documento.get("despesas")
+    if not isinstance(despesas, list):  # nulo conta como ausente (AMB-020)
+        return EntradaInvalida(mensagens.DESPESAS_AUSENTE)
+    if not despesas:
+        return EntradaInvalida(mensagens.NENHUMA_DESPESA)
+
+    # §4.3: cópias como vieram, só com os campos da tabela do §4.1.
+    return EntradaValida(
+        colaborador={campo: colaborador[campo] for campo in CAMPOS_COLABORADOR},
+        periodo=textos,
+        despesas=despesas,
+    )

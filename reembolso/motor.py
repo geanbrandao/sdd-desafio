@@ -4,14 +4,16 @@ from typing import Union
 
 from reembolso import mensagens, validacao_entrada
 from reembolso.leitura import Ilegivel, ObjetoLido
-from reembolso.modelo import EntradaInvalida
+from reembolso.modelo import EntradaInvalida, Processado
 
 
-def processar(documento: Union[ObjetoLido, Ilegivel]) -> EntradaInvalida:
-    """§8: passo 1 (RN-001). Os passos 2 a 10 entram nas tasks T-006 a T-018."""
+def processar(
+    documento: Union[ObjetoLido, Ilegivel],
+) -> Union[EntradaInvalida, Processado]:
+    """§8: passo 1 (RN-001). Os passos 2 a 10 entram nas tasks T-007 a T-018."""
     if isinstance(documento, Ilegivel):
         return EntradaInvalida(erro=mensagens.ARQUIVO_ILEGIVEL)  # RN-001, item 1
-    invalida = validacao_entrada.validar(documento)
-    if invalida is not None:
-        return invalida
-    raise NotImplementedError("§8, passos seguintes: T-006 em diante")
+    entrada = validacao_entrada.validar(documento)
+    if isinstance(entrada, EntradaInvalida):
+        return entrada
+    return Processado(colaborador=entrada.colaborador, periodo=entrada.periodo)
