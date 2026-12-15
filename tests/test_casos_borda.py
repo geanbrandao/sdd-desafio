@@ -2,8 +2,15 @@
 
 import unittest
 
-from reembolso.modelo import EntradaInvalida
-from tests.apoio import entrada_valida, processar_entrada, processar_texto
+from reembolso.modelo import AvaliacaoDespesa, EntradaInvalida, Motivo
+from tests.apoio import (
+    AUSENTE,
+    despesa,
+    entrada_com_despesas,
+    entrada_valida,
+    processar_entrada,
+    processar_texto,
+)
 
 
 class TestCasosBorda(unittest.TestCase):
@@ -80,6 +87,38 @@ class TestCasosBorda(unittest.TestCase):
             processar_entrada(entrada),
             EntradaInvalida(erro="nenhuma despesa informada"),
         )
+
+    def test_caso23_nota_ausente_nao_assume(self) -> None:
+        resultado = processar_entrada(
+            entrada_com_despesas(despesa(1, tem_nota_fiscal=AUSENTE)))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001",
+            [Motivo("campo_ausente", "campo 'tem_nota_fiscal' ausente")])])
+
+    def test_caso26_id_ausente_posicao_3(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1), despesa(2), despesa(3, id=AUSENTE)))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            3, None, [Motivo("campo_ausente", "campo 'id' ausente")])])
+
+    def test_caso38_nota_nula_ausente(self) -> None:
+        resultado = processar_entrada(
+            entrada_com_despesas(despesa(1, tem_nota_fiscal=None)))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001",
+            [Motivo("campo_ausente", "campo 'tem_nota_fiscal' ausente")])])
+
+    def test_caso40_descricao_so_espacos(self) -> None:
+        resultado = processar_entrada(
+            entrada_com_despesas(despesa(1, descricao="   ")))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo("campo_vazio", "campo 'descricao' vazio")])])
+
+    def test_caso42_fornecedor_tab_e_quebra(self) -> None:
+        resultado = processar_entrada(
+            entrada_com_despesas(despesa(1, fornecedor="\t\n")))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo("campo_vazio", "campo 'fornecedor' vazio")])])
 
 
 if __name__ == "__main__":

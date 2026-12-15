@@ -1,7 +1,7 @@
 """Estruturas do núcleo (plan §3). Cada uma entra com a task que a usa."""
 
 from dataclasses import dataclass
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 
 @dataclass(frozen=True)
@@ -21,8 +21,26 @@ class EntradaValida:
 
 
 @dataclass(frozen=True)
+class Motivo:
+    """RN-007: motivo de recusa individual (código e mensagem da tabela)."""
+
+    codigo: str
+    mensagem: str
+
+
+@dataclass(frozen=True)
+class AvaliacaoDespesa:
+    """RN-002 a RN-007: uma despesa da entrada. Recusada ⇔ motivos não vazio."""
+
+    posicao: int              # a partir de 1 (AMB-018, decisão 2)
+    id_saida: Optional[str]   # None quando o id é ausente ou inválido
+    motivos: List[Motivo]
+
+
+@dataclass(frozen=True)
 class Processado:
-    """Saída do §4.3. Os demais campos entram nas tasks T-007 em diante."""
+    """Saída do §4.3. Os demais campos entram nas tasks T-014 em diante."""
 
     colaborador: Dict[str, str]
     periodo: Dict[str, str]
+    recusadas: List[AvaliacaoDespesa]  # despesas_recusadas, ordem da entrada

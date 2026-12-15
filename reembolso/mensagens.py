@@ -29,3 +29,10 @@ INICIO_POSTERIOR_AO_FIM = "período inválido: início {inicio} posterior ao fim
 # RN-001, tabela, itens 6 e 7
 DESPESAS_AUSENTE = "lista de despesas ausente"
 NENHUMA_DESPESA = "nenhuma despesa informada"
+
+# RN-007, tabela: (código, mensagem) dos motivos de recusa individual
+DESPESA_FORA_DO_FORMATO = ("despesa_fora_do_formato", "despesa fora do formato")
+CAMPO_AUSENTE = ("campo_ausente", "campo '{campo}' ausente")
+TIPO_INVALIDO = ("tipo_invalido", "campo '{campo}' com tipo inválido")
+CAMPO_VAZIO = ("campo_vazio", "campo '{campo}' vazio")
+DATA_INVALIDA = ("data_invalida", "data inválida: {data}")

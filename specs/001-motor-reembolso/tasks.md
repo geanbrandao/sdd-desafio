@@ -124,7 +124,7 @@
     `test_caso17_lista_vazia`
   - **Commit:**
 
-- [ ] **T-007** — RN-002: despesa não-objeto e campos de texto, data e nota
+- [x] **T-007** — RN-002: despesa não-objeto e campos de texto, data e nota
   - `recusa_individual.py` com `id`, `data`, `categoria`, `descricao`,
     `fornecedor`, `tem_nota_fiscal`; `AvaliacaoDespesa` com `posicao` e
     `id_saida`; `despesas_recusadas` na ordem da entrada; mensagens de formato da

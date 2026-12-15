@@ -49,6 +49,32 @@ def entrada_valida() -> Dict[str, Any]:
     return copy.deepcopy(_ENTRADA_VALIDA)
 
 
+AUSENTE = object()  # marcador: em despesa(), retira o campo
+
+
+def despesa(n: int, **campos: Any) -> Dict[str, Any]:
+    """Despesa válida nº n (id e descrição próprios), com campos trocados.
+
+    Um campo com valor AUSENTE é retirado da despesa.
+    """
+    item = copy.deepcopy(_ENTRADA_VALIDA["despesas"][0])
+    item["id"] = "d-{:03d}".format(n)
+    item["descricao"] = "Despesa {}".format(n)
+    for campo, valor in campos.items():
+        if valor is AUSENTE:
+            del item[campo]
+        else:
+            item[campo] = valor
+    return item
+
+
+def entrada_com_despesas(*despesas: Any) -> Dict[str, Any]:
+    """Entrada válida com esta lista de despesas."""
+    entrada = entrada_valida()
+    entrada["despesas"] = list(despesas)
+    return entrada
+
+
 def processar_entrada(
     entrada: Dict[str, Any],
 ) -> Union[EntradaInvalida, Processado]:
