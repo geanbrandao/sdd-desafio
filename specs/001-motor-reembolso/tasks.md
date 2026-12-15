@@ -39,6 +39,10 @@
   novo da spec sem teste. No envelope, a primeira task nova põe os IDs novos em
   `PENDENTES`.
 
+  Desde a T-023, o mesmo arquivo também falha quando uma task marcada `[x]` tem
+  no **Aceite** um nome `test_*` sem método de teste com esse nome exato em
+  `tests/`.
+
 ---
 
 ## Fase 1 — Fundação
@@ -81,6 +85,14 @@
   - **Aceite:** `test_caso52_entrada_inexistente_grava_ilegivel_sucesso`,
     `test_rn001_entrada_inexistente_grava_saida_e_termina_com_sucesso`
   - **Commit:** `53056b8`
+
+- [ ] **T-023** — Rastreabilidade do Aceite das tasks concluídas
+  - Criada depois da T-004 (numeração continua, sem renumerar). Teste em
+    `tests/test_rastreabilidade.py` que lê este arquivo e confere os nomes do
+    Aceite de cada task `[x]`.
+  - **Atende:** plan DT-011 (rubrica, critério 2)
+  - **Aceite:** `test_dt011_task_concluida_tem_teste_de_todo_aceite`
+  - **Commit:**
 
 ## Fase 2 — Regras de negócio (na ordem do §8)
 
