@@ -1,13 +1,15 @@
-"""DT-011: toda RN do §5 e todo caso do §7 da spec têm teste com o nome do ID."""
+"""DT-011: toda RN do §5 e todo caso do §7 da spec têm teste com o nome do ID;
+todo nome do Aceite de task concluída tem teste."""
 
 import ast
 import re
 import unittest
 from pathlib import Path
-from typing import List, Set
+from typing import Dict, List, Set
 
 RAIZ = Path(__file__).resolve().parent.parent
 SPEC = RAIZ / "specs" / "001-motor-reembolso" / "spec.md"
+TASKS = RAIZ / "specs" / "001-motor-reembolso" / "tasks.md"
 TESTES = RAIZ / "tests"
 
 # IDs da spec ainda sem teste. Só encolhe: cada task tira os IDs que passou a
@@ -65,6 +67,23 @@ def nomes_de_teste() -> Set[str]:
     return nomes
 
 
+def aceite_das_tasks_concluidas() -> Dict[str, List[str]]:
+    """Task marcada [x] → nomes test_* entre crases do item Aceite."""
+    texto = TASKS.read_text(encoding="utf-8")
+    blocos = re.split(r"^(?=- \[[ x]\] \*\*T-\d{3}\*\*)", texto,
+                      flags=re.MULTILINE)
+    aceites = {}
+    for bloco in blocos:
+        task = re.match(r"- \[x\] \*\*(T-\d{3})\*\*", bloco)
+        if not task:
+            continue
+        aceite = re.search(r"^  - \*\*Aceite:\*\*(.*?)(?=^  - \*\*)",
+                           bloco, re.MULTILINE | re.DOTALL)
+        trecho = aceite.group(1) if aceite else ""
+        aceites[task.group(1)] = re.findall(r"`(test_[a-z0-9_]+)`", trecho)
+    return aceites
+
+
 def tem_teste(id_spec: str, nomes: Set[str]) -> bool:
     prefixo = prefixo_do_teste(id_spec)
     return any(nome.startswith(prefixo) for nome in nomes)
@@ -89,6 +108,19 @@ class TestRastreabilidade(unittest.TestCase):
     def test_dt011_pendentes_existem_na_spec(self) -> None:
         inexistentes = [i for i in PENDENTES if i not in self.ids]
         self.assertEqual(inexistentes, [], "PENDENTES cita ID fora da spec")
+
+    def test_dt011_task_concluida_tem_teste_de_todo_aceite(self) -> None:
+        aceites = aceite_das_tasks_concluidas()
+        self.assertNotEqual(aceites, {}, "nenhuma task [x] lida do tasks.md")
+        sem_nome = [task for task, nomes in aceites.items() if not nomes]
+        self.assertEqual(sem_nome, [], "task [x] sem nome de teste no Aceite")
+        faltando = [
+            task + ": " + nome
+            for task, nomes in aceites.items()
+            for nome in nomes
+            if nome not in self.nomes
+        ]
+        self.assertEqual(faltando, [], "Aceite de task [x] sem teste")
 
 
 if __name__ == "__main__":

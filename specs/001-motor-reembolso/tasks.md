@@ -86,7 +86,7 @@
     `test_rn001_entrada_inexistente_grava_saida_e_termina_com_sucesso`
   - **Commit:** `53056b8`
 
-- [ ] **T-023** — Rastreabilidade do Aceite das tasks concluídas
+- [x] **T-023** — Rastreabilidade do Aceite das tasks concluídas
   - Criada depois da T-004 (numeração continua, sem renumerar). Teste em
     `tests/test_rastreabilidade.py` que lê este arquivo e confere os nomes do
     Aceite de cada task `[x]`.
