@@ -304,16 +304,26 @@ código, e a mensagem de uso é a padrão de terminal.
 ### DT-011 — `unittest` com nomes rastreáveis e teste de rastreabilidade
 
 **Contexto:** rubrica, critério 2: dá para ir de qualquer regra ao teste e
-vice-versa.
+vice-versa. Exigir só um teste por RN não basta: uma RN sai de `PENDENTES` com
+o primeiro teste e o resto do seu Aceite pode ficar sem teste (aconteceu com a
+RN-001 depois da T-002).
 **Decisão:** nomes de teste começam pelo ID da spec (§6 deste plano). Um teste,
 `test_rastreabilidade.py`, lê o `spec.md`, extrai os IDs `RN-NNN` do §5 e os
 números dos casos do §7, e falha se algum não tiver teste com o nome
-correspondente.
+correspondente. Um segundo teste, no mesmo arquivo, lê o `tasks.md` e, para
+cada task marcada `[x]`, extrai os nomes `test_*` entre crases do item
+**Aceite** e falha se algum não existir, com o nome exato, como método de teste
+em `tests/`. Ele também falha se uma task `[x]` não tiver nenhum nome
+extraído, para que uma mudança de formato do `tasks.md` não desligue a
+checagem em silêncio. Qualificações em prosa do Aceite (ex.: "com `PENDENTES`
+vazia") não são conferidas por ele.
 **Alternativa descartada:** `pytest` com marcadores, que daria mais recursos
 mas é dependência externa. Rastreabilidade só por convenção também foi
 descartada, porque não avisa quando a spec ganha um caso sem teste.
 **Consequência:** quando a spec mudar (envelope do dia 2), o teste de
-rastreabilidade aponta o que falta testar antes de qualquer código.
+rastreabilidade aponta o que falta testar antes de qualquer código. Marcar
+`[x]` numa task exige o Aceite inteiro com teste, e renomear um teste citado
+num Aceite quebra a suíte.
 
 ### DT-012 — Algoritmo de duplicata e id repetido (RN-003, RN-006, AMB-027)
 
@@ -407,7 +417,8 @@ fixam em teste.
 
 **Testes técnicos do plano** (não são regra de negócio; prefixo `test_dt`):
 `test_dt002_numero_lido_como_texto`, `test_dt004_fonte_exata_de_valor`,
-`test_dt007_saida_sem_float`, `test_dt009_data_rejeita_formatos_iso_alternativos`.
+`test_dt007_saida_sem_float`, `test_dt009_data_rejeita_formatos_iso_alternativos`,
+`test_dt011_task_concluida_tem_teste_de_todo_aceite`.
 
 ## 7. Riscos
 
