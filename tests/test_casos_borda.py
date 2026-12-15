@@ -3,7 +3,7 @@
 import unittest
 
 from reembolso.modelo import EntradaInvalida
-from tests.apoio import processar_texto
+from tests.apoio import entrada_valida, processar_entrada, processar_texto
 
 
 class TestCasosBorda(unittest.TestCase):
@@ -11,6 +11,47 @@ class TestCasosBorda(unittest.TestCase):
         self.assertEqual(
             processar_texto("despesas de julho: almoço 45,00"),
             EntradaInvalida(erro="arquivo de entrada ilegível"),
+        )
+
+    def test_caso16_varios_erros_informa_so_o_primeiro(self) -> None:
+        entrada = entrada_valida()
+        del entrada["colaborador"]
+        del entrada["periodo"]
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="colaborador ausente"),
+        )
+
+    def test_caso39_nome_nulo_ausente(self) -> None:
+        entrada = entrada_valida()
+        entrada["colaborador"]["nome"] = None
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="campo 'nome' ausente no colaborador"),
+        )
+
+    def test_caso41_nome_so_espaco_invalido(self) -> None:
+        entrada = entrada_valida()
+        entrada["colaborador"]["nome"] = " "
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="campo 'nome' inválido no colaborador"),
+        )
+
+    def test_caso46_ausente_antes_de_invalido(self) -> None:
+        entrada = entrada_valida()
+        entrada["colaborador"] = {"id": 5, "centro_custo": "x"}
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="campo 'nome' ausente no colaborador"),
+        )
+
+    def test_caso47_inicio_numero(self) -> None:
+        entrada = entrada_valida()
+        entrada["periodo"]["inicio"] = 20260701
+        self.assertEqual(
+            processar_entrada(entrada),
+            EntradaInvalida(erro="data de início inválida: 20260701"),
         )
 
 

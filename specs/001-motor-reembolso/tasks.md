@@ -96,7 +96,7 @@
 
 ## Fase 2 — Regras de negócio (na ordem do §8)
 
-- [ ] **T-005** — RN-001 itens 2 a 4: colaborador e período (presença e formato)
+- [x] **T-005** — RN-001 itens 2 a 4: colaborador e período (presença e formato)
   - `validacao_entrada.py`, datas pelo DT-009.
   - **Atende:** RN-001, AMB-016, AMB-020, AMB-021, AMB-024, AMB-025; casos 16, 39,
     41, 46, 47
