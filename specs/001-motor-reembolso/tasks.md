@@ -169,7 +169,7 @@
     `test_caso44_id_repetido_caixa_e_espaco`
   - **Commit:**
 
-- [ ] **T-010** — RN-004: categoria reconhecida, com `politica.py`
+- [x] **T-010** — RN-004: categoria reconhecida, com `politica.py`
   - `politica.py` com `LIMITE_DIARIO` e `CATEGORIAS_ACEITAS` (plan §4).
   - **Atende:** RN-004, AMB-013, AMB-021 (complemento); casos 35, 36, 43
   - **Aceite:** `test_rn004_espacos_e_maiusculas_reconhecida`,

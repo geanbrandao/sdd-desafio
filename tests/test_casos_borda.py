@@ -5,6 +5,7 @@ import unittest
 from reembolso.modelo import AvaliacaoDespesa, EntradaInvalida, Motivo
 from tests.apoio import (
     AUSENTE,
+    avaliar_entrada,
     despesa,
     entrada_com_despesas,
     entrada_valida,
@@ -182,6 +183,26 @@ class TestCasosBorda(unittest.TestCase):
             despesa(4, id="D-003 ")))
         self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
             4, "D-003 ", [Motivo("id_repetido", "id repetido: d-003")])])
+
+    def test_caso35_categoria_com_acento(self) -> None:
+        resultado = processar_entrada(
+            entrada_com_despesas(despesa(1, categoria="alimentação")))
+        self.assertEqual(
+            [m.codigo for m in resultado.recusadas[0].motivos],
+            ["categoria_nao_reconhecida"],
+        )
+
+    def test_caso36_categoria_espacos_maiusculas(self) -> None:
+        avaliacao = avaliar_entrada(
+            entrada_com_despesas(despesa(1, categoria=" Hospedagem ")))[0]
+        self.assertEqual(avaliacao.motivos, [])
+        self.assertEqual(avaliacao.despesa.categoria, "hospedagem")
+
+    def test_caso43_categoria_quebra_de_linha(self) -> None:
+        avaliacao = avaliar_entrada(
+            entrada_com_despesas(despesa(1, categoria="alimentacao\n")))[0]
+        self.assertEqual(avaliacao.motivos, [])
+        self.assertEqual(avaliacao.despesa.categoria, "alimentacao")
 
 
 if __name__ == "__main__":

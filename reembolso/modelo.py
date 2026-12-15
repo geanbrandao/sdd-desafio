@@ -1,6 +1,8 @@
 """Estruturas do núcleo (plan §3). Cada uma entra com a task que a usa."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 
@@ -29,12 +31,32 @@ class Motivo:
 
 
 @dataclass(frozen=True)
+class DespesaValida:
+    """Despesa sem erro de formato (RN-002), com os campos já convertidos."""
+
+    posicao: int
+    id: str               # como veio
+    id_comparacao: str    # AMB-022
+    data: date
+    data_texto: str       # como veio
+    categoria: str        # normalizada (RN-004), reconhecida ou não
+    descricao: str
+    fornecedor: str
+    valor: Decimal        # Decimal(valor_literal), DT-003
+    valor_literal: str    # como veio (DT-002)
+    tem_nota_fiscal: bool
+
+
+@dataclass(frozen=True)
 class AvaliacaoDespesa:
     """RN-002 a RN-007: uma despesa da entrada. Recusada ⇔ motivos não vazio."""
 
     posicao: int              # a partir de 1 (AMB-018, decisão 2)
     id_saida: Optional[str]   # None quando o id é ausente ou inválido
     motivos: List[Motivo]
+    # None quando há erro de formato. Fora da igualdade: a saída de uma
+    # recusada (§4.3) é só posição, id e motivos.
+    despesa: Optional[DespesaValida] = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)

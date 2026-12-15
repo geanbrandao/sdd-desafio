@@ -42,3 +42,8 @@ VALOR_CASAS_DECIMAIS = (
     "valor_casas_decimais", "valor com mais de duas casas decimais"
 )
 ID_REPETIDO = ("id_repetido", "id repetido: {id}")
+# {aceitas}: politica.CATEGORIAS_ACEITAS separadas por ", "
+CATEGORIA_NAO_RECONHECIDA = (
+    "categoria_nao_reconhecida",
+    "categoria '{categoria}' não reconhecida; categorias aceitas: {aceitas}",
+)

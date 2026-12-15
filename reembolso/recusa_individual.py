@@ -6,9 +6,9 @@ Núcleo puro. Os motivos são acumulados na ordem da RN-007.
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from reembolso import mensagens
+from reembolso import mensagens, politica
 from reembolso.leitura import NumeroLido, ObjetoLido
-from reembolso.modelo import AvaliacaoDespesa, Motivo
+from reembolso.modelo import AvaliacaoDespesa, DespesaValida, Motivo
 from reembolso.validacao_entrada import data_real, texto_nao_vazio
 
 
@@ -117,6 +117,45 @@ def _ids_repetidos(ids: List[Optional[str]]) -> List[List[Motivo]]:
     return motivos
 
 
+def normalizar_categoria(categoria: str) -> str:
+    """RN-004 (AMB-013, AMB-021): minúsculas e sem espaços nas pontas."""
+    return categoria.strip().lower()
+
+
+def _categoria(despesa: Any) -> List[Motivo]:
+    """§8, passo 4 (RN-004): toda despesa com `categoria` texto."""
+    if not isinstance(despesa, ObjetoLido):
+        return []
+    categoria = despesa.get("categoria")
+    if (not isinstance(categoria, str)
+            or normalizar_categoria(categoria) in politica.CATEGORIAS_ACEITAS):
+        return []
+    return [_motivo(
+        mensagens.CATEGORIA_NAO_RECONHECIDA,
+        categoria=categoria,
+        aceitas=", ".join(politica.CATEGORIAS_ACEITAS),
+    )]
+
+
+def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
+    """Campos convertidos de uma despesa sem erro de formato (RN-002)."""
+    data = data_real(despesa["data"])
+    assert data is not None  # garantido pela RN-002
+    return DespesaValida(
+        posicao=posicao,
+        id=despesa["id"],
+        id_comparacao=id_comparacao(despesa["id"]),
+        data=data,
+        data_texto=despesa["data"],
+        categoria=normalizar_categoria(despesa["categoria"]),
+        descricao=despesa["descricao"],
+        fornecedor=despesa["fornecedor"],
+        valor=Decimal(despesa["valor"].literal),
+        valor_literal=despesa["valor"].literal,
+        tem_nota_fiscal=despesa["tem_nota_fiscal"],
+    )
+
+
 def avaliar(despesas: List[Any]) -> List[AvaliacaoDespesa]:
     """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7).
 
@@ -124,15 +163,19 @@ def avaliar(despesas: List[Any]) -> List[AvaliacaoDespesa]:
     passos, saem na ordem da RN-007.
     """
     ids = [_id_saida(d) for d in despesas]
+    formato = [_formato_ou_fora(d) for d in despesas]
     passos = [
-        [_formato_ou_fora(d) for d in despesas],
+        formato,
         _ids_repetidos(ids),
+        [_categoria(d) for d in despesas],
     ]
     return [
         AvaliacaoDespesa(
             posicao=i + 1,
             id_saida=ids[i],
             motivos=[m for passo in passos for m in passo[i]],
+            despesa=(None if formato[i]
+                     else _despesa_valida(i + 1, despesas[i])),
         )
         for i in range(len(despesas))
     ]

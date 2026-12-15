@@ -6,11 +6,16 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, Union
+from typing import Any, Dict, List, Union
 
-from reembolso import motor
+from reembolso import motor, recusa_individual, validacao_entrada
 from reembolso.leitura import ler_texto
-from reembolso.modelo import EntradaInvalida, Processado
+from reembolso.modelo import (
+    AvaliacaoDespesa,
+    EntradaInvalida,
+    EntradaValida,
+    Processado,
+)
 
 
 def processar_texto(texto: str) -> Union[EntradaInvalida, Processado]:
@@ -84,16 +89,17 @@ def numero(literal: str) -> str:
     return _MARCA_NUMERO + literal
 
 
+def _texto_json(entrada: Dict[str, Any]) -> str:
+    """Dicionário (sem float) → texto JSON; numero() vira o número como veio."""
+    texto = json.dumps(entrada, ensure_ascii=False)
+    return re.sub('"' + _MARCA_NUMERO + '([^"]*)"', r"\1", texto)
+
+
 def processar_entrada(
     entrada: Dict[str, Any],
 ) -> Union[EntradaInvalida, Processado]:
-    """Entrada montada em dicionário (sem float) → texto JSON → motor.
-
-    Os valores criados por numero() viram o número escrito como veio.
-    """
-    texto = json.dumps(entrada, ensure_ascii=False)
-    texto = re.sub('"' + _MARCA_NUMERO + '([^"]*)"', r"\1", texto)
-    return processar_texto(texto)
+    """Entrada montada em dicionário (sem float) → texto JSON → motor."""
+    return processar_texto(_texto_json(entrada))
 
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -107,3 +113,14 @@ def rodar_cli(*argumentos: str) -> "subprocess.CompletedProcess[str]":
         capture_output=True,
         text=True,
     )
+
+
+def avaliar_entrada(entrada: Dict[str, Any]) -> List[AvaliacaoDespesa]:
+    """Avaliação de todas as despesas, recusadas ou não (§8, passos 2 a 7).
+
+    Para conferir o que a saída do motor só mostra nos grupos (ex.: categoria
+    normalizada) antes de existirem grupos.
+    """
+    valida = validacao_entrada.validar(ler_texto(_texto_json(entrada)))
+    assert isinstance(valida, EntradaValida), valida
+    return recusa_individual.avaliar(valida.despesas)
