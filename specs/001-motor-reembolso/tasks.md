@@ -92,7 +92,7 @@
     Aceite de cada task `[x]`.
   - **Atende:** plan DT-011 (rubrica, critério 2)
   - **Aceite:** `test_dt011_task_concluida_tem_teste_de_todo_aceite`
-  - **Commit:**
+  - **Commit:** `6694732`
 
 ## Fase 2 — Regras de negócio (na ordem do §8)
 
@@ -112,7 +112,7 @@
     `test_caso16_varios_erros_informa_so_o_primeiro`,
     `test_caso39_nome_nulo_ausente`, `test_caso41_nome_so_espaco_invalido`,
     `test_caso46_ausente_antes_de_invalido`, `test_caso47_inicio_numero`
-  - **Commit:**
+  - **Commit:** `80854c5`
 
 - [x] **T-006** — RN-001 itens 5 a 7: coerência do período e lista de despesas
   - **Atende:** RN-001, AMB-009 (complemento), AMB-016; casos 14, 15, 17
@@ -122,7 +122,7 @@
     `test_rn001_entrada_valida_copia_colaborador_e_periodo`,
     `test_caso14_inicio_fora_da_competencia`, `test_caso15_inicio_depois_do_fim`,
     `test_caso17_lista_vazia`
-  - **Commit:**
+  - **Commit:** `3413554`
 
 - [x] **T-007** — RN-002: despesa não-objeto e campos de texto, data e nota
   - `recusa_individual.py` com `id`, `data`, `categoria`, `descricao`,
@@ -142,7 +142,7 @@
     `test_caso23_nota_ausente_nao_assume`, `test_caso26_id_ausente_posicao_3`,
     `test_caso38_nota_nula_ausente`, `test_caso40_descricao_so_espacos`,
     `test_caso42_fornecedor_tab_e_quebra`
-  - **Commit:**
+  - **Commit:** `3a52a0d`
 
 - [x] **T-008** — RN-002: valor (negativo, zero, casas como escritas, expoente, tipo)
   - **Atende:** RN-002, AMB-012, AMB-014, AMB-017, AMB-026 (casas e
@@ -157,7 +157,7 @@
     `test_caso19_valor_zero`, `test_caso21_tres_casas_sem_arredondar`,
     `test_caso22_valor_como_texto`, `test_caso25_varios_erros_em_ordem`,
     `test_caso48_zero_a_direita_terceira_casa`, `test_caso50_valor_com_expoente`
-  - **Commit:**
+  - **Commit:** `361fa50`
 
 - [ ] **T-009** — RN-003: id repetido
   - **Atende:** RN-003, AMB-018 (decisão 2), AMB-019 (decisão 3, complemento),
