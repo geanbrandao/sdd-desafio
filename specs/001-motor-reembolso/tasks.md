@@ -159,7 +159,7 @@
     `test_caso48_zero_a_direita_terceira_casa`, `test_caso50_valor_com_expoente`
   - **Commit:** `361fa50`
 
-- [ ] **T-009** — RN-003: id repetido
+- [x] **T-009** — RN-003: id repetido
   - **Atende:** RN-003, AMB-018 (decisão 2), AMB-019 (decisão 3, complemento),
     AMB-022; casos 27, 44
   - **Aceite:** `test_rn003_mesmo_id_com_erro_de_formato_na_primeira`,

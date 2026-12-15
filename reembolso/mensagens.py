@@ -41,3 +41,4 @@ VALOR_ZERO = ("valor_zero", "valor igual a zero")
 VALOR_CASAS_DECIMAIS = (
     "valor_casas_decimais", "valor com mais de duas casas decimais"
 )
+ID_REPETIDO = ("id_repetido", "id repetido: {id}")

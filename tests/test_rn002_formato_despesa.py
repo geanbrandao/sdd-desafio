@@ -91,6 +91,13 @@ class TestRN002FormatoTextoDataNota(unittest.TestCase):
                 "campo_ausente", "campo 'id' ausente")])],
         )
 
+    def test_rn002_id_so_espacos_fora_do_id_repetido(self) -> None:
+        vazio = [Motivo("campo_vazio", "campo 'id' vazio")]
+        self.assertEqual(
+            recusadas(despesa(1, id="  "), despesa(2, id="  ")),
+            [AvaliacaoDespesa(1, None, vazio), AvaliacaoDespesa(2, None, vazio)],
+        )
+
 
 class TestRN002Valor(unittest.TestCase):
     """RN-002: `valor` (AMB-012, AMB-014, AMB-017, AMB-026)."""

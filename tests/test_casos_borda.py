@@ -161,6 +161,28 @@ class TestCasosBorda(unittest.TestCase):
             AvaliacaoDespesa(1, "d-001", [Motivo(
                 "tipo_invalido", "campo 'valor' com tipo inválido")])])
 
+    def test_caso27_id_repetido_conteudo_diferente(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1),
+            despesa(2, id="d-003", valor=numero("-45.00")),
+            despesa(13),
+            despesa(14),
+            despesa(5, id="d-003", descricao="Almoco", valor=numero("40.00")),
+        ))
+        self.assertEqual(resultado.recusadas, [
+            AvaliacaoDespesa(2, "d-003", [
+                Motivo("valor_negativo", "valor negativo")]),
+            AvaliacaoDespesa(5, "d-003", [
+                Motivo("id_repetido", "id repetido: d-003")]),
+        ])
+
+    def test_caso44_id_repetido_caixa_e_espaco(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, id="d-003"), despesa(2), despesa(13),
+            despesa(4, id="D-003 ")))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            4, "D-003 ", [Motivo("id_repetido", "id repetido: d-003")])])
+
 
 if __name__ == "__main__":
     unittest.main()

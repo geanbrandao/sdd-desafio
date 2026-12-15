@@ -4,7 +4,7 @@ Núcleo puro. Os motivos são acumulados na ordem da RN-007.
 """
 
 from decimal import Decimal
-from typing import Any, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from reembolso import mensagens
 from reembolso.leitura import NumeroLido, ObjetoLido
@@ -79,20 +79,60 @@ def _formato(despesa: ObjetoLido) -> List[Motivo]:
     )
 
 
-def _id_saida(despesa: ObjetoLido) -> Optional[str]:
+def _id_saida(despesa: Any) -> Optional[str]:
     """§4.3: id como veio; None quando ausente ou inválido (AMB-018)."""
+    if not isinstance(despesa, ObjetoLido):
+        return None
     valor = despesa.get("id")
     return valor if texto_nao_vazio(valor) else None
 
 
-def avaliar(despesas: List[Any]) -> List[AvaliacaoDespesa]:
-    """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7)."""
-    avaliacoes = []
-    for posicao, despesa in enumerate(despesas, start=1):
-        if not isinstance(despesa, ObjetoLido):  # RN-002: único motivo
-            avaliacoes.append(AvaliacaoDespesa(
-                posicao, None, [_motivo(mensagens.DESPESA_FORA_DO_FORMATO)]))
+def id_comparacao(id_valido: str) -> str:
+    """AMB-022: minúsculas e sem espaços nas pontas, só para comparar."""
+    return id_valido.strip().lower()
+
+
+def _formato_ou_fora(despesa: Any) -> List[Motivo]:
+    """§8, passo 2 (RN-002). Despesa não-objeto: motivo único."""
+    if not isinstance(despesa, ObjetoLido):
+        return [_motivo(mensagens.DESPESA_FORA_DO_FORMATO)]
+    return _formato(despesa)
+
+
+def _ids_repetidos(ids: List[Optional[str]]) -> List[List[Motivo]]:
+    """§8, passo 3 (RN-003): só ids válidos, com ou sem erro de formato."""
+    primeiro: Dict[str, str] = {}
+    motivos: List[List[Motivo]] = []
+    for id_valido in ids:
+        if id_valido is None:
+            motivos.append([])
             continue
-        avaliacoes.append(
-            AvaliacaoDespesa(posicao, _id_saida(despesa), _formato(despesa)))
-    return avaliacoes
+        chave = id_comparacao(id_valido)
+        if chave in primeiro:
+            motivos.append(
+                [_motivo(mensagens.ID_REPETIDO, id=primeiro[chave])])
+        else:
+            primeiro[chave] = id_valido
+            motivos.append([])
+    return motivos
+
+
+def avaliar(despesas: List[Any]) -> List[AvaliacaoDespesa]:
+    """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7).
+
+    Cada passo devolve os motivos de todas as despesas; somados na ordem dos
+    passos, saem na ordem da RN-007.
+    """
+    ids = [_id_saida(d) for d in despesas]
+    passos = [
+        [_formato_ou_fora(d) for d in despesas],
+        _ids_repetidos(ids),
+    ]
+    return [
+        AvaliacaoDespesa(
+            posicao=i + 1,
+            id_saida=ids[i],
+            motivos=[m for passo in passos for m in passo[i]],
+        )
+        for i in range(len(despesas))
+    ]
