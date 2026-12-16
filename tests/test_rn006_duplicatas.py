@@ -1,0 +1,81 @@
+"""RN-006 — Duplicatas (AMB-011, AMB-019, AMB-022, AMB-027; plan DT-012)."""
+
+import unittest
+from typing import Any, List
+
+from reembolso.modelo import AvaliacaoDespesa, Motivo
+from tests.apoio import despesa, entrada_com_despesas, numero, processar_entrada
+
+
+def recusadas(*despesas: Any) -> List[AvaliacaoDespesa]:
+    return processar_entrada(entrada_com_despesas(*despesas)).recusadas
+
+
+def almoco(n: int, **campos: Any) -> Any:
+    """Despesa nº n com o mesmo conteúdo em todo almoço; id próprio."""
+    return despesa(n, **dict({"descricao": "Almoco"}, **campos))
+
+
+def duplicata_de(id_primeira: str) -> Motivo:
+    return Motivo("duplicata", "duplicata de " + id_primeira)
+
+
+class TestRN006Duplicatas(unittest.TestCase):
+    def test_rn006_d003_d004_nao_sao_duplicatas(self) -> None:
+        corrida = {"data": "2026-07-06", "categoria": "transporte_urbano",
+                   "fornecedor": "TaxiApp", "tem_nota_fiscal": False}
+        self.assertEqual(
+            recusadas(
+                despesa(3, descricao="Corrida aeroporto",
+                        valor=numero("100.00"), **corrida),
+                despesa(4, descricao="Corrida hotel",
+                        valor=numero("100.01"), **corrida),
+            ),
+            [],
+        )
+
+    def test_rn006_categoria_com_caixa_e_espaco(self) -> None:
+        self.assertEqual(
+            recusadas(almoco(1, categoria="alimentacao"),
+                      almoco(2, categoria="ALIMENTACAO ")),
+            [AvaliacaoDespesa(2, "d-002", [duplicata_de("d-001")])],
+        )
+
+    def test_rn006_valor_45_e_45_00(self) -> None:
+        self.assertEqual(
+            recusadas(almoco(1, valor=numero("45")),
+                      almoco(2, valor=numero("45.00"))),
+            [AvaliacaoDespesa(2, "d-002", [duplicata_de("d-001")])],
+        )
+
+    def test_rn006_descricao_com_caixa_diferente_nao(self) -> None:
+        self.assertEqual(
+            recusadas(almoco(1, descricao="Almoco"),
+                      almoco(2, descricao="almoco")),
+            [],
+        )
+
+    def test_rn006_x_y_x_id_repetido_e_duplicata(self) -> None:
+        self.assertEqual(
+            recusadas(almoco(1, id="x"), almoco(2, id="y"), almoco(3, id="x")),
+            [
+                AvaliacaoDespesa(2, "y", [duplicata_de("x")]),
+                AvaliacaoDespesa(3, "x", [
+                    Motivo("id_repetido", "id repetido: x"),
+                    duplicata_de("x"),
+                ]),
+            ],
+        )
+
+    def test_rn006_negativas_identicas_sem_duplicata(self) -> None:
+        negativo = [Motivo("valor_negativo", "valor negativo")]
+        self.assertEqual(
+            recusadas(almoco(1, valor=numero("-45.00")),
+                      almoco(2, valor=numero("-45.00"))),
+            [AvaliacaoDespesa(1, "d-001", negativo),
+             AvaliacaoDespesa(2, "d-002", negativo)],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -30,6 +30,13 @@ class TestRN003IdRepetido(unittest.TestCase):
             ],
         )
 
+    def test_rn003_conteudo_identico_id_repetido_nao_duplicata(self) -> None:
+        self.assertEqual(
+            recusadas(despesa(1), despesa(1)),
+            [AvaliacaoDespesa(2, "d-001", [
+                Motivo("id_repetido", "id repetido: d-001")])],
+        )
+
     def test_rn003_caixa_e_espaco_sao_o_mesmo_id(self) -> None:
         for id_repetido in ["D-003", "d-003 "]:
             with self.subTest(id=id_repetido):

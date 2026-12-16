@@ -169,6 +169,31 @@ def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
     )
 
 
+def _duplicatas(
+    validas: List[Optional[DespesaValida]],
+) -> List[List[Motivo]]:
+    """§8, passo 6 (RN-006, plan DT-012): só despesas sem erro de formato.
+
+    Duplicata quando alguma anterior com o mesmo conteúdo tem id diferente
+    (AMB-022); a mensagem cita a primeira do conjunto (AMB-027).
+    """
+    conjuntos: Dict[Tuple[Any, ...], List[DespesaValida]] = {}
+    motivos: List[List[Motivo]] = []
+    for despesa in validas:
+        if despesa is None:
+            motivos.append([])
+            continue
+        chave = (despesa.data, despesa.categoria, despesa.descricao,
+                 despesa.fornecedor, despesa.valor, despesa.tem_nota_fiscal)
+        anteriores = conjuntos.setdefault(chave, [])
+        if any(a.id_comparacao != despesa.id_comparacao for a in anteriores):
+            motivos.append([_motivo(mensagens.DUPLICATA, id=anteriores[0].id)])
+        else:
+            motivos.append([])
+        anteriores.append(despesa)
+    return motivos
+
+
 def avaliar(
     despesas: List[Any], periodo: Dict[str, str],
 ) -> List[AvaliacaoDespesa]:
@@ -179,19 +204,23 @@ def avaliar(
     """
     ids = [_id_saida(d) for d in despesas]
     formato = [_formato_ou_fora(d) for d in despesas]
+    validas = [
+        None if formato[i] else _despesa_valida(i + 1, despesas[i])
+        for i in range(len(despesas))
+    ]
     passos = [
         formato,
         _ids_repetidos(ids),
         [_categoria(d) for d in despesas],
         [_periodo(d, periodo) for d in despesas],
+        _duplicatas(validas),
     ]
     return [
         AvaliacaoDespesa(
             posicao=i + 1,
             id_saida=ids[i],
             motivos=[m for passo in passos for m in passo[i]],
-            despesa=(None if formato[i]
-                     else _despesa_valida(i + 1, despesas[i])),
+            despesa=validas[i],
         )
         for i in range(len(despesas))
     ]

@@ -187,7 +187,7 @@
     `test_caso24_data_inexistente_sem_periodo`
   - **Commit:**
 
-- [ ] **T-012** — RN-006: duplicatas (algoritmo do DT-012)
+- [x] **T-012** — RN-006: duplicatas (algoritmo do DT-012)
   - **Atende:** RN-006, AMB-011, AMB-019 (decisões 2 e 3), AMB-022 (id
     diferente), AMB-027; casos 28, 29, 30, 31, 32, 33, 34, 51
   - **Aceite:** `test_rn006_d003_d004_nao_sao_duplicatas`,

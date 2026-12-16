@@ -50,3 +50,4 @@ CATEGORIA_NAO_RECONHECIDA = (
 FORA_DO_PERIODO = (
     "fora_do_periodo", "data {data} fora do período {inicio} a {fim}"
 )
+DUPLICATA = ("duplicata", "duplicata de {id}")

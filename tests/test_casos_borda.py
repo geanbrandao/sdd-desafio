@@ -223,6 +223,74 @@ class TestCasosBorda(unittest.TestCase):
         self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
             1, "d-001", [Motivo("data_invalida", "data inválida: 2026-02-30")])])
 
+    def _codigos(self, *despesas: object) -> list:
+        """(posição, códigos dos motivos) de cada despesa recusada."""
+        resultado = processar_entrada(entrada_com_despesas(*despesas))
+        return [(a.posicao, [m.codigo for m in a.motivos])
+                for a in resultado.recusadas]
+
+    def test_caso28_id_repetido_conteudo_igual(self) -> None:
+        self.assertEqual(self._codigos(despesa(1), despesa(1)),
+                         [(2, ["id_repetido"])])
+
+    def test_caso29_duplicata(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, descricao="Almoco"), despesa(2, descricao="Almoco")))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            2, "d-002", [Motivo("duplicata", "duplicata de d-001")])])
+
+    def test_caso30_duplicata_categoria_caixa(self) -> None:
+        self.assertEqual(
+            self._codigos(
+                despesa(1, descricao="Almoco", categoria="alimentacao"),
+                despesa(2, descricao="Almoco", categoria="ALIMENTACAO ")),
+            [(2, ["duplicata"])],
+        )
+
+    def test_caso31_duplicata_45_e_45_00(self) -> None:
+        self.assertEqual(
+            self._codigos(
+                despesa(1, descricao="Almoco", valor=numero("45")),
+                despesa(2, descricao="Almoco", valor=numero("45.00"))),
+            [(2, ["duplicata"])],
+        )
+
+    def test_caso32_descricao_caixa_nao_duplicata(self) -> None:
+        self.assertEqual(
+            self._codigos(despesa(1, descricao="Almoco"),
+                          despesa(2, descricao="almoco")),
+            [],
+        )
+
+    def test_caso33_duplicatas_com_erro_de_formato(self) -> None:
+        negativo = numero("-45.00")
+        self.assertEqual(
+            self._codigos(despesa(1, descricao="Almoco", valor=negativo),
+                          despesa(2, descricao="Almoco", valor=negativo)),
+            [(1, ["valor_negativo"]), (2, ["valor_negativo"])],
+        )
+
+    def test_caso34_duplicata_fora_do_periodo(self) -> None:
+        self.assertEqual(
+            self._codigos(
+                despesa(1, descricao="Almoco", data="2026-04-15"),
+                despesa(2, descricao="Almoco", data="2026-04-15")),
+            [(1, ["fora_do_periodo"]), (2, ["fora_do_periodo", "duplicata"])],
+        )
+
+    def test_caso51_id_repetido_e_duplicata(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, id="x", descricao="Almoco"),
+            despesa(2, id="y", descricao="Almoco"),
+            despesa(3, id="x", descricao="Almoco")))
+        self.assertEqual(resultado.recusadas, [
+            AvaliacaoDespesa(2, "y", [
+                Motivo("duplicata", "duplicata de x")]),
+            AvaliacaoDespesa(3, "x", [
+                Motivo("id_repetido", "id repetido: x"),
+                Motivo("duplicata", "duplicata de x")]),
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()
