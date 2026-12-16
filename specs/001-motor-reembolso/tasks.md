@@ -204,7 +204,7 @@
     `test_caso51_id_repetido_e_duplicata`
   - **Commit:**
 
-- [ ] **T-013** — RN-007: recusa individual (ordem dos motivos, dependências, separação)
+- [x] **T-013** — RN-007: recusa individual (ordem dos motivos, dependências, separação)
   - **Atende:** RN-007, AMB-015, AMB-019 (decisão 1); caso 37
   - **Aceite:** `test_rn007_coworking_de_abril_categoria_e_periodo`,
     `test_rn007_data_invalida_e_coworking_sem_periodo`,

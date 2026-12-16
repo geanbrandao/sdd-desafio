@@ -291,6 +291,12 @@ class TestCasosBorda(unittest.TestCase):
                 Motivo("duplicata", "duplicata de x")]),
         ])
 
+    def test_caso37_categoria_e_periodo_errados(self) -> None:
+        self.assertEqual(
+            self._codigos(despesa(1, categoria="coworking", data="2026-04-15")),
+            [(1, ["categoria_nao_reconhecida", "fora_do_periodo"])],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
