@@ -222,7 +222,7 @@
     `test_rn008_d013_hospedagem_sem_nota_recusado`,
     `test_caso02_nota_em_100_01`, `test_caso03_soma_cruza_categorias`,
     `test_caso04_soma_usa_valor_informado`
-  - **Commit:**
+  - **Commit:** `03496df`
 
 - [x] **T-015** — RN-009: limite diário por data e categoria
   - Entram também os itens de Aceite de RN anteriores que dependem do limite.
@@ -244,7 +244,7 @@
     `test_caso06_soma_no_limite`, `test_caso07_varios_itens_acima_do_limite`,
     `test_caso08_hospedagem_varias_diarias`, `test_caso09_duas_hospedagens`,
     `test_caso20_estorno_nao_abate`, `test_caso49_soma_exata_100_nao_exige_nota`
-  - **Commit:**
+  - **Commit:** `407fe8d`
 
 - [x] **T-016** — RN-010 e RN-013: sem ampliação por viagem, dia da semana indiferente
   - Regras por ausência: nenhum código novo, só testes (`test(T-016)`).
@@ -252,7 +252,7 @@
   - **Aceite:** `test_rn010_hospedagem_nao_amplia_alimentacao`,
     `test_rn010_politica_sem_ampliacao`, `test_rn013_d012_sabado_integral`,
     `test_caso10_viagem_nao_amplia`, `test_caso11_fim_de_semana`
-  - **Commit:**
+  - **Commit:** `f369830`
 
 ## Fase 3 — Saída
 
