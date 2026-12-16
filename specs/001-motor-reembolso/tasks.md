@@ -167,7 +167,7 @@
     `test_rn002_id_so_espacos_fora_do_id_repetido`,
     `test_caso27_id_repetido_conteudo_diferente`,
     `test_caso44_id_repetido_caixa_e_espaco`
-  - **Commit:**
+  - **Commit:** `f0806f9`
 
 - [x] **T-010** — RN-004: categoria reconhecida, com `politica.py`
   - `politica.py` com `LIMITE_DIARIO` e `CATEGORIAS_ACEITAS` (plan §4).
@@ -177,7 +177,7 @@
     `test_rn004_acento_nao_reconhecida`, `test_rn004_d005_coworking`,
     `test_caso35_categoria_com_acento`, `test_caso36_categoria_espacos_maiusculas`,
     `test_caso43_categoria_quebra_de_linha`
-  - **Commit:**
+  - **Commit:** `4dda370`
 
 - [x] **T-011** — RN-005: período de competência
   - **Atende:** RN-005, AMB-009; casos 12, 13, 24
@@ -185,7 +185,7 @@
     `test_rn005_d014_ultimo_dia_aceito`, `test_rn005_subperiodo`,
     `test_caso12_ultimo_dia_do_periodo`, `test_caso13_subperiodo_do_mes`,
     `test_caso24_data_inexistente_sem_periodo`
-  - **Commit:**
+  - **Commit:** `d1478f4`
 
 - [x] **T-012** — RN-006: duplicatas (algoritmo do DT-012)
   - **Atende:** RN-006, AMB-011, AMB-019 (decisões 2 e 3), AMB-022 (id
@@ -202,7 +202,7 @@
     `test_caso33_duplicatas_com_erro_de_formato`,
     `test_caso34_duplicata_fora_do_periodo`,
     `test_caso51_id_repetido_e_duplicata`
-  - **Commit:**
+  - **Commit:** `7075c1e`
 
 - [x] **T-013** — RN-007: recusa individual (ordem dos motivos, dependências, separação)
   - **Atende:** RN-007, AMB-015, AMB-019 (decisão 1); caso 37
@@ -210,7 +210,7 @@
     `test_rn007_data_invalida_e_coworking_sem_periodo`,
     `test_rn007_ordem_completa_dos_motivos`, `test_rn007_mensagens_da_tabela`,
     `test_caso37_categoria_e_periodo_errados`
-  - **Commit:**
+  - **Commit:** `2b69b6a`
 
 - [ ] **T-014** — RN-008: grupos por data e categoria e nota fiscal por data
   - `calculo.py`: forma os grupos (RN-009, 1ª frase) e aplica a RN-008;
