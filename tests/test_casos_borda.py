@@ -425,6 +425,21 @@ class TestCasosBorda(unittest.TestCase):
             },
         )
 
+    def test_caso10_viagem_nao_amplia(self) -> None:
+        self.assertEqual(
+            situacoes(
+                despesa(1, categoria="hospedagem", valor=numero("200.00")),
+                despesa(2, categoria="alimentacao", valor=numero("85.00")),
+            )[("2026-07-03", "alimentacao")],
+            ("parcial", Decimal("60.00")),
+        )
+
+    def test_caso11_fim_de_semana(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(1, data="2026-07-18", valor=numero("47.20"))),
+            {("2026-07-18", "alimentacao"): ("integral", Decimal("47.20"))},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

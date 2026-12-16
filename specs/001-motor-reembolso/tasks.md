@@ -246,7 +246,7 @@
     `test_caso20_estorno_nao_abate`, `test_caso49_soma_exata_100_nao_exige_nota`
   - **Commit:**
 
-- [ ] **T-016** — RN-010 e RN-013: sem ampliação por viagem, dia da semana indiferente
+- [x] **T-016** — RN-010 e RN-013: sem ampliação por viagem, dia da semana indiferente
   - Regras por ausência: nenhum código novo, só testes (`test(T-016)`).
   - **Atende:** RN-010, RN-013, AMB-008, AMB-010; casos 10, 11
   - **Aceite:** `test_rn010_hospedagem_nao_amplia_alimentacao`,
