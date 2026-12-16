@@ -204,6 +204,25 @@ class TestCasosBorda(unittest.TestCase):
         self.assertEqual(avaliacao.motivos, [])
         self.assertEqual(avaliacao.despesa.categoria, "alimentacao")
 
+    def test_caso12_ultimo_dia_do_periodo(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, categoria="alimentacao", data="2026-07-31")))
+        self.assertEqual(resultado.recusadas, [])
+
+    def test_caso13_subperiodo_do_mes(self) -> None:
+        entrada = entrada_com_despesas(despesa(1, data="2026-07-20"))
+        entrada["periodo"]["fim"] = "2026-07-15"
+        self.assertEqual(
+            [m.codigo for m in processar_entrada(entrada).recusadas[0].motivos],
+            ["fora_do_periodo"],
+        )
+
+    def test_caso24_data_inexistente_sem_periodo(self) -> None:
+        resultado = processar_entrada(
+            entrada_com_despesas(despesa(1, data="2026-02-30")))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo("data_invalida", "data inválida: 2026-02-30")])])
+
 
 if __name__ == "__main__":
     unittest.main()

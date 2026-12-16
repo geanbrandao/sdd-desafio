@@ -137,6 +137,19 @@ def _categoria(despesa: Any) -> List[Motivo]:
     )]
 
 
+def _periodo(despesa: Any, periodo: Dict[str, str]) -> List[Motivo]:
+    """§8, passo 5 (RN-005): toda despesa com data válida; pontas incluídas."""
+    if not isinstance(despesa, ObjetoLido):
+        return []
+    data = data_real(despesa.get("data"))
+    inicio, fim = data_real(periodo["inicio"]), data_real(periodo["fim"])
+    assert inicio is not None and fim is not None  # garantido pela RN-001
+    if data is None or inicio <= data <= fim:
+        return []
+    return [_motivo(mensagens.FORA_DO_PERIODO, data=despesa["data"],
+                    inicio=periodo["inicio"], fim=periodo["fim"])]
+
+
 def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
     """Campos convertidos de uma despesa sem erro de formato (RN-002)."""
     data = data_real(despesa["data"])
@@ -156,7 +169,9 @@ def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
     )
 
 
-def avaliar(despesas: List[Any]) -> List[AvaliacaoDespesa]:
+def avaliar(
+    despesas: List[Any], periodo: Dict[str, str],
+) -> List[AvaliacaoDespesa]:
     """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7).
 
     Cada passo devolve os motivos de todas as despesas; somados na ordem dos
@@ -168,6 +183,7 @@ def avaliar(despesas: List[Any]) -> List[AvaliacaoDespesa]:
         formato,
         _ids_repetidos(ids),
         [_categoria(d) for d in despesas],
+        [_periodo(d, periodo) for d in despesas],
     ]
     return [
         AvaliacaoDespesa(

@@ -19,7 +19,8 @@ def processar(
     entrada = validacao_entrada.validar(documento)
     if isinstance(entrada, EntradaInvalida):
         return entrada
-    avaliacoes = recusa_individual.avaliar(entrada.despesas)
+    avaliacoes = recusa_individual.avaliar(
+        entrada.despesas, entrada.periodo)
     return Processado(
         colaborador=entrada.colaborador,
         periodo=entrada.periodo,

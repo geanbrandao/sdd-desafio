@@ -123,4 +123,4 @@ def avaliar_entrada(entrada: Dict[str, Any]) -> List[AvaliacaoDespesa]:
     """
     valida = validacao_entrada.validar(ler_texto(_texto_json(entrada)))
     assert isinstance(valida, EntradaValida), valida
-    return recusa_individual.avaliar(valida.despesas)
+    return recusa_individual.avaliar(valida.despesas, valida.periodo)

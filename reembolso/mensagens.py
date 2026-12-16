@@ -47,3 +47,6 @@ CATEGORIA_NAO_RECONHECIDA = (
     "categoria_nao_reconhecida",
     "categoria '{categoria}' não reconhecida; categorias aceitas: {aceitas}",
 )
+FORA_DO_PERIODO = (
+    "fora_do_periodo", "data {data} fora do período {inicio} a {fim}"
+)

@@ -179,7 +179,7 @@
     `test_caso43_categoria_quebra_de_linha`
   - **Commit:**
 
-- [ ] **T-011** — RN-005: período de competência
+- [x] **T-011** — RN-005: período de competência
   - **Atende:** RN-005, AMB-009; casos 12, 13, 24
   - **Aceite:** `test_rn005_d008_fora_do_periodo`,
     `test_rn005_d014_ultimo_dia_aceito`, `test_rn005_subperiodo`,
