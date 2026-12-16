@@ -3,7 +3,7 @@
 import unittest
 from decimal import Decimal
 
-from tests.apoio import despesa, grupos, ids, numero
+from tests.apoio import despesa, grupos, ids, numero, situacoes
 
 
 class TestRN008NotaFiscal(unittest.TestCase):
@@ -54,6 +54,24 @@ class TestRN008NotaFiscal(unittest.TestCase):
         self.assertEqual(ids(grupo), ["d-013"])
         self.assertEqual(grupo.situacao, "recusado")
         self.assertEqual(grupo.valor_reembolsavel, Decimal("0.00"))
+
+    def test_rn008_0307_nota_exigida_e_presente_reembolsa_60(self) -> None:
+        self.assertEqual(
+            situacoes(
+                despesa(1, valor=numero("72.50"), tem_nota_fiscal=True),
+                despesa(2, valor=numero("38.00"), tem_nota_fiscal=True),
+            ),
+            {("2026-07-03", "alimentacao"): ("parcial", Decimal("60.00"))},
+        )
+
+    def test_rn008_transporte_100_sem_nota_parcial_80(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(
+                1, categoria="transporte_urbano", valor=numero("100.00"),
+                tem_nota_fiscal=False)),
+            {("2026-07-03", "transporte_urbano"):
+                ("parcial", Decimal("80.00"))},
+        )
 
 
 if __name__ == "__main__":

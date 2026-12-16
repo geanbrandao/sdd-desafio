@@ -63,16 +63,16 @@ class AvaliacaoDespesa:
 class Grupo:
     """RN-009: despesas não recusadas de uma data e categoria.
 
-    `situacao` e `valor_reembolsavel` ficam None quando a RN-008 não recusa a
-    data: o limite (RN-009) entra na T-015; `justificativa`, na T-017.
+    `justificativa` entra na T-017.
     """
 
     data: date
     categoria: str                      # normalizada (RN-004)
     despesas: List[DespesaValida]       # na ordem da entrada
     valor_informado: Decimal            # soma dos valores do grupo
-    situacao: Optional[str]             # "recusado" (RN-008)
-    valor_reembolsavel: Optional[Decimal]
+    limite: Decimal                     # RN-009
+    situacao: str                       # "integral" | "parcial" | "recusado"
+    valor_reembolsavel: Decimal
 
 
 @dataclass(frozen=True)

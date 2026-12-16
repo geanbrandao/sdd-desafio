@@ -1,10 +1,17 @@
 """RN-006 — Duplicatas (AMB-011, AMB-019, AMB-022, AMB-027; plan DT-012)."""
 
 import unittest
+from decimal import Decimal
 from typing import Any, List
 
 from reembolso.modelo import AvaliacaoDespesa, Motivo
-from tests.apoio import despesa, entrada_com_despesas, numero, processar_entrada
+from tests.apoio import (
+    despesa,
+    entrada_com_despesas,
+    ids,
+    numero,
+    processar_entrada,
+)
 
 
 def recusadas(*despesas: Any) -> List[AvaliacaoDespesa]:
@@ -75,6 +82,22 @@ class TestRN006Duplicatas(unittest.TestCase):
             [AvaliacaoDespesa(1, "d-001", negativo),
              AvaliacaoDespesa(2, "d-002", negativo)],
         )
+
+    def test_rn006_d006_d007_data_reembolsa_54_90(self) -> None:
+        d006 = almoco(6, data="2026-07-09", valor=numero("54.90"))
+        d007 = almoco(7, data="2026-07-09", valor=numero("54.90"))
+        resultado = processar_entrada(entrada_com_despesas(d006, d007))
+        self.assertEqual(
+            resultado.recusadas,
+            [AvaliacaoDespesa(2, "d-007", [duplicata_de("d-006")])],
+        )
+        [grupo] = resultado.grupos
+        self.assertEqual(
+            (grupo.data.isoformat(), grupo.categoria, ids(grupo)),
+            ("2026-07-09", "alimentacao", ["d-006"]),
+        )
+        self.assertEqual(grupo.situacao, "integral")
+        self.assertEqual(grupo.valor_reembolsavel, Decimal("54.90"))
 
 
 if __name__ == "__main__":

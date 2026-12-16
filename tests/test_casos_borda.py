@@ -2,7 +2,6 @@
 
 import unittest
 from decimal import Decimal
-from typing import Any, Dict, Tuple
 
 from reembolso.modelo import AvaliacaoDespesa, EntradaInvalida, Motivo
 from tests.apoio import (
@@ -15,6 +14,7 @@ from tests.apoio import (
     numero,
     processar_entrada,
     processar_texto,
+    situacoes,
 )
 
 
@@ -300,17 +300,9 @@ class TestCasosBorda(unittest.TestCase):
             [(1, ["categoria_nao_reconhecida", "fora_do_periodo"])],
         )
 
-    @staticmethod
-    def _situacoes(*despesas: Any) -> Dict[Tuple[str, str], Tuple[str, Any]]:
-        """(data, categoria) → (situacao, valor_reembolsavel) de cada grupo."""
-        return {
-            chave: (g.situacao, g.valor_reembolsavel)
-            for chave, g in grupos(*despesas).items()
-        }
-
     def test_caso02_nota_em_100_01(self) -> None:
         self.assertEqual(
-            self._situacoes(despesa(
+            situacoes(despesa(
                 1, categoria="transporte_urbano", valor=numero("100.01"),
                 tem_nota_fiscal=False)),
             {("2026-07-03", "transporte_urbano"):
@@ -319,7 +311,7 @@ class TestCasosBorda(unittest.TestCase):
 
     def test_caso03_soma_cruza_categorias(self) -> None:
         self.assertEqual(
-            self._situacoes(
+            situacoes(
                 despesa(1, categoria="alimentacao", valor=numero("50.00")),
                 despesa(2, categoria="transporte_urbano",
                         valor=numero("60.00"), tem_nota_fiscal=False),
@@ -339,6 +331,99 @@ class TestCasosBorda(unittest.TestCase):
         self.assertEqual(g.valor_informado, Decimal("110.50"))
         self.assertEqual(g.situacao, "recusado")
         self.assertEqual(g.valor_reembolsavel, Decimal("0.00"))
+
+    def test_caso01_nota_em_exatamente_100(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(
+                1, categoria="transporte_urbano", valor=numero("100.00"),
+                tem_nota_fiscal=False)),
+            {("2026-07-03", "transporte_urbano"):
+                ("parcial", Decimal("80.00"))},
+        )
+
+    def test_caso05_recusada_fora_da_soma(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, valor=numero("60.00")),
+            despesa(2, categoria="coworking", valor=numero("50.00"),
+                    tem_nota_fiscal=False),
+        ))
+        self.assertEqual([a.posicao for a in resultado.recusadas], [2])
+        [grupo] = resultado.grupos
+        self.assertEqual(grupo.valor_informado, Decimal("60.00"))
+        self.assertEqual(
+            (grupo.situacao, grupo.valor_reembolsavel),
+            ("integral", Decimal("60.00")),
+        )
+
+    def test_caso06_soma_no_limite(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(1, valor=numero("60.00"))),
+            {("2026-07-03", "alimentacao"): ("integral", Decimal("60.00"))},
+        )
+
+    def test_caso07_varios_itens_acima_do_limite(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, valor=numero("40.00")),
+            despesa(2, valor=numero("30.00")),
+        ))
+        self.assertEqual(resultado.recusadas, [])
+        [grupo] = resultado.grupos
+        self.assertEqual(
+            (grupo.situacao, grupo.valor_reembolsavel),
+            ("parcial", Decimal("60.00")),
+        )
+
+    def test_caso08_hospedagem_varias_diarias(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(1, categoria="hospedagem",
+                              descricao="Hotel Rio - 2 diarias",
+                              valor=numero("480.00"))),
+            {("2026-07-03", "hospedagem"): ("parcial", Decimal("250.00"))},
+        )
+
+    def test_caso09_duas_hospedagens(self) -> None:
+        self.assertEqual(
+            situacoes(
+                despesa(1, categoria="hospedagem", valor=numero("200.00")),
+                despesa(2, categoria="hospedagem", valor=numero("100.00")),
+            ),
+            {("2026-07-03", "hospedagem"): ("parcial", Decimal("250.00"))},
+        )
+
+    def test_caso20_estorno_nao_abate(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, categoria="transporte_urbano", valor=numero("80.00")),
+            despesa(2, categoria="transporte_urbano", valor=numero("-45.00")),
+        ))
+        self.assertEqual(
+            [(a.posicao, [m.codigo for m in a.motivos])
+             for a in resultado.recusadas],
+            [(2, ["valor_negativo"])],
+        )
+        [grupo] = resultado.grupos
+        self.assertEqual(grupo.valor_informado, Decimal("80.00"))
+        self.assertEqual(
+            (grupo.situacao, grupo.valor_reembolsavel),
+            ("integral", Decimal("80.00")),
+        )
+
+    def test_caso49_soma_exata_100_nao_exige_nota(self) -> None:
+        self.assertEqual(
+            situacoes(
+                despesa(1, categoria="alimentacao", valor=numero("5.12"),
+                        tem_nota_fiscal=False),
+                despesa(2, categoria="transporte_urbano",
+                        valor=numero("71.51"), tem_nota_fiscal=False),
+                despesa(3, categoria="hospedagem", valor=numero("23.37"),
+                        tem_nota_fiscal=False),
+            ),
+            {
+                ("2026-07-03", "alimentacao"): ("integral", Decimal("5.12")),
+                ("2026-07-03", "transporte_urbano"):
+                    ("integral", Decimal("71.51")),
+                ("2026-07-03", "hospedagem"): ("integral", Decimal("23.37")),
+            },
+        )
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """RN-002 — Formato de cada despesa (mensagens da tabela da RN-007)."""
 
 import unittest
+from decimal import Decimal
 from typing import Any, List
 
 from reembolso.modelo import AvaliacaoDespesa, Motivo
@@ -8,6 +9,7 @@ from tests.apoio import (
     AUSENTE,
     despesa,
     entrada_com_despesas,
+    ids,
     numero,
     processar_entrada,
 )
@@ -151,6 +153,21 @@ class TestRN002Valor(unittest.TestCase):
 
     def test_rn002_negativo_e_casas_nessa_ordem(self) -> None:
         self.assertMotivosDoValor(numero("-45.333"), [NEGATIVO, CASAS])
+
+    def test_rn002_d009_negativo_nao_abate(self) -> None:
+        corrida = despesa(1, data="2026-07-11", categoria="transporte_urbano",
+                          valor=numero("80.00"))
+        d009 = despesa(9, data="2026-07-11", categoria="transporte_urbano",
+                       descricao="Estorno de corrida cancelada",
+                       valor=numero("-45.00"), tem_nota_fiscal=False)
+        resultado = processar_entrada(entrada_com_despesas(corrida, d009))
+        self.assertEqual(resultado.recusadas,
+                         [AvaliacaoDespesa(2, "d-009", [NEGATIVO])])
+        [grupo] = resultado.grupos
+        self.assertEqual(ids(grupo), ["d-001"])
+        self.assertEqual(grupo.valor_informado, Decimal("80.00"))
+        self.assertEqual(grupo.situacao, "integral")
+        self.assertEqual(grupo.valor_reembolsavel, Decimal("80.00"))
 
 
 if __name__ == "__main__":

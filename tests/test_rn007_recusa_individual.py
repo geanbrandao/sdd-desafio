@@ -1,6 +1,7 @@
 """RN-007 — Recusa individual: motivos, ordem e dependências (AMB-019)."""
 
 import unittest
+from decimal import Decimal
 from typing import Any, Dict, List
 
 from reembolso.modelo import AvaliacaoDespesa
@@ -8,6 +9,7 @@ from tests.apoio import (
     AUSENTE,
     despesa,
     entrada_com_despesas,
+    ids,
     numero,
     processar_entrada,
 )
@@ -86,6 +88,21 @@ class TestRN007RecusaIndividual(unittest.TestCase):
                 "data 2026-04-15 fora do período 2026-07-01 a 2026-07-31",
             "duplicata": "duplicata de d-001",
         })
+
+    def test_rn007_coworking_fora_da_soma_almoco_60(self) -> None:
+        almoco = despesa(1, valor=numero("60.00"), tem_nota_fiscal=True)
+        coworking = despesa(2, categoria="coworking", valor=numero("50.00"),
+                            tem_nota_fiscal=False)
+        resultado = processar_entrada(entrada_com_despesas(almoco, coworking))
+        self.assertEqual(
+            [(a.posicao, codigos(a)) for a in resultado.recusadas],
+            [(2, ["categoria_nao_reconhecida"])],
+        )
+        [grupo] = resultado.grupos
+        self.assertEqual(ids(grupo), ["d-001"])
+        self.assertEqual(grupo.valor_informado, Decimal("60.00"))
+        self.assertEqual(grupo.situacao, "integral")  # nenhuma nota exigida
+        self.assertEqual(grupo.valor_reembolsavel, Decimal("60.00"))
 
 
 if __name__ == "__main__":

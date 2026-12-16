@@ -224,7 +224,7 @@
     `test_caso04_soma_usa_valor_informado`
   - **Commit:**
 
-- [ ] **T-015** — RN-009: limite diário por data e categoria
+- [x] **T-015** — RN-009: limite diário por data e categoria
   - Entram também os itens de Aceite de RN anteriores que dependem do limite.
   - **Atende:** RN-009, AMB-001, AMB-002, AMB-007, AMB-026 (exatidão), AMB-015;
     Aceites dependentes de RN-002, RN-004, RN-006, RN-007, RN-008; casos 1, 5, 6,

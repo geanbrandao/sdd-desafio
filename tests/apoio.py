@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Tuple, Union
 
@@ -111,6 +112,14 @@ def grupos(*despesas: Any) -> Dict[Tuple[str, str], Grupo]:
     resultado = processar_entrada(entrada_com_despesas(*despesas))
     assert isinstance(resultado, Processado), resultado
     return {(g.data.isoformat(), g.categoria): g for g in resultado.grupos}
+
+
+def situacoes(*despesas: Any) -> Dict[Tuple[str, str], Tuple[str, Decimal]]:
+    """(data, categoria) → (situacao, valor_reembolsavel) de cada grupo."""
+    return {
+        chave: (g.situacao, g.valor_reembolsavel)
+        for chave, g in grupos(*despesas).items()
+    }
 
 
 def ids(grupo: Grupo) -> List[str]:

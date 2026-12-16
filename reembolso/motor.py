@@ -10,9 +10,9 @@ from reembolso.modelo import EntradaInvalida, Processado
 def processar(
     documento: Union[ObjetoLido, Ilegivel],
 ) -> Union[EntradaInvalida, Processado]:
-    """§8: passos 1 (RN-001), 2 a 7 (RN-002 a RN-007) e 8 (RN-008).
+    """§8: passos 1 (RN-001), 2 a 7 (RN-002 a RN-007), 8 e 9 (RN-008 a RN-010).
 
-    O passo 9 entra na T-015; o 10, nas tasks T-017 e T-018.
+    O passo 10 entra nas tasks T-017 e T-018.
     """
     if isinstance(documento, Ilegivel):
         return EntradaInvalida(erro=mensagens.ARQUIVO_ILEGIVEL)  # RN-001, item 1
