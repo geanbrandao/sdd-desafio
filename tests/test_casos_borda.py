@@ -1,6 +1,8 @@
 """§7 da spec — um teste por caso de borda (casos 1 a 51)."""
 
 import unittest
+from decimal import Decimal
+from typing import Any, Dict, Tuple
 
 from reembolso.modelo import AvaliacaoDespesa, EntradaInvalida, Motivo
 from tests.apoio import (
@@ -9,6 +11,7 @@ from tests.apoio import (
     despesa,
     entrada_com_despesas,
     entrada_valida,
+    grupos,
     numero,
     processar_entrada,
     processar_texto,
@@ -296,6 +299,46 @@ class TestCasosBorda(unittest.TestCase):
             self._codigos(despesa(1, categoria="coworking", data="2026-04-15")),
             [(1, ["categoria_nao_reconhecida", "fora_do_periodo"])],
         )
+
+    @staticmethod
+    def _situacoes(*despesas: Any) -> Dict[Tuple[str, str], Tuple[str, Any]]:
+        """(data, categoria) → (situacao, valor_reembolsavel) de cada grupo."""
+        return {
+            chave: (g.situacao, g.valor_reembolsavel)
+            for chave, g in grupos(*despesas).items()
+        }
+
+    def test_caso02_nota_em_100_01(self) -> None:
+        self.assertEqual(
+            self._situacoes(despesa(
+                1, categoria="transporte_urbano", valor=numero("100.01"),
+                tem_nota_fiscal=False)),
+            {("2026-07-03", "transporte_urbano"):
+                ("recusado", Decimal("0.00"))},
+        )
+
+    def test_caso03_soma_cruza_categorias(self) -> None:
+        self.assertEqual(
+            self._situacoes(
+                despesa(1, categoria="alimentacao", valor=numero("50.00")),
+                despesa(2, categoria="transporte_urbano",
+                        valor=numero("60.00"), tem_nota_fiscal=False),
+            ),
+            {
+                ("2026-07-03", "alimentacao"): ("recusado", Decimal("0.00")),
+                ("2026-07-03", "transporte_urbano"):
+                    ("recusado", Decimal("0.00")),
+            },
+        )
+
+    def test_caso04_soma_usa_valor_informado(self) -> None:
+        g = grupos(
+            despesa(1, valor=numero("72.50"), tem_nota_fiscal=False),
+            despesa(2, valor=numero("38.00"), tem_nota_fiscal=False),
+        )[("2026-07-03", "alimentacao")]
+        self.assertEqual(g.valor_informado, Decimal("110.50"))
+        self.assertEqual(g.situacao, "recusado")
+        self.assertEqual(g.valor_reembolsavel, Decimal("0.00"))
 
 
 if __name__ == "__main__":

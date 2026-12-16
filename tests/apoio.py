@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Tuple, Union
 
 from reembolso import motor, recusa_individual, validacao_entrada
 from reembolso.leitura import ler_texto
@@ -14,6 +14,7 @@ from reembolso.modelo import (
     AvaliacaoDespesa,
     EntradaInvalida,
     EntradaValida,
+    Grupo,
     Processado,
 )
 
@@ -100,6 +101,21 @@ def processar_entrada(
 ) -> Union[EntradaInvalida, Processado]:
     """Entrada montada em dicionário (sem float) → texto JSON → motor."""
     return processar_texto(_texto_json(entrada))
+
+
+def grupos(*despesas: Any) -> Dict[Tuple[str, str], Grupo]:
+    """Grupos da saída para estas despesas, por (data AAAA-MM-DD, categoria).
+
+    Por chave, para o teste não depender da ordem dos grupos (§4.3, T-018).
+    """
+    resultado = processar_entrada(entrada_com_despesas(*despesas))
+    assert isinstance(resultado, Processado), resultado
+    return {(g.data.isoformat(), g.categoria): g for g in resultado.grupos}
+
+
+def ids(grupo: Grupo) -> List[str]:
+    """Ids das despesas do grupo, na ordem em que estão nele."""
+    return [d.id for d in grupo.despesas]
 
 
 RAIZ = Path(__file__).resolve().parent.parent

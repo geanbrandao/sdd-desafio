@@ -212,7 +212,7 @@
     `test_caso37_categoria_e_periodo_errados`
   - **Commit:** `2b69b6a`
 
-- [ ] **T-014** — RN-008: grupos por data e categoria e nota fiscal por data
+- [x] **T-014** — RN-008: grupos por data e categoria e nota fiscal por data
   - `calculo.py`: forma os grupos (RN-009, 1ª frase) e aplica a RN-008;
     `LIMIAR_NOTA_FISCAL` em `politica.py`.
   - **Atende:** RN-008, AMB-004, AMB-005, AMB-006; casos 2, 3, 4

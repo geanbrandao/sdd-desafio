@@ -60,9 +60,26 @@ class AvaliacaoDespesa:
 
 
 @dataclass(frozen=True)
+class Grupo:
+    """RN-009: despesas não recusadas de uma data e categoria.
+
+    `situacao` e `valor_reembolsavel` ficam None quando a RN-008 não recusa a
+    data: o limite (RN-009) entra na T-015; `justificativa`, na T-017.
+    """
+
+    data: date
+    categoria: str                      # normalizada (RN-004)
+    despesas: List[DespesaValida]       # na ordem da entrada
+    valor_informado: Decimal            # soma dos valores do grupo
+    situacao: Optional[str]             # "recusado" (RN-008)
+    valor_reembolsavel: Optional[Decimal]
+
+
+@dataclass(frozen=True)
 class Processado:
-    """Saída do §4.3. Os demais campos entram nas tasks T-014 em diante."""
+    """Saída do §4.3. Os demais campos entram nas tasks T-015 em diante."""
 
     colaborador: Dict[str, str]
     periodo: Dict[str, str]
+    grupos: List[Grupo]
     recusadas: List[AvaliacaoDespesa]  # despesas_recusadas, ordem da entrada

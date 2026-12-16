@@ -9,3 +9,4 @@ LIMITE_DIARIO = {
     "hospedagem": Decimal("250.00"),
 }
 CATEGORIAS_ACEITAS = tuple(LIMITE_DIARIO)  # RN-004
+LIMIAR_NOTA_FISCAL = Decimal("100.00")  # RN-008: exige nota quando soma da data > limiar
