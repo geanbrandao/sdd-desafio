@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.2 · **Status:** em revisão (envelope v4) · **Última alteração:** 2026-12-17
+**Versão:** 1.2 · **Status:** pronta para planejamento (envelope v4 absorvido) · **Última alteração:** 2026-12-17
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui pode citar linguagem, biblioteca, classe, função ou estrutura de pasta.
@@ -167,92 +167,223 @@ valores aparecem no formato brasileiro, sempre com duas casas decimais, vírgula
 decimal e ponto separando os milhares (AMB-023): `R$ 110,50`, `R$ 1.480,00`,
 `R$ 12.345,67`.
 
-**Exemplo — saída para `exemplos/despesas-exemplo.json`:**
+**Exemplo — saída para `exemplos/despesas-exemplo.json`** (política e câmbio
+padrão; CC-ENG-PLATAFORMA: alimentação R$ 75,00, transporte urbano R$ 80,00,
+hospedagem não reembolsável):
 
 ```json
 {
   "status": "processado",
   "colaborador": { "id": "c-0417", "nome": "Marina Volpi", "centro_custo": "CC-ENG-PLATAFORMA" },
   "periodo": { "competencia": "2026-07", "inicio": "2026-07-01", "fim": "2026-07-31" },
-  "total_reembolsavel": 472.10,
+  "tabela": "CC-ENG-PLATAFORMA",
+  "total_reembolsavel": 238.10,
   "grupos": [
     {
       "data": "2026-07-03", "categoria": "alimentacao",
       "despesas": [
-        { "id": "d-001", "descricao": "Almoco com cliente", "valor": 72.50, "tem_nota_fiscal": true },
-        { "id": "d-002", "descricao": "Jantar apos reuniao", "valor": 38.00, "tem_nota_fiscal": true }
+        { "id": "d-001", "descricao": "Almoco com cliente", "valor": 72.50, "moeda": "BRL", "valor_em_reais": 72.50, "tem_nota_fiscal": true },
+        { "id": "d-002", "descricao": "Jantar apos reuniao", "valor": 38.00, "moeda": "BRL", "valor_em_reais": 38.00, "tem_nota_fiscal": true }
       ],
-      "valor_informado": 110.50, "limite": 60.00, "valor_reembolsavel": 60.00,
+      "valor_informado": 110.50, "limite": 75.00, "origem_limite": "centro_custo", "valor_reembolsavel": 75.00,
       "situacao": "parcial",
-      "justificativa": "soma R$ 110,50 acima do limite de R$ 60,00; reembolsado o limite"
+      "justificativa": "soma R$ 110,50 acima do limite de R$ 75,00; reembolsado o limite"
     },
     {
       "data": "2026-07-06", "categoria": "transporte_urbano",
       "despesas": [
-        { "id": "d-003", "descricao": "Corrida aeroporto", "valor": 100.00, "tem_nota_fiscal": false },
-        { "id": "d-004", "descricao": "Corrida hotel", "valor": 100.01, "tem_nota_fiscal": false }
+        { "id": "d-003", "descricao": "Corrida aeroporto", "valor": 100.00, "moeda": "BRL", "valor_em_reais": 100.00, "tem_nota_fiscal": false },
+        { "id": "d-004", "descricao": "Corrida hotel", "valor": 100.01, "moeda": "BRL", "valor_em_reais": 100.01, "tem_nota_fiscal": false }
       ],
-      "valor_informado": 200.01, "limite": 80.00, "valor_reembolsavel": 0.00,
+      "valor_informado": 200.01, "limite": 80.00, "origem_limite": "centro_custo", "valor_reembolsavel": 0.00,
       "situacao": "recusado",
       "justificativa": "nota fiscal obrigatória na data 2026-07-06 (soma da data R$ 200,01 acima de R$ 100,00) e ausente em: d-003, d-004"
     },
     {
       "data": "2026-07-09", "categoria": "alimentacao",
       "despesas": [
-        { "id": "d-006", "descricao": "Almoco", "valor": 54.90, "tem_nota_fiscal": true }
+        { "id": "d-006", "descricao": "Almoco", "valor": 54.90, "moeda": "BRL", "valor_em_reais": 54.90, "tem_nota_fiscal": true }
       ],
-      "valor_informado": 54.90, "limite": 60.00, "valor_reembolsavel": 54.90,
+      "valor_informado": 54.90, "limite": 75.00, "origem_limite": "centro_custo", "valor_reembolsavel": 54.90,
       "situacao": "integral",
-      "justificativa": "soma R$ 54,90 dentro do limite de R$ 60,00"
-    },
-    {
-      "data": "2026-07-14", "categoria": "hospedagem",
-      "despesas": [
-        { "id": "d-010", "descricao": "Hotel Rio - 2 diarias", "valor": 480.00, "tem_nota_fiscal": true }
-      ],
-      "valor_informado": 480.00, "limite": 250.00, "valor_reembolsavel": 250.00,
-      "situacao": "parcial",
-      "justificativa": "soma R$ 480,00 acima do limite de R$ 250,00; reembolsado o limite"
+      "justificativa": "soma R$ 54,90 dentro do limite de R$ 75,00"
     },
     {
       "data": "2026-07-18", "categoria": "alimentacao",
       "despesas": [
-        { "id": "d-012", "descricao": "Almoco de sabado - plantao", "valor": 47.20, "tem_nota_fiscal": true }
+        { "id": "d-012", "descricao": "Almoco de sabado - plantao", "valor": 47.20, "moeda": "BRL", "valor_em_reais": 47.20, "tem_nota_fiscal": true }
       ],
-      "valor_informado": 47.20, "limite": 60.00, "valor_reembolsavel": 47.20,
+      "valor_informado": 47.20, "limite": 75.00, "origem_limite": "centro_custo", "valor_reembolsavel": 47.20,
       "situacao": "integral",
-      "justificativa": "soma R$ 47,20 dentro do limite de R$ 60,00"
-    },
-    {
-      "data": "2026-07-22", "categoria": "hospedagem",
-      "despesas": [
-        { "id": "d-013", "descricao": "Airbnb 3 noites", "valor": 690.00, "tem_nota_fiscal": false }
-      ],
-      "valor_informado": 690.00, "limite": 250.00, "valor_reembolsavel": 0.00,
-      "situacao": "recusado",
-      "justificativa": "nota fiscal obrigatória na data 2026-07-22 (soma da data R$ 690,00 acima de R$ 100,00) e ausente em: d-013"
+      "justificativa": "soma R$ 47,20 dentro do limite de R$ 75,00"
     },
     {
       "data": "2026-07-31", "categoria": "alimentacao",
       "despesas": [
-        { "id": "d-014", "descricao": "Jantar de encerramento", "valor": 61.00, "tem_nota_fiscal": true }
+        { "id": "d-014", "descricao": "Jantar de encerramento", "valor": 61.00, "moeda": "BRL", "valor_em_reais": 61.00, "tem_nota_fiscal": true }
       ],
-      "valor_informado": 61.00, "limite": 60.00, "valor_reembolsavel": 60.00,
-      "situacao": "parcial",
-      "justificativa": "soma R$ 61,00 acima do limite de R$ 60,00; reembolsado o limite"
+      "valor_informado": 61.00, "limite": 75.00, "origem_limite": "centro_custo", "valor_reembolsavel": 61.00,
+      "situacao": "integral",
+      "justificativa": "soma R$ 61,00 dentro do limite de R$ 75,00"
     }
   ],
   "despesas_recusadas": [
     { "posicao": 5, "id": "d-005", "motivos": [
-      { "codigo": "categoria_nao_reconhecida", "mensagem": "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem" } ] },
+      { "codigo": "categoria_nao_reconhecida", "mensagem": "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano" } ] },
     { "posicao": 7, "id": "d-007", "motivos": [
       { "codigo": "duplicata", "mensagem": "duplicata de d-006" } ] },
     { "posicao": 8, "id": "d-008", "motivos": [
       { "codigo": "fora_do_periodo", "mensagem": "data 2026-04-15 fora do período 2026-07-01 a 2026-07-31" } ] },
     { "posicao": 9, "id": "d-009", "motivos": [
       { "codigo": "valor_negativo", "mensagem": "valor negativo" } ] },
+    { "posicao": 10, "id": "d-010", "motivos": [
+      { "codigo": "categoria_fora_do_centro_de_custo", "mensagem": "categoria 'hospedagem' não reembolsável no centro de custo CC-ENG-PLATAFORMA" } ] },
     { "posicao": 11, "id": "d-011", "motivos": [
-      { "codigo": "valor_casas_decimais", "mensagem": "valor com mais de duas casas decimais" } ] }
+      { "codigo": "valor_casas_decimais", "mensagem": "valor com mais de duas casas decimais" } ] },
+    { "posicao": 13, "id": "d-013", "motivos": [
+      { "codigo": "categoria_fora_do_centro_de_custo", "mensagem": "categoria 'hospedagem' não reembolsável no centro de custo CC-ENG-PLATAFORMA" } ] }
+  ]
+}
+```
+
+**Exemplo — saída para `exemplos/envelope/despesas-envelope.json`** (política e
+câmbio padrão; CC-COMERCIAL: alimentação R$ 90,00, transporte urbano R$ 150,00,
+hospedagem R$ 400,00, representação R$ 300,00):
+
+```json
+{
+  "status": "processado",
+  "colaborador": { "id": "c-0912", "nome": "Rafael Nkemelu", "centro_custo": "CC-COMERCIAL" },
+  "periodo": { "competencia": "2026-07", "inicio": "2026-07-01", "fim": "2026-07-31" },
+  "tabela": "CC-COMERCIAL",
+  "total_reembolsavel": 1143.26,
+  "grupos": [
+    {
+      "data": "2026-07-13", "categoria": "representacao",
+      "despesas": [
+        { "id": "e-001", "descricao": "Jantar com prospect - fechamento de contrato", "valor": 340.00, "moeda": "BRL", "valor_em_reais": 340.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 340.00, "limite": 300.00, "origem_limite": "centro_custo", "valor_reembolsavel": 300.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 340,00 acima do limite de R$ 300,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-14", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "e-002", "descricao": "Almoco - Lisboa", "valor": 22.00, "moeda": "EUR", "taxa": 5.93, "data_taxa": "2026-07-14", "valor_em_reais": 130.46, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 130.46, "limite": 90.00, "origem_limite": "centro_custo", "valor_reembolsavel": 90.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 130,46 acima do limite de R$ 90,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-15", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "e-003", "descricao": "Cafe e sanduiche", "valor": 14.50, "moeda": "EUR", "taxa": 5.88, "data_taxa": "2026-07-15", "valor_em_reais": 85.26, "tem_nota_fiscal": false }
+      ],
+      "valor_informado": 85.26, "limite": 90.00, "origem_limite": "centro_custo", "valor_reembolsavel": 85.26,
+      "situacao": "integral",
+      "justificativa": "soma R$ 85,26 dentro do limite de R$ 90,00"
+    },
+    {
+      "data": "2026-07-18", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "e-004", "descricao": "Jantar de sabado", "valor": 30.00, "moeda": "EUR", "taxa": 5.96, "data_taxa": "2026-07-17", "valor_em_reais": 178.80, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 178.80, "limite": 90.00, "origem_limite": "centro_custo", "valor_reembolsavel": 90.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 178,80 acima do limite de R$ 90,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-20", "categoria": "transporte_urbano",
+      "despesas": [
+        { "id": "e-005", "descricao": "Corridas do dia", "valor": 40.00, "moeda": "USD", "taxa": 5.50, "data_taxa": "2026-07-20", "valor_em_reais": 220.00, "tem_nota_fiscal": false }
+      ],
+      "valor_informado": 220.00, "limite": 150.00, "origem_limite": "centro_custo", "valor_reembolsavel": 0.00,
+      "situacao": "recusado",
+      "justificativa": "nota fiscal obrigatória na data 2026-07-20 (soma da data R$ 220,00 acima de R$ 100,00) e ausente em: e-005"
+    },
+    {
+      "data": "2026-07-22", "categoria": "hospedagem",
+      "despesas": [
+        { "id": "e-007", "descricao": "Hotel Londres - 3 noites", "valor": 1200.00, "moeda": "BRL", "valor_em_reais": 1200.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 1200.00, "limite": 400.00, "origem_limite": "centro_custo", "valor_reembolsavel": 400.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 1.200,00 acima do limite de R$ 400,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-23", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "e-008", "descricao": "Almoco de equipe", "valor": 95.00, "moeda": "BRL", "valor_em_reais": 95.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 95.00, "limite": 90.00, "origem_limite": "centro_custo", "valor_reembolsavel": 90.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 95,00 acima do limite de R$ 90,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-27", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "e-010", "descricao": "Almoco", "valor": 88.00, "moeda": "BRL", "valor_em_reais": 88.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 88.00, "limite": 90.00, "origem_limite": "centro_custo", "valor_reembolsavel": 88.00,
+      "situacao": "integral",
+      "justificativa": "soma R$ 88,00 dentro do limite de R$ 90,00"
+    }
+  ],
+  "despesas_recusadas": [
+    { "posicao": 6, "id": "e-006", "motivos": [
+      { "codigo": "moeda_sem_cotacao", "mensagem": "sem taxa de câmbio para GBP em 2026-07-21" } ] },
+    { "posicao": 9, "id": "e-009", "motivos": [
+      { "codigo": "categoria_nao_reconhecida", "mensagem": "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem, representacao" } ] }
+  ]
+}
+```
+
+**Exemplo — saída para `exemplos/envelope/despesas-envelope-cc-desconhecido.json`**
+(política e câmbio padrão; CC-SUPORTE-N2 sem entrada na política: tabela
+`padrao`, alimentação R$ 60,00, transporte urbano R$ 80,00, hospedagem
+R$ 250,00):
+
+```json
+{
+  "status": "processado",
+  "colaborador": { "id": "c-1103", "nome": "Dani Okonkwo", "centro_custo": "CC-SUPORTE-N2" },
+  "periodo": { "competencia": "2026-07", "inicio": "2026-07-01", "fim": "2026-07-31" },
+  "tabela": "padrao",
+  "total_reembolsavel": 373.76,
+  "grupos": [
+    {
+      "data": "2026-07-16", "categoria": "alimentacao",
+      "despesas": [
+        { "id": "f-001", "descricao": "Almoco", "valor": 58.00, "moeda": "BRL", "valor_em_reais": 58.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 58.00, "limite": 60.00, "origem_limite": "padrao", "valor_reembolsavel": 58.00,
+      "situacao": "integral",
+      "justificativa": "soma R$ 58,00 dentro do limite de R$ 60,00"
+    },
+    {
+      "data": "2026-07-17", "categoria": "hospedagem",
+      "despesas": [
+        { "id": "f-002", "descricao": "Pousada - 1 diaria", "valor": 310.00, "moeda": "BRL", "valor_em_reais": 310.00, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 310.00, "limite": 250.00, "origem_limite": "padrao", "valor_reembolsavel": 250.00,
+      "situacao": "parcial",
+      "justificativa": "soma R$ 310,00 acima do limite de R$ 250,00; reembolsado o limite"
+    },
+    {
+      "data": "2026-07-21", "categoria": "transporte_urbano",
+      "despesas": [
+        { "id": "f-004", "descricao": "Corrida", "valor": 12.00, "moeda": "USD", "taxa": 5.48, "data_taxa": "2026-07-21", "valor_em_reais": 65.76, "tem_nota_fiscal": true }
+      ],
+      "valor_informado": 65.76, "limite": 80.00, "origem_limite": "padrao", "valor_reembolsavel": 65.76,
+      "situacao": "integral",
+      "justificativa": "soma R$ 65,76 dentro do limite de R$ 80,00"
+    }
+  ],
+  "despesas_recusadas": [
+    { "posicao": 3, "id": "f-003", "motivos": [
+      { "codigo": "categoria_fora_do_centro_de_custo", "mensagem": "categoria 'representacao' não reembolsável no centro de custo CC-SUPORTE-N2" } ] }
   ]
 }
 ```
@@ -559,7 +690,7 @@ conforme a situação (valores no formato do §4.3: `R$ 110,50`, `R$ 1.480,00`):
 
 **Origem:** política do RH, item 4; AMB-003; AMB-023; AMB-038.
 **Aceite:**
-- A saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 75.00.
+- As saídas de `exemplos/despesas-exemplo.json`, `exemplos/envelope/despesas-envelope.json` e `exemplos/envelope/despesas-envelope-cc-desconhecido.json`, com política e câmbio padrão, são exatamente as do §4.3; o grupo de 03/07 do primeiro traz d-001 e d-002 sem valor reembolsável individual e `valor_reembolsavel` 75.00.
 - e-002 (EUR 22,00 em 2026-07-14) → no grupo: `"valor": 22.00, "moeda": "EUR", "taxa": 5.93, "data_taxa": "2026-07-14", "valor_em_reais": 130.46`.
 - e-004 (EUR 30,00, sábado 2026-07-18) → `"taxa": 5.96, "data_taxa": "2026-07-17", "valor_em_reais": 178.80`.
 - e-010 (sem `moeda`) → `"valor": 88.00, "moeda": "BRL", "valor_em_reais": 88.00`, sem `taxa` nem `data_taxa`.
@@ -571,7 +702,10 @@ conforme a situação (valores no formato do §4.3: `R$ 110,50`, `R$ 1.480,00`):
 grupos. Toda despesa da entrada aparece exatamente uma vez na saída: num grupo
 ou em `despesas_recusadas`.
 **Origem:** §3 (toda despesa aparece na saída); interface do desafio.
-**Aceite:** para `exemplos/despesas-exemplo.json`, `total_reembolsavel` = 238.10; as 14 despesas aparecem uma vez cada, 7 em grupos e 7 em `despesas_recusadas`.
+**Aceite** (política e câmbio padrão):
+- `exemplos/despesas-exemplo.json` → `total_reembolsavel` = 238.10; as 14 despesas aparecem uma vez cada, 7 em grupos e 7 em `despesas_recusadas`.
+- `exemplos/envelope/despesas-envelope.json` → `total_reembolsavel` = 1143.26; as 10 despesas aparecem uma vez cada, 8 em grupos e 2 em `despesas_recusadas`.
+- `exemplos/envelope/despesas-envelope-cc-desconhecido.json` → `total_reembolsavel` = 373.76; as 4 despesas aparecem uma vez cada, 3 em grupos e 1 em `despesas_recusadas`.
 
 ### RN-013 — Dia da semana e feriados não importam
 
@@ -1181,7 +1315,7 @@ exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 
 O sistema está pronto quando:
 
-- [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 238.10.
+- [ ] Executado sem `--politica` e sem `--cambio` com `exemplos/despesas-exemplo.json`, `exemplos/envelope/despesas-envelope.json` e `exemplos/envelope/despesas-envelope-cc-desconhecido.json`, grava saídas iguais às do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 238.10, 1143.26 e 373.76.
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
 - [ ] Cada regra RN-001 a RN-015 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).

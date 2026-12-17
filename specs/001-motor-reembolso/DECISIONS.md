@@ -10,6 +10,30 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-031 — Saídas esperadas da v4: exemplo refeito e os dois arquivos do envelope (§4.3) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11): com as D-017 a D-030, o JSON de exemplo
+do §4.3 (v3) ficou desatualizado, e a saída esperada dos dois arquivos de
+despesas do envelope não estava na spec.
+
+**O que mudou na spec:** sem decisão nova; aplica AMB-029 a AMB-040. §4.3:
+exemplo de `exemplos/despesas-exemplo.json` refeito (CC-ENG-PLATAFORMA; total
+238.10; d-010 e d-013 recusadas por `categoria_fora_do_centro_de_custo`; d-005
+com aceitas `alimentacao, transporte_urbano`; campos `tabela`, `origem_limite`,
+`moeda`, `valor_em_reais`) e saídas novas de `despesas-envelope.json` (total
+1143.26) e `despesas-envelope-cc-desconhecido.json` (total 373.76). RN-011,
+RN-012 e §9 citam as três saídas. Status da spec: pronta para planejamento.
+
+**O que isso invalidou:** exemplo do §4.3 da v3 (total 472.10) e o teste que o
+compara.
+
+**Tasks afetadas:** T-020 (exemplo do §4.3 e invariantes, agora três
+arquivos). Tasks novas na Fase 5: saídas do envelope.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-030 — Item C (fila de aprovação manual) fora de escopo · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item C, opcional: itens com valor
