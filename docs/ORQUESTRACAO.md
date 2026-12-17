@@ -24,7 +24,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 08 | Implementação: recusa individual | T-009..T-013 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | RN-003 a RN-007 implementadas; `politica.py` criado. Suíte com 106 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 106/106. A sessão parou na T-010 porque o "reconhecida como `hospedagem`" do Aceite não aparecia na saída antes dos grupos (T-014). O usuário perguntou sobre a regra e escolheu antecipar a `DespesaValida` do plan §3. A duplicata segue o DT-012 (anterior com mesmo conteúdo e id diferente; cita a primeira do conjunto). A sessão atravessou dois dias (T-009 e T-010 em 15/12, o resto em 16/12) | `f0806f9`..`2b69b6a`, hashes `e4ec31c`, export `7e0b65c` |
 | 09 | Implementação: cálculo | T-014..T-016 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | RN-008 a RN-010 e RN-013 implementadas (`calculo.py`): nota exigida pela soma da data com o valor informado, limite por data e categoria, sem ampliação. Suíte com 137 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 137/137. A sessão mudou o limite para R$ 90,00 de propósito, para provar que os testes da RN-010 falham, e restaurou o arquivo. Também apontou a montagem do teste "d-009 não abate nada" para o usuário conferir. A T-016 foi commitada como `test(T-016)` (só testes, como diz o `tasks.md`), com o ok do usuário | `03496df`..`f369830`, hashes `29e1ba2`, export `c39a453` |
 | 10 | Implementação: saída, CLI completa e README | T-017..T-022 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | Saída (RN-011, RN-012, DT-007), CLI completa com códigos 0/1/2 e `PENDENTES` vazia, README. As 23 tasks estão `[x]`. Suíte com 158 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 160/160 (nomes repetidos entre tasks contam duas vezes). A orquestradora seguiu o README num clone limpo com `/usr/bin/python3` 3.9.6: a saída do exemplo é igual à do §4.3 (comparada valor a valor, total 472.10), a suíte passa e o comando sem `--output` termina com código 2 | `d6aea9b`..`5a19f02`, hashes `698e925`, export `8dfb73f` |
-| 11 | Envelope: ambiguidades da v4 e spec 1.2; o usuário decide cada uma | — (pré-tasks da Fase 5) | [P-11](#p-11--envelope-ambiguidades-da-v4-e-spec) | _pendente_ | _pendente_ |
+| 11 | Envelope: ambiguidades da v4 e spec 1.2; o usuário decide cada uma | — (pré-tasks da Fase 5) | [P-11](#p-11--envelope-ambiguidades-da-v4-e-spec) | Spec 1.2: 12 ambiguidades novas decididas pelo usuário (AMB-029..040), RN-014 (tabela do colaborador) e RN-015 (conversão), casos 55–79 no §7, item C fora de escopo (§3), 16 entradas no `DECISIONS.md` (D-017..D-032) e `CLAUDE.md` alinhado. O §4.3 tem as três saídas esperadas: exemplo original 238.10 (antes 472.10, o `CC-ENG-PLATAFORMA` não reembolsa hospedagem), envelope 1143.26, centro de custo desconhecido 373.76. A orquestradora recalculou as três à mão e elas batem. Suíte depois da 11: 158 testes, **2 falhas esperadas**: `test_exemplo` (compara com o novo §4.3) e `test_rastreabilidade` (aponta RN-014, RN-015 e os casos 55–79 sem teste). É o DT-011 funcionando: a spec mudou e a suíte apontou o que falta antes de qualquer código | `f582446`..`2ac5e08` (16 commits `docs(spec)`), export `9a6e305` |
+| 12 | Envelope: plan e tasks da Fase 5 | — | [P-12](#p-12--envelope-plan-e-tasks-da-fase-5) | _pendente_ | _pendente_ |
 
 ## Envelope — Dia 2
 
@@ -250,6 +251,34 @@ Objetivo: absorver a política v4 na spec. Você levanta e redige; quem decide s
 4. Confira à mão as despesas dos três arquivos de exemplo contra a spec 1.2.
 5. Commits docs(spec) por decisão ou bloco. Me lembre do /export
    docs/sessions/11-envelope-spec.md e do commit docs(sessions).
+```
+
+### P-12 — Envelope: plan e tasks da Fase 5
+
+```
+Leia CLAUDE.md, specs/001-motor-reembolso/spec.md (1.2), DECISIONS.md (D-017 a
+D-032), plan.md e tasks.md, e exemplos/envelope/. Não leia docs/sessions/ nem
+docs/ORQUESTRACAO.md. Não escreva código de produção.
+
+Objetivo: levar a spec 1.2 para o plan e criar as tasks da Fase 5.
+
+1. Atualize o plan (versão nova, "baseado na spec 1.2"): o que muda em
+   arquitetura, modelo de dados, representação da política (o DT-006 cai),
+   leitura dos arquivos de política e câmbio, conversão e arredondamento, CLI e
+   testes. Toda DT nova ou alterada traz a alternativa descartada. O plan não cria
+   regra: se faltar uma, pare e me diga.
+2. Liste os testes existentes que contradizem a spec 1.2, cada um com a entrada D
+   que o invalidou. Hoje a suíte tem 2 falhas esperadas (test_exemplo e
+   test_rastreabilidade); diga também quais testes passam mas testam regra antiga.
+3. Crie as tasks da Fase 5 a partir de T-024, no formato das demais, sem renumerar
+   nem desmarcar as antigas: cada task com "Atende" (RN, AMB, casos, D-NNN) e
+   "Aceite". Teste antigo que muda entra na task da regra que muda. Atualize a
+   matriz de Cobertura.
+4. Proponha como a suíte fica a partir da primeira task da Fase 5 (IDs novos em
+   PENDENTES, o test_exemplo até o código chegar) e quando volta a ficar verde.
+   Decisão minha.
+5. Commits docs(plan) e docs(tasks). Me lembre do /export
+   docs/sessions/12-envelope-plan-tasks.md e do commit docs(sessions).
 ```
 
 ### P-IMPL — Implementação (modelo reutilizado)
