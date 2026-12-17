@@ -264,7 +264,7 @@
     `test_rn011_justificativa_recusado_ids_da_data_em_ordem`,
     `test_rn011_hospedagem_1480_formato_com_milhar`,
     `test_caso45_valor_de_mil_na_justificativa`
-  - **Commit:**
+  - **Commit:** `d6aea9b`
 
 - [x] **T-018** — RN-012: total, completude e ordem dos grupos
   - `resultado.py`: total, ordem dos grupos e das despesas (§4.3).
@@ -272,7 +272,7 @@
   - **Aceite:** `test_rn012_exemplo_total_472_10_e_completude`,
     `test_secao43_grupos_por_data_e_ordem_de_categoria`,
     `test_secao43_despesas_do_grupo_na_ordem_da_entrada`
-  - **Commit:**
+  - **Commit:** `43cd8cc`
 
 - [x] **T-019** — Escrita da saída processada (DT-007)
   - Serializador próprio: `Decimal` com duas casas, `valor` como veio, chaves na
@@ -284,7 +284,7 @@
     `test_dt007_campos_calculados_com_duas_casas`,
     `test_dt007_chaves_na_ordem_e_utf8`,
     `test_rn011_grupo_sem_valor_individual`
-  - **Commit:**
+  - **Commit:** `1874aba`
 
 - [x] **T-020** — Exemplo do §4.3 e invariantes do §9
   - `test_exemplo.py`, `test_invariantes.py`, `tests/fixtures/`.
@@ -293,7 +293,7 @@
     `test_criterio9_toda_despesa_aparece_uma_vez`,
     `test_criterio9_reembolsavel_entre_zero_e_limite`,
     `test_criterio9_mesma_entrada_mesmos_bytes`
-  - **Commit:**
+  - **Commit:** `2d44ef1`
 
 ## Fase 4 — CLI completa e README
 
@@ -307,7 +307,7 @@
     argumento desconhecido, sem `calcular`, `--inp` abreviado),
     `test_dt010_entrada_invalida_termina_com_0`,
     `test_dt011_toda_rn_e_caso_tem_teste_ou_esta_pendente` com `PENDENTES` vazia
-  - **Commit:**
+  - **Commit:** `cc8202c`
 
 - [x] **T-022** — README
   - Requisito (Python 3.9+), comando de execução, comando de testes, mapa
@@ -316,7 +316,7 @@
   - **Aceite:** os comandos do README, copiados como estão num clone limpo com
     `/usr/bin/python3`, gravam a saída do §4.3 e deixam a suíte verde
     (`test_exemplo_saida_igual_secao_4_3`)
-  - **Commit:**
+  - **Commit:** `5a19f02`
 
 ---
 
