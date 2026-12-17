@@ -10,6 +10,36 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-021 — Limite zero: categoria não reembolsável, recusa individual (AMB-033) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item A: "`CC-ENG-PLATAFORMA` não
+reembolsa `hospedagem` de forma alguma"; no arquivo, limite 0,00.
+
+**O que mudou na spec:** nova AMB-033 (de: indefinido → para: limite zero =
+categoria não reembolsável para o colaborador; recusa individual com
+`categoria_fora_do_centro_de_custo`; fora das somas e da lista de aceitas; a
+`padrao` não substitui o zero do centro de custo). RN-014 e RN-004 ganham a
+regra e Aceites (d-005 sem `hospedagem` na lista; d-010 e d-013 recusadas);
+§4.4 explica o zero; §7 ganha os casos 64 e 65.
+
+**Por quê:** "de forma alguma" é proibição, não corte; despesa que não pode
+ser reembolsada é recusa individual e não pesa nas somas (AMB-015). Tensão
+registrada: a AMB-005 pede comprovar "o valor todo gasto", mas a AMB-015 já
+tira das somas toda despesa recusada. Alternativa descartada: zero como limite
+comum (grupo `parcial` de R$ 0,00 somando para a nota).
+
+**O que isso invalidou:** §4.3 (exemplo): d-010 e d-013 saem dos grupos e vão
+para `despesas_recusadas`; mensagem de d-005 perde `hospedagem`. O exemplo será
+refeito ao fechar os limites. Total do exemplo não muda por esta decisão
+(hospedagem reembolsava R$ 0,00 nas duas leituras).
+
+**Tasks afetadas:** T-010 (recusa por limite zero), T-014 (soma da nota sem a
+despesa), T-020 (exemplo do §4.3). Tasks novas na Fase 5: casos 64 e 65.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-020 — Categoria de outro centro de custo tem motivo próprio (AMB-032) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11): com tabelas por centro de custo (RN-014),

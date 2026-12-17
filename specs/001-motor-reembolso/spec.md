@@ -256,7 +256,7 @@ contadas como escritas).
 | (raiz) | é objeto |
 | `padrao` | é objeto com ao menos uma categoria |
 | `centros_custo` | é objeto; cada valor é objeto com ao menos uma categoria |
-| cada categoria (em `padrao` e em cada centro de custo) | nome é texto não vazio; valor é objeto com `limite` número maior ou igual a zero, até duas casas decimais |
+| cada categoria (em `padrao` e em cada centro de custo) | nome é texto não vazio; valor é objeto com `limite` número maior ou igual a zero, até duas casas decimais (zero: categoria não reembolsável, AMB-033) |
 | `nota_fiscal_obrigatoria_acima_de` | número maior ou igual a zero, até duas casas decimais |
 
 **Câmbio** (`exemplos/envelope/cambio.json`):
@@ -379,24 +379,26 @@ conteúdo igual ou diferente.
 do fim removidos (qualquer caractere em branco, AMB-021); nenhuma outra
 conversão é feita. Ela é comparada com os nomes de categoria do arquivo de
 política (§4.4), normalizados da mesma forma:
-- está na tabela do colaborador (RN-014) → reconhecida;
-- não está na tabela do colaborador, mas está na tabela de algum outro centro
-  de custo da política → recusada com o motivo `categoria_fora_do_centro_de_custo`;
+- está na tabela do colaborador (RN-014) com limite maior que zero → reconhecida;
+- está na tabela do colaborador com limite zero (AMB-033), ou não está nela mas
+  está na tabela de algum outro centro de custo da política → recusada com o
+  motivo `categoria_fora_do_centro_de_custo`;
 - não está em nenhuma tabela da política → recusada com o motivo
   `categoria_nao_reconhecida`.
 
-A lista de categorias aceitas da mensagem (RN-007) é a da tabela do
-colaborador: primeiro as da `padrao`, depois as do seu centro de custo que não
+A lista de categorias aceitas da mensagem (RN-007) é a das categorias da tabela
+do colaborador com limite maior que zero: primeiro as da `padrao`, depois as do seu centro de custo que não
 estão na `padrao`, cada parte na ordem em que aparece no arquivo, escritas como
 no arquivo. A categoria normalizada é a usada em todas as regras seguintes e na
 saída.
-**Origem:** política do RH, item 9; comunicado v4, item A; AMB-013; AMB-021 (complemento); AMB-032.
+**Origem:** política do RH, item 9; comunicado v4, item A; AMB-013; AMB-021 (complemento); AMB-032; AMB-033.
 **Aceite** (com `exemplos/envelope/politica-v4.json`):
 - d-014 (`ALIMENTACAO`, CC-ENG-PLATAFORMA) → reconhecida como `alimentacao`.
 - `" Hospedagem "` → reconhecida como `hospedagem`.
 - `"alimentacao\n"` (quebra de linha no fim) e `"\talimentacao"` (tabulação no início) → reconhecidas como `alimentacao`.
 - `alimentação` (com acento), centro de custo fora da política → recusada: "categoria 'alimentação' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
-- d-005 (`coworking`, CC-ENG-PLATAFORMA) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
+- d-005 (`coworking`, CC-ENG-PLATAFORMA) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano" (hospedagem tem limite zero no centro de custo).
+- d-010 e d-013 (`hospedagem`, CC-ENG-PLATAFORMA) → recusadas com `categoria_fora_do_centro_de_custo`: "categoria 'hospedagem' não reembolsável no centro de custo CC-ENG-PLATAFORMA"; não entram em grupo nem em soma.
 - e-009 (`coworking`, CC-COMERCIAL) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem, representacao".
 - f-003 (`representacao`, CC-SUPORTE-N2) → recusada com `categoria_fora_do_centro_de_custo`: "categoria 'representacao' não reembolsável no centro de custo CC-SUPORTE-N2".
 - `representacao` no CC-ADM → recusada com `categoria_fora_do_centro_de_custo` (não está no CC-ADM nem na `padrao`).
@@ -552,13 +554,16 @@ encontrado, se ele tiver a categoria; senão, o limite da tabela `padrao`. Um
 centro de custo sem entrada na política usa só a tabela `padrao`. As categorias
 da tabela do colaborador são as do seu centro de custo mais as da `padrao`; uma
 categoria que não está em nenhuma das duas não é reembolsável para ele (RN-004,
-AMB-032). A comparação serve só para achar a tabela: na saída, `centro_custo`
+AMB-032). Uma categoria cujo limite na tabela do colaborador é zero também não é
+reembolsável para ele (AMB-033); a `padrao` não substitui um limite zero do
+centro de custo, porque o centro de custo tem a categoria. A comparação serve só para achar a tabela: na saída, `centro_custo`
 aparece como veio (AMB-016).
-**Origem:** comunicado v4, item A; AMB-031.
+**Origem:** comunicado v4, item A; AMB-031; AMB-033.
 **Aceite** (com `exemplos/envelope/politica-v4.json`):
 - `CC-COMERCIAL` → alimentação R$ 90,00, transporte urbano R$ 150,00, hospedagem R$ 400,00, representação R$ 300,00.
 - `CC-ADM` → alimentação R$ 45,00 e transporte urbano R$ 60,00 (do centro de custo); hospedagem R$ 250,00 (da `padrao`, que o CC-ADM não tem).
 - `CC-SUPORTE-N2` (sem entrada) → alimentação R$ 60,00, transporte urbano R$ 80,00, hospedagem R$ 250,00; `representacao` não é reembolsável (não está na `padrao`).
+- `CC-ENG-PLATAFORMA` → alimentação R$ 75,00, transporte urbano R$ 80,00; hospedagem não é reembolsável (limite zero no centro de custo; não vale a da `padrao`).
 - `" cc-comercial "` → tabela do CC-COMERCIAL; na saída, `"centro_custo": " cc-comercial "`.
 
 ---
@@ -910,6 +915,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** a mensagem fica mais completa: quem lançou `representacao` não errou a escrita, a categoria existe, só não vale para o seu centro de custo, e dizer isso é mais útil que listar as aceitas. A categoria que não existe em lugar nenhum continua tratada como na AMB-013. Alternativa descartada: um motivo só, com a lista da tabela do colaborador.
 **Regra afetada:** RN-004, RN-007; AMB-013
 
+### AMB-033 — Categoria com limite zero
+
+**Tipo:** fronteira
+**Texto original do RH (v4):** "`CC-ENG-PLATAFORMA` não reembolsa `hospedagem` de forma alguma." No arquivo: `"hospedagem": { "limite": 0.00, ..., "observacao": "nao reembolsavel" }`.
+**O que não está claro:** se o limite zero é um limite como outro (a despesa forma grupo, entra na soma da data para a nota e reembolsa R$ 0,00 como `parcial`, "acima do limite de R$ 0,00; reembolsado o limite") ou se significa que a categoria não é reembolsável para o centro de custo (recusa individual, fora das somas). A `observacao` é texto livre e não é lida (§3); o dado é o limite.
+**Decisão:** limite zero significa que a categoria não é reembolsável para o colaborador. A despesa é recusada individualmente com `categoria_fora_do_centro_de_custo` ("categoria 'hospedagem' não reembolsável no centro de custo CC-ENG-PLATAFORMA"), não entra em grupo nem em soma (AMB-015), e a categoria não aparece na lista de aceitas da `categoria_nao_reconhecida`. Vale para qualquer limite zero do arquivo. A `padrao` não substitui um limite zero do centro de custo (AMB-031): o centro de custo tem a categoria. Exemplo: d-010 e d-013 (CC-ENG-PLATAFORMA) vão para `despesas_recusadas`; d-005 lista como aceitas só alimentacao e transporte_urbano.
+**Justificativa:** "de forma alguma" é proibição, não corte ao limite; uma despesa que não pode ser reembolsada é recusada individualmente, como a de categoria fora da política, e por isso não pesa nas somas (AMB-015). A mensagem diz o que aconteceu, em vez de "reembolsado o limite" de R$ 0,00. Alternativa descartada: zero como limite comum (grupo `parcial` de R$ 0,00, somando para a nota da data).
+**Regra afetada:** RN-004, RN-014; §4.4
+
 
 ---
 
@@ -983,6 +997,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 61 | Centro de custo fora da política | CC-SUPORTE-N2; alimentação R$ 58,00 | tabela padrão: `integral`, R$ 58,00 | RN-014 |
 | 62 | Categoria de outro centro de custo | CC-SUPORTE-N2; `representacao` R$ 190,00 | recusada `categoria_fora_do_centro_de_custo`: "categoria 'representacao' não reembolsável no centro de custo CC-SUPORTE-N2" | RN-004 |
 | 63 | Categoria inexistente com categoria extra no centro de custo | CC-COMERCIAL; `coworking` | recusada `categoria_nao_reconhecida`; aceitas: alimentacao, transporte_urbano, hospedagem, representacao | RN-004 |
+| 64 | Categoria com limite zero | CC-ENG-PLATAFORMA; hospedagem R$ 480,00 com nota | recusada `categoria_fora_do_centro_de_custo`; sem grupo | RN-004, RN-014 |
+| 65 | Limite zero fora da soma da nota | CC-ENG-PLATAFORMA; na mesma data, hospedagem R$ 300,00 com nota e alimentação R$ 50,00 sem nota | hospedagem recusada; soma da data R$ 50,00; nota não exigida; alimentação `integral`, R$ 50,00 | RN-004, RN-008 |
 
 ## 8. Ordem de aplicação das regras
 
