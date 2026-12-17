@@ -17,7 +17,7 @@ O financeiro confere à mão, item por item, cada despesa enviada pelos colabora
 
 ## 2. Objetivo
 
-Dado o arquivo de despesas de um colaborador num período, o sistema calcula, sempre da mesma forma, quanto é reembolsável e justifica cada decisão segundo a política v3 com as ambiguidades resolvidas nesta spec (§6).
+Dado o arquivo de despesas de um colaborador num período, o sistema calcula, sempre da mesma forma, quanto é reembolsável e justifica cada decisão segundo a política v4 (comunicado do RH, `exemplos/envelope/`), que mantém as regras da v3 não alteradas pelo comunicado, com as ambiguidades resolvidas nesta spec (§6).
 
 ## 3. Fora de escopo
 
@@ -129,12 +129,12 @@ recusada individualmente) ou em `despesas_recusadas`.
 | `colaborador` | objeto | cópia de `colaborador` da entrada (`id`, `nome`, `centro_custo`) |
 | `periodo` | objeto | cópia de `periodo` da entrada (`competencia`, `inicio`, `fim`) |
 | `total_reembolsavel` | número | soma de `valor_reembolsavel` de todos os grupos (RN-012) |
-| `grupos` | lista | um item por data e categoria que tenha ao menos uma despesa não recusada individualmente; ordenado por data crescente e, na mesma data, na ordem `alimentacao`, `transporte_urbano`, `hospedagem` |
+| `grupos` | lista | um item por data e categoria que tenha ao menos uma despesa não recusada individualmente; ordenado por data crescente e, na mesma data, na ordem das categorias da tabela do colaborador (RN-004: `padrao` primeiro, depois as do centro de custo) |
 | `grupos[].data` | texto AAAA-MM-DD | data do grupo |
 | `grupos[].categoria` | texto | categoria já normalizada |
 | `grupos[].despesas` | lista | despesas do grupo, na ordem da entrada, cada uma com `id`, `descricao`, `valor` e `tem_nota_fiscal` como vieram |
 | `grupos[].valor_informado` | número | soma dos valores das despesas do grupo |
-| `grupos[].limite` | número | limite diário da categoria: 60.00, 80.00 ou 250.00 (RN-009) |
+| `grupos[].limite` | número | limite diário da categoria na tabela do colaborador (RN-009, RN-014) |
 | `grupos[].valor_reembolsavel` | número | quanto o grupo reembolsa (RN-008, RN-009) |
 | `grupos[].situacao` | texto | `"integral"` (soma até o limite), `"parcial"` (soma acima do limite, reembolsa o limite) ou `"recusado"` (nota fiscal obrigatória ausente na data, reembolsa 0) |
 | `grupos[].justificativa` | texto | frase conforme a RN-011 |
@@ -473,46 +473,51 @@ despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
 
 **Regra:** para cada data, soma-se o valor informado de todas as despesas não
 recusadas individualmente daquela data, de todas as categorias, antes de
-qualquer limite. Se essa soma for maior que R$ 100,00 (R$ 100,00 exatos não
-exigem nota) e ao menos uma dessas despesas tiver `tem_nota_fiscal` falso, todos
+qualquer limite. Se essa soma for maior que o limiar de nota da política
+(`nota_fiscal_obrigatoria_acima_de`, §4.4; R$ 100,00 na v4; o valor exato do
+limiar não exige nota) e ao menos uma dessas despesas tiver `tem_nota_fiscal` falso, todos
 os grupos daquela data ficam com situação `recusado` e valor reembolsável
 R$ 0,00, inclusive os de despesas com nota. Não há reembolso parcial nem
 pendência.
 **Origem:** política do RH, item 5; AMB-004, AMB-005 (com complemento), AMB-006.
-**Aceite:**
-- 03/07: d-001 R$ 72,50 + d-002 R$ 38,00 = R$ 110,50, ambas com nota → nota exigida e presente; grupo reembolsa R$ 60,00.
+**Aceite** (com `exemplos/envelope/politica-v4.json`, limiar R$ 100,00; salvo indicação, centro de custo fora da política, tabela `padrao`):
+- 03/07: d-001 R$ 72,50 + d-002 R$ 38,00 = R$ 110,50, ambas com nota, CC-ENG-PLATAFORMA → nota exigida e presente; grupo reembolsa R$ 75,00.
 - 06/07: d-003 R$ 100,00 + d-004 R$ 100,01 = R$ 200,01, ambas sem nota → grupo `recusado`, R$ 0,00.
 - Data só com transporte de R$ 100,00 sem nota → nota não exigida; reembolsa R$ 80,00 (`parcial`).
 - Data só com transporte de R$ 100,01 sem nota → `recusado`, R$ 0,00.
 - Data com alimentação R$ 50,00 com nota e transporte R$ 60,00 sem nota (soma R$ 110,00) → os dois grupos `recusado`, R$ 0,00.
-- d-013 (hospedagem R$ 690,00 sem nota) → `recusado`, R$ 0,00.
+- Hospedagem R$ 690,00 sem nota → `recusado`, R$ 0,00.
 
 ### RN-009 — Limite diário por data e categoria
 
 **Regra:** as despesas não recusadas formam um grupo por data e categoria. Para
 cada grupo não recusado pela RN-008, o valor reembolsável é a soma dos valores
-do grupo, limitada ao limite da categoria: alimentação R$ 60,00, transporte
-urbano R$ 80,00, hospedagem R$ 250,00. Soma até o limite (inclusive) →
+do grupo, limitada ao limite da categoria na tabela do colaborador (RN-014).
+Soma até o limite (inclusive) →
 situação `integral`, reembolsa a soma. Soma acima do limite → situação
 `parcial`, reembolsa exatamente o limite; o excedente não é reembolsado e
 nenhuma despesa é recusada por isso. Cada despesa de hospedagem conta como uma
 diária na sua data, sem ler a descrição; várias hospedagens na mesma data
-compartilham o mesmo limite de R$ 250,00.
-**Origem:** política do RH, itens 1, 2, 3 e 4; AMB-001, AMB-002, AMB-007.
-**Aceite:**
+compartilham o mesmo limite. Todas as categorias, inclusive `representacao`,
+seguem a mesma unidade: soma da data na categoria.
+**Origem:** política do RH, itens 1, 2, 3 e 4; comunicado v4, item A; AMB-001, AMB-002, AMB-007; RN-014.
+**Aceite** (com `exemplos/envelope/politica-v4.json`; salvo indicação, centro de custo fora da política, tabela `padrao`):
 - Dois almoços na mesma data, R$ 40,00 e R$ 30,00, com nota → grupo `parcial`, R$ 60,00.
 - Alimentação de R$ 60,00 exatos → `integral`, R$ 60,00.
-- d-010 (hospedagem R$ 480,00, "2 diarias", com nota) → `parcial`, R$ 250,00.
+- Hospedagem R$ 480,00, "2 diarias", com nota → `parcial`, R$ 250,00.
+- d-014 (alimentação R$ 61,00, CC-ENG-PLATAFORMA) → `integral`, R$ 61,00 (limite R$ 75,00).
+- Representação R$ 340,00 com nota, CC-COMERCIAL → `parcial`, R$ 300,00.
 - Duas hospedagens na mesma data, R$ 200,00 e R$ 100,00, com nota → um grupo `parcial`, R$ 250,00.
 - Alimentação R$ 70,00 e transporte R$ 90,00 na mesma data, com nota → alimentação R$ 60,00 e transporte R$ 80,00, limites independentes.
 
 ### RN-010 — Sem ampliação de limites por viagem
 
 **Regra:** a ampliação de 50% para colaborador em viagem nunca é aplicada. Os
-limites são sempre os da RN-009, mesmo que haja hospedagem na data ou no período
-ou que a descrição indique viagem.
+limites são sempre os da tabela do colaborador (RN-009, RN-014), mesmo que haja
+hospedagem na data ou no período ou que a descrição indique viagem. O campo
+`acrescimo_em_viagem_percentual` do arquivo de política é ignorado.
 **Origem:** política do RH, item 6; AMB-008.
-**Aceite:** data com hospedagem de R$ 200,00 e alimentação de R$ 85,00, ambas com nota → alimentação reembolsa R$ 60,00 (não R$ 90,00).
+**Aceite:** centro de custo fora da política, data com hospedagem de R$ 200,00 e alimentação de R$ 85,00, ambas com nota → alimentação reembolsa R$ 60,00 (não R$ 90,00).
 
 ### RN-011 — Reembolso informado por grupo, com justificativa
 
@@ -522,12 +527,12 @@ por despesa; cada despesa aparece no seu grupo com `id`, `descricao`, `valor` e
 conforme a situação (valores no formato do §4.3: `R$ 110,50`, `R$ 1.480,00`):
 - `integral`: `soma R$ <soma do grupo> dentro do limite de R$ <limite>`
 - `parcial`: `soma R$ <soma do grupo> acima do limite de R$ <limite>; reembolsado o limite`
-- `recusado`: `nota fiscal obrigatória na data <data> (soma da data R$ <soma da data> acima de R$ 100,00) e ausente em: <ids das despesas sem nota da data, de todas as categorias, na ordem da entrada, separados por vírgula e espaço>`
+- `recusado`: `nota fiscal obrigatória na data <data> (soma da data R$ <soma da data> acima de R$ <limiar de nota da política>) e ausente em: <ids das despesas sem nota da data, de todas as categorias, na ordem da entrada, separados por vírgula e espaço>`
 
 **Origem:** política do RH, item 4; AMB-003; AMB-023.
 **Aceite:**
-- A saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 60.00.
-- Hospedagem de R$ 1.480,00 com nota → justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite"; `valor_informado` 1480.00 (número, sem formatação).
+- A saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 75.00.
+- Hospedagem de R$ 1.480,00 com nota, centro de custo fora da política → justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite"; `valor_informado` 1480.00 (número, sem formatação).
 
 ### RN-012 — Total e completude da saída
 
@@ -535,7 +540,7 @@ conforme a situação (valores no formato do §4.3: `R$ 110,50`, `R$ 1.480,00`):
 grupos. Toda despesa da entrada aparece exatamente uma vez na saída: num grupo
 ou em `despesas_recusadas`.
 **Origem:** §3 (toda despesa aparece na saída); interface do desafio.
-**Aceite:** para `exemplos/despesas-exemplo.json`, `total_reembolsavel` = 472.10; as 14 despesas aparecem uma vez cada, 9 em grupos e 5 em `despesas_recusadas`.
+**Aceite:** para `exemplos/despesas-exemplo.json`, `total_reembolsavel` = 238.10; as 14 despesas aparecem uma vez cada, 7 em grupos e 7 em `despesas_recusadas`.
 
 ### RN-013 — Dia da semana e feriados não importam
 
@@ -577,6 +582,7 @@ aparece como veio (AMB-016).
 **O que não está claro:** se o limite vale para cada despesa isoladamente ou para a soma das despesas da categoria no dia.
 **Decisão:** o limite vale para a soma de todas as despesas da mesma categoria na mesma data. Alimentação e transporte têm limites independentes entre si. Não importa quantas despesas existam no dia: o total reembolsado da categoria naquele dia não passa do limite.
 **Justificativa:** a política não limita a quantidade de despesas, então o limite é do gasto do dia; isso evita que o colaborador fracione o gasto em várias despesas abaixo do limite.
+**Complemento (v4):** vale para todas as categorias da tabela do colaborador (RN-014), inclusive `representacao` ("R$ 300 por dia"); o limite é o da tabela do colaborador.
 **Regra afetada:** RN-009
 
 ### AMB-002 — Tratamento da despesa acima do limite
@@ -586,6 +592,7 @@ aparece como veio (AMB-016).
 **O que não está claro:** se o valor acima do limite é cortado (paga-se até o limite) ou se a despesa é recusada inteira.
 **Decisão:** quando a soma do dia na categoria passa do limite, o sistema reembolsa exatamente o valor do limite e não reembolsa o excedente. Nada é recusado por ter passado do limite. Vale para qualquer categoria que tenha limite (alimentação, transporte e hospedagem).
 **Justificativa:** a política é de reembolso, não de pagamento: o colaborador pode gastar mais, sabendo que recebe de volta no máximo o limite.
+**Complemento (v4):** vale para toda categoria reembolsável da tabela do colaborador; categoria com limite zero não é cortada, é recusada (AMB-033).
 **Regra afetada:** RN-009, RN-011
 
 ### AMB-003 — Distribuição do valor limitado entre as despesas do mesmo dia
@@ -604,6 +611,7 @@ aparece como veio (AMB-016).
 **O que não está claro:** se uma despesa de exatamente R$ 100,00 precisa de nota fiscal.
 **Decisão:** a nota fiscal é obrigatória apenas quando a soma da data (AMB-005) é estritamente maior que R$ 100,00, ou seja, a partir de R$ 100,01. Uma soma de exatamente R$ 100,00 não exige nota.
 **Justificativa:** o texto fala "acima de 100", então um gasto de 100 é aceito sem nota.
+**Complemento (v4):** o limiar vem do arquivo de política (`nota_fiscal_obrigatoria_acima_de`, R$ 100,00 na v4); a fronteira continua estrita.
 **Regra afetada:** RN-008
 
 ### AMB-005 — Valor comparado com o limiar de nota fiscal
@@ -615,6 +623,7 @@ aparece como veio (AMB-016).
 **Justificativa:** se a nota fosse exigida só por despesa ou por categoria, bastaria lançar vários valores abaixo de 100 para chegar ao limite sem nota; ao passar de 100 no dia, é preciso provar de onde veio o valor todo, não só o que passou.
 **Decisão (complemento — valor somado):** a soma da data usa os valores informados nas despesas, antes de qualquer teto de categoria (AMB-001, AMB-002), e só das despesas não recusadas individualmente (AMB-015). Exemplo: em 03/07, d-001 (R$ 72,50) e d-002 (R$ 38,00) somam R$ 110,50; a nota é obrigatória na data, mesmo que o reembolso de alimentação fique limitado a R$ 60,00.
 **Justificativa (complemento):** o que precisa ser comprovado é o valor todo que o colaborador gastou, não o que será reembolsado; se a soma usasse o valor limitado, um dia com R$ 300,00 de alimentação sem nota reembolsaria R$ 60,00 sem comprovação.
+**Complemento (v4):** o limiar é o do arquivo de política (AMB-004, complemento v4).
 **Regra afetada:** RN-008
 
 ### AMB-006 — Consequência da falta de nota fiscal obrigatória
@@ -633,6 +642,7 @@ aparece como veio (AMB-016).
 **O que não está claro:** a entrada não informa quantas diárias uma despesa de hospedagem cobre (ex.: d-010 "Hotel Rio - 2 diarias", R$ 480,00); o limite pode ser aplicado por despesa, pelo número de diárias lido da descrição, dividindo a despesa pelas datas que cobre, ou recusando hospedagem sem esse dado.
 **Decisão:** cada despesa de hospedagem conta como uma única diária, na data da despesa. A descrição não é usada para inferir o número de diárias, e a entrada não ganha campo novo. Exemplo: d-010 (R$ 480,00) tem reembolso de R$ 250,00. Várias despesas de hospedagem na mesma data são somadas e respeitam um único teto de R$ 250,00 naquela data (mesma unidade da AMB-001).
 **Justificativa:** o formato de entrada, que não pode ser alterado, não traz o número de diárias, e é melhor considerar uma diária do que tentar extrair essa informação de um texto livre sem padrão; e uma diária corresponde a uma data, pois não é possível estar hospedado em dois lugares no mesmo dia.
+**Complemento (v4):** o teto por data é o limite de hospedagem da tabela do colaborador (RN-014): R$ 250,00 na `padrao`, R$ 400,00 no CC-COMERCIAL; no CC-ENG-PLATAFORMA a hospedagem não é reembolsável (AMB-033).
 **Regra afetada:** RN-009
 
 ### AMB-008 — Caracterização de "colaborador em viagem"
@@ -643,6 +653,7 @@ aparece como veio (AMB-016).
 **Decisão:** o sistema nunca aplica a ampliação de 50%. Todos os limites usados são os limites normais (alimentação R$ 60, transporte R$ 80, hospedagem R$ 250).
 **Consequência:** como a ampliação nunca é aplicada, não se decide a quais limites ela se aplicaria (a política diz "limites ampliados" sem listar quais; em especial, se alcançaria a hospedagem). Se a condição de viagem passar a existir na entrada, essa pergunta precisa ser decidida antes.
 **Justificativa:** nada nos dados de entrada informa que o colaborador está em viagem, logo o sistema não tem como reconhecer essa condição; é mais um furo do formato de entrada, registrado no §10.
+**Complemento (v4):** os limites normais são os da tabela do colaborador (RN-014); o percentual de viagem que o arquivo de política traz (`acrescimo_em_viagem_percentual`) é ignorado.
 **Regra afetada:** RN-010
 
 ### AMB-009 — Período de competência
@@ -929,8 +940,11 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 
 ## 7. Casos de borda
 
-Salvo indicação, período 2026-07-01 a 2026-07-31 (competência 2026-07) e
-despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
+Salvo indicação, período 2026-07-01 a 2026-07-31 (competência 2026-07),
+despesas bem formatadas com nota fiscal, política `exemplos/envelope/politica-v4.json`
+e colaborador de centro de custo fora da política (tabela `padrao`: alimentação
+R$ 60,00, transporte urbano R$ 80,00, hospedagem R$ 250,00; limiar de nota
+R$ 100,00). "Grupo" é data + categoria (RN-011).
 
 | # | Caso | Entrada | Comportamento esperado | Regra |
 |---|---|---|---|---|
@@ -1015,21 +1029,21 @@ exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 5. **Período (RN-005).** Para toda despesa com data válida.
 6. **Duplicatas (RN-006).** Só entre despesas sem erro de formato, com categoria e valor normalizados, independente dos passos 3 a 5.
 7. **Recusa individual (RN-007).** Despesa com qualquer motivo dos passos 2–6 é recusada, com todos os motivos, e sai das somas.
-8. **Nota fiscal por data (RN-008).** Com as despesas restantes: soma da data (todas as categorias, valores informados); se passar de R$ 100,00 e faltar nota em alguma, todos os grupos da data ficam `recusado`.
-9. **Limite por data e categoria (RN-009, RN-010).** Para os grupos não recusados no passo 8: `integral` ou `parcial`, sem ampliação de viagem; o dia da semana não importa (RN-013).
+8. **Nota fiscal por data (RN-008).** Com as despesas restantes: soma da data (todas as categorias, valores informados); se passar do limiar de nota da política e faltar nota em alguma, todos os grupos da data ficam `recusado`.
+9. **Limite por data e categoria (RN-009, RN-010).** Para os grupos não recusados no passo 8, com o limite da tabela do colaborador (RN-014): `integral` ou `parcial`, sem ampliação de viagem; o dia da semana não importa (RN-013).
 10. **Saída (RN-011, RN-012).** Justificativas, total e montagem da saída do §4.3.
 
 ## 9. Critérios de aceite
 
 O sistema está pronto quando:
 
-- [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 472.10.
+- [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 238.10.
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
 - [ ] Cada regra RN-001 a RN-014 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
 - [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável, com comando fora da interface ou com arquivo de política ou de câmbio inválido ele termina com falha, sem arquivo (AMB-028, AMB-030).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
-- [ ] Nenhum valor reembolsável de grupo passa do limite da categoria (R$ 60,00, R$ 80,00, R$ 250,00) e nenhum é negativo.
+- [ ] Nenhum valor reembolsável de grupo passa do limite da categoria na tabela do colaborador (RN-014) e nenhum é negativo.
 
 ## 10. O que fica em aberto
 
@@ -1049,8 +1063,8 @@ O sistema está pronto quando:
   hospedagem "por diária", mas o formato de entrada não informa o número de
   diárias, e esse formato não pode ser alterado. Pela AMB-007, cada despesa de
   hospedagem conta como uma diária. Consequência: uma estadia de várias noites
-  dentro do limite por noite é reembolsada a menos (ex.: d-010, 2 diárias de
-  R$ 240,00, recebe R$ 250,00 em vez de R$ 480,00). Isto é uma limitação
+  dentro do limite por noite é reembolsada a menos (ex.: na tabela `padrao`, 2
+  diárias de R$ 240,00, R$ 480,00, recebem R$ 250,00 em vez de R$ 480,00). Isto é uma limitação
   conhecida do sistema; a correção exige que a entrada passe a informar o
   número de diárias.
 - **O item 6 da política (limites ampliados em viagem) não é aplicado.** O
@@ -1058,3 +1072,8 @@ O sistema está pronto quando:
   o sistema usa sempre os limites normais. Consequência: um colaborador em
   viagem é reembolsado com limites menores que os previstos na política. A
   correção exige que a entrada passe a informar a condição de viagem.
+- **Centro de custo escrito errado cai na tabela padrão.** O sistema não
+  confere se o centro de custo existe (§3); um centro de custo fora da política
+  usa a `padrao` (AMB-031). Maiúsculas e espaços nas pontas não importam, mas um
+  erro de digitação (ex.: `CC-COMERCAL`) recebe os limites da `padrao` sem
+  aviso.

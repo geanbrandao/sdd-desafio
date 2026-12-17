@@ -10,6 +10,40 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-022 — Limites e limiar de nota da tabela do colaborador (alinhamento do item A) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item A, fechado pelas D-019 a D-021: as
+regras ainda citavam os limites únicos 60/80/250 e o limiar de R$ 100,00 como
+constantes.
+
+**O que mudou na spec:** sem decisão nova; aplica AMB-031 a AMB-033. §2 (v4).
+§4.3: `grupos[].limite` é o da tabela do colaborador; ordem das categorias no
+grupo é a da RN-004. RN-008: limiar do arquivo (`nota_fiscal_obrigatoria_acima_de`);
+Aceites com a política v4 (03/07 do exemplo reembolsa R$ 75,00; d-013 trocada
+por hospedagem genérica, pois foi recusada pela AMB-033). RN-009: limite da
+tabela do colaborador, `representacao` pela soma da data, Aceites de d-014
+(R$ 61,00, `integral`) e de representação (R$ 300,00). RN-010: o campo
+`acrescimo_em_viagem_percentual` é ignorado. RN-011: frase de recusa cita o
+limiar da política; Aceite do exemplo com 75.00. RN-012: total do exemplo
+238.10, 7 em grupos e 7 recusadas. AMB-001, 002, 004, 005, 007 e 008 ganham
+complemento v4. §7: o cabeçalho fixa a política v4 e o centro de custo fora da
+política (tabela `padrao` = limites da v3), e por isso os casos 1 a 54 seguem
+válidos sem mudança. §8 (passos 8 e 9), §9 e §10 alinhados; §10 ganha o risco
+do centro de custo escrito errado.
+
+**O que isso invalidou:** total do exemplo 472.10 → 238.10 (alimentação do
+CC-ENG-PLATAFORMA R$ 75,00: 03/07 passa a R$ 75,00, d-014 passa a `integral`
+R$ 61,00; hospedagem recusada). O JSON de exemplo do §4.3 ainda é o da v3 e
+será refeito depois da decisão sobre a saída de despesa em moeda estrangeira.
+
+**Tasks afetadas:** T-014 (limiar do arquivo), T-015 (limite da tabela do
+colaborador), T-016 (RN-010 com o campo ignorado), T-017 (frase de recusa),
+T-018 (ordem das categorias), T-020 (exemplo e total).
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-021 — Limite zero: categoria não reembolsável, recusa individual (AMB-033) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item A: "`CC-ENG-PLATAFORMA` não
