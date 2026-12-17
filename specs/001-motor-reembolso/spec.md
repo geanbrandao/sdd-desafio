@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.1 · **Status:** pronta para planejamento · **Última alteração:** 2026-12-11
+**Versão:** 1.2 · **Status:** em revisão (envelope v4) · **Última alteração:** 2026-12-17
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui pode citar linguagem, biblioteca, classe, função ou estrutura de pasta.
@@ -48,13 +48,19 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
 ## 4. Entrada e saída
 
 O sistema é acionado com um arquivo de entrada e um caminho de arquivo de saída
-(`calcular --input <entrada> --output <saída>`, interface fixa do desafio). Ele
+(`calcular --input <entrada> --output <saída>`, interface fixa do desafio). A
+política e as taxas de câmbio são lidas de arquivos, nunca do próprio sistema;
+dois argumentos opcionais apontam para eles (AMB-029):
+`calcular --input <entrada> --output <saída> [--politica <arquivo>] [--cambio <arquivo>]`.
+Sem `--politica`, vale `exemplos/envelope/politica-v4.json`; sem `--cambio`, vale
+`exemplos/envelope/cambio.json`; os dois caminhos padrão são do repositório do
+sistema, qualquer que seja a pasta de onde o comando roda. Ele
 sempre grava o arquivo de saída (AMB-016) e termina com sucesso quando a saída
 foi gravada, inclusive com entrada inválida. A única exceção: sem caminho de
 saída, ou com um caminho que não pode ser gravado, não há onde gravar; o sistema
 mostra uma mensagem de erro no terminal e termina com falha (AMB-028). Um comando
-fora dessa interface (sem `--input`, sem o subcomando `calcular` ou com argumento
-desconhecido) é erro de chamada, não de dados: o sistema mostra no terminal o
+fora dessa interface (sem `--input`, sem o subcomando `calcular`, com argumento
+desconhecido, ou com `--politica` ou `--cambio` sem caminho) é erro de chamada, não de dados: o sistema mostra no terminal o
 erro e a forma correta de uso, não grava arquivo e termina com falha, mesmo que
 `--output` tenha sido informado (AMB-028, complemento).
 
@@ -799,7 +805,17 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** quem chama o sistema sempre lê o arquivo de saída (AMB-016); a falha fica só para quando não existe arquivo para ler.
 **Decisão (complemento — comando fora da interface):** um comando que não segue a interface do §4 — sem `--input`, sem o subcomando `calcular`, com outro subcomando ou com argumento desconhecido — é erro de chamada, não de dados. O sistema mostra no terminal o que está errado e a forma correta de uso, não grava arquivo e termina com falha, mesmo que `--output` tenha sido informado. Exemplo: `calcular --output resultado.json` (sem `--input`) → erro no terminal, nenhum arquivo gravado, término com falha. A decisão (1) continua valendo para um `--input` informado que aponta para arquivo inexistente ou ilegível.
 **Justificativa (complemento):** a AMB-016 e esta AMB tratam dos dados recebidos; um comando errado não chegou a ser uma execução do sistema. Gravar "arquivo de entrada ilegível" seria uma mensagem falsa (o arquivo não foi lido, faltou o argumento). Mostrar o erro e o uso correto é o comportamento esperado de uma ferramenta de terminal.
+**Decisão (complemento 2 — argumentos da política e do câmbio):** `--politica` e `--cambio` (AMB-029) fazem parte da interface e não são argumento desconhecido. Informados sem caminho, o comando está fora da interface (complemento acima).
 **Regra afetada:** RN-001; §4
+
+### AMB-029 — Onde o sistema encontra a política e as taxas de câmbio
+
+**Tipo:** dado ausente
+**Texto original do RH (v4):** "Cada centro de custo tem a sua tabela, mantida pelo financeiro num arquivo à parte, e ela muda sem aviso. O motor precisa ler a política de fora, não de dentro do código." / "As taxas estão em `cambio.json`."
+**O que não está claro:** a interface do desafio é fixa (`calcular --input --output`) e não diz de onde vêm a política e as taxas. As leituras eram: caminho fixo conhecido pelo sistema; argumentos opcionais com caminho padrão; arquivos na mesma pasta da entrada. E, com argumento opcional, se a falta do argumento leva aos limites hoje escritos no sistema ou a um arquivo padrão.
+**Decisão:** dois argumentos opcionais, `--politica <arquivo>` e `--cambio <arquivo>`, que apontam para os arquivos que o sistema lê. Sem o argumento, o sistema lê o arquivo padrão: `exemplos/envelope/politica-v4.json` e `exemplos/envelope/cambio.json`, do repositório do sistema, qualquer que seja a pasta de onde o comando roda. Nenhum limite, categoria ou taxa fica escrito no sistema: sem argumento, os valores vêm do arquivo padrão, não de valores internos. O comando fixo do desafio (`calcular --input --output`) continua funcionando sem mudança. `--politica` ou `--cambio` sem caminho é comando fora da interface (AMB-028, complemento 2).
+**Justificativa:** quem executa decide de onde vêm a política e as taxas e pode apontar qualquer arquivo; como não são obrigatórios, o comando do desafio continua válido e usa os arquivos que existem no repositório. Ler sempre de arquivo segue o comunicado ("ler a política de fora, não de dentro do código") e evita ter os mesmos números em dois lugares. Alternativas descartadas: limites internos quando o argumento falta (contraria o comunicado e duplica os valores); caminho fixo sem argumento (o executor não escolhe o arquivo); arquivos na pasta da entrada (exige cópia em cada pasta de entrada).
+**Regra afetada:** §4; AMB-028
 
 
 ---
@@ -864,7 +880,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 51 | Id repetido e duplicata na mesma despesa | nº 1 `x`, nº 2 `y`, nº 3 `x`, mesmo conteúdo | nº 2 `duplicata`; nº 3 `id_repetido`, `duplicata` ("duplicata de x") | RN-003, RN-006 |
 | 52 | Arquivo de entrada inexistente | caminho de entrada que não existe | saída `entrada_invalida`: "arquivo de entrada ilegível"; termina com sucesso | RN-001 |
 | 53 | Saída sem onde gravar | sem `--output`, ou caminho não gravável | mensagem de erro no terminal; nenhum arquivo; termina com falha | §4 |
-| 54 | Comando fora da interface | `calcular --output resultado.json` (sem `--input`); ou argumento desconhecido; ou sem `calcular` | erro e forma de uso no terminal; nenhum arquivo, mesmo com `--output`; termina com falha | §4 |
+| 54 | Comando fora da interface | `calcular --output resultado.json` (sem `--input`); ou argumento desconhecido; ou sem `calcular`; ou `--politica` sem caminho | erro e forma de uso no terminal; nenhum arquivo, mesmo com `--output`; termina com falha | §4 |
+| 55 | Política e câmbio sem argumento | `calcular --input <entrada> --output <saída>`, rodado de uma pasta fora do repositório | lê `exemplos/envelope/politica-v4.json` e `exemplos/envelope/cambio.json` do repositório do sistema | §4, AMB-029 |
 
 ## 8. Ordem de aplicação das regras
 

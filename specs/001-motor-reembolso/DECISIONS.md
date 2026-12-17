@@ -10,6 +10,42 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-017 — Política e câmbio lidos de arquivo, com argumentos opcionais (AMB-029) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item A do comunicado: "o motor precisa
+ler a política de fora, não de dentro do código"; item B: "as taxas estão em
+`cambio.json`". A interface do desafio é fixa e não diz de onde vêm esses
+arquivos.
+
+**O que mudou na spec:** versão 1.1 → 1.2. Nova AMB-029 (de: limites escritos
+no sistema, sem arquivo de política nem de câmbio → para: `--politica` e
+`--cambio` opcionais; sem eles, `exemplos/envelope/politica-v4.json` e
+`exemplos/envelope/cambio.json` do repositório do sistema, de qualquer pasta).
+§4 ganha a interface ampliada; AMB-028 ganha o complemento 2 (os dois
+argumentos não são desconhecidos; sem caminho, comando fora da interface); §7:
+caso 54 ampliado e caso 55 novo.
+
+**Por quê:** quem executa escolhe o arquivo; o comando fixo do desafio continua
+válido. Alternativas descartadas: limites internos quando falta o argumento
+(contraria o comunicado e duplica os valores); caminho fixo sem argumento;
+arquivos na pasta da entrada.
+
+**O que isso invalidou:** §4 ("interface fixa" só com `--input` e `--output`);
+AMB-028 (complemento: argumento além de `--input`/`--output` era sempre
+desconhecido). No código: limites e categorias escritos no sistema (DT-001 e
+convenção "limites só em `politica.py`" do CLAUDE.md); a CLI rejeita hoje
+`--politica`/`--cambio` como argumento desconhecido. O "fora de escopo" do
+CLAUDE.md ("sem interface além de `calcular --input --output`") precisa ser
+alinhado.
+
+**Tasks afetadas:** T-021 (CLI: argumentos e caso 54), T-022 (README:
+comando); T-010 (categorias e limites deixam de ser constantes). Tasks novas na
+Fase 5: leitura dos dois arquivos e caso 55.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-016 — Comando fora da interface é falha de execução (AMB-028, complemento) · `2026-12-11`
 
 **Gatilho:** escrita do plan (sessão 04): ao definir a leitura dos argumentos da
