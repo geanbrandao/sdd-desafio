@@ -1,0 +1,7 @@
+{
+  "colaborador": { "id": "c-0303", "nome": "Rui Souza", "centro_custo": "CC-RH" },
+  "periodo": { "competencia": "2026-07", "inicio": "2026-07-20", "fim": "2026-07-10" },
+  "despesas": [
+    { "id": "i-01", "data": "2026-07-12", "categoria": "alimentacao", "descricao": "Almoco", "fornecedor": "Bistro", "valor": 30.00, "tem_nota_fiscal": true }
+  ]
+}

@@ -286,7 +286,7 @@
     `test_rn011_grupo_sem_valor_individual`
   - **Commit:**
 
-- [ ] **T-020** — Exemplo do §4.3 e invariantes do §9
+- [x] **T-020** — Exemplo do §4.3 e invariantes do §9
   - `test_exemplo.py`, `test_invariantes.py`, `tests/fixtures/`.
   - **Atende:** §9, RN-011 (Aceite 1), RN-012
   - **Aceite:** `test_exemplo_saida_igual_secao_4_3`,

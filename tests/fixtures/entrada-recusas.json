@@ -1,0 +1,18 @@
+{
+  "colaborador": { "id": "c-0202", "nome": "Ana Lima", "centro_custo": "CC-FIN" },
+  "periodo": { "competencia": "2026-07", "inicio": "2026-07-01", "fim": "2026-07-15" },
+  "despesas": [
+    { "id": "x", "data": "2026-07-03", "categoria": "alimentacao", "descricao": "Almoco", "fornecedor": "Bistro", "valor": 45, "tem_nota_fiscal": true },
+    { "id": "y", "data": "2026-07-03", "categoria": "ALIMENTACAO ", "descricao": "Almoco", "fornecedor": "Bistro", "valor": 45.00, "tem_nota_fiscal": true },
+    { "id": "X ", "data": "2026-07-03", "categoria": "alimentacao", "descricao": "Almoco", "fornecedor": "Bistro", "valor": 45, "tem_nota_fiscal": true },
+    "despesa em texto",
+    { "data": "2026-07-04", "categoria": "transporte_urbano", "descricao": "Taxi", "fornecedor": "Cooperativa", "valor": 20.00, "tem_nota_fiscal": true },
+    { "id": "r-06", "data": "2026-07-04", "categoria": "alimentação", "descricao": "Lanche", "fornecedor": "Padaria", "valor": 12.00, "tem_nota_fiscal": true },
+    { "id": "r-07", "data": "2026-07-20", "categoria": "transporte_urbano", "descricao": "Taxi", "fornecedor": "Cooperativa", "valor": 30.00, "tem_nota_fiscal": true },
+    { "id": "r-08", "data": "2026-02-30", "categoria": "hospedagem", "descricao": "Hotel", "fornecedor": "Hotel", "valor": "45,00", "tem_nota_fiscal": null },
+    { "id": "r-09", "data": "2026-07-05", "categoria": "hospedagem", "descricao": "Hotel", "fornecedor": "Hotel", "valor": 4.5e1, "tem_nota_fiscal": true },
+    { "id": "r-10", "data": "2026-07-05", "categoria": "transporte_urbano", "descricao": "Estorno", "fornecedor": "Cooperativa", "valor": -45.00, "tem_nota_fiscal": false },
+    { "id": "r-11", "data": "2026-07-05", "categoria": "alimentacao", "descricao": "Cafe", "fornecedor": "Cafeteria", "valor": 33.330, "tem_nota_fiscal": true },
+    { "id": "r-12", "data": "2026-07-05", "categoria": " Hospedagem\n", "descricao": "Hotel", "fornecedor": "Hotel", "valor": 120.00, "tem_nota_fiscal": true }
+  ]
+}

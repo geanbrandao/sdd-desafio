@@ -1,0 +1,17 @@
+{
+  "colaborador": { "id": "c-0101", "nome": "João Araújo", "centro_custo": "CC-OPS" },
+  "periodo": { "competencia": "2026-07", "inicio": "2026-07-01", "fim": "2026-07-31" },
+  "despesas": [
+    { "id": "a-01", "data": "2026-07-02", "categoria": "alimentacao", "descricao": "Lanche", "fornecedor": "Padaria", "valor": 5.12, "tem_nota_fiscal": false },
+    { "id": "a-02", "data": "2026-07-02", "categoria": "transporte_urbano", "descricao": "Taxi", "fornecedor": "Cooperativa", "valor": 71.51, "tem_nota_fiscal": false },
+    { "id": "a-03", "data": "2026-07-02", "categoria": "hospedagem", "descricao": "Pernoite", "fornecedor": "Pousada", "valor": 23.37, "tem_nota_fiscal": false },
+    { "id": "a-04", "data": "2026-07-10", "categoria": "transporte_urbano", "descricao": "Aplicativo", "fornecedor": "App", "valor": 95, "tem_nota_fiscal": true },
+    { "id": "a-05", "data": "2026-07-10", "categoria": "alimentacao", "descricao": "Almoco", "fornecedor": "Restaurante", "valor": 40.00, "tem_nota_fiscal": true },
+    { "id": "a-06", "data": "2026-07-10", "categoria": "alimentacao", "descricao": "Jantar", "fornecedor": "Restaurante", "valor": 30.00, "tem_nota_fiscal": true },
+    { "id": "a-07", "data": "2026-07-04", "categoria": "hospedagem", "descricao": "Hotel", "fornecedor": "Hotel Centro", "valor": 1480.00, "tem_nota_fiscal": true },
+    { "id": "a-08", "data": "2026-07-04", "categoria": "hospedagem", "descricao": "Hotel extra", "fornecedor": "Hotel Centro", "valor": 100.00, "tem_nota_fiscal": true },
+    { "id": "a-09", "data": "2026-07-05", "categoria": "alimentacao", "descricao": "Almoco", "fornecedor": "Bistro", "valor": 50.00, "tem_nota_fiscal": true },
+    { "id": "a-10", "data": "2026-07-05", "categoria": "transporte_urbano", "descricao": "Taxi", "fornecedor": "Cooperativa", "valor": 60.00, "tem_nota_fiscal": false },
+    { "id": "a-11", "data": "2026-07-18", "categoria": "alimentacao", "descricao": "Almoco de sabado", "fornecedor": "Bistro", "valor": 60, "tem_nota_fiscal": true }
+  ]
+}
