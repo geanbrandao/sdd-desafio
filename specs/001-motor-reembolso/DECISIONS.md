@@ -10,6 +10,34 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-028 — Saída informa a tabela usada e a origem de cada limite (AMB-039) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item A: com a política padrão (AMB-031),
+um centro de custo não encontrado na política ou sem a categoria recebe limites
+da `padrao` sem nenhum sinal na saída (risco do §10).
+
+**O que mudou na spec:** nova AMB-039 (de: nada → para: `tabela` no topo,
+nome do centro de custo como no arquivo ou `"padrao"`; `origem_limite` em cada
+grupo, `centro_custo` ou `padrao`). Nomes propostos e aceitos sem objeção.
+§4.3 ganha os dois campos; RN-014 ganha a frase e Aceites; AMB-031 ganha
+complemento; §10 diz o que a saída mostra; §7 ganha os casos 77 e 78.
+
+**Por quê:** o campo do topo mostra o centro de custo não encontrado; o do
+grupo mostra a tabela mista (CC-ADM). Alternativas descartadas: não informar;
+só um dos campos. Antes da escolha, o usuário pediu esclarecimento: o centro de
+custo sempre vem na entrada; o que pode faltar é a sua entrada no arquivo de
+política.
+
+**O que isso invalidou:** §4.3 (campos da saída; o exemplo JSON ganha os dois
+campos — será refeito depois da decisão sobre o item C).
+
+**Tasks afetadas:** T-019 (escrita da saída), T-020 (exemplo). Tasks novas na
+Fase 5: casos 77 e 78.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-027 — Toda despesa mostra moeda e valor em reais; estrangeira, taxa e data da taxa (AMB-038) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item B: com despesa estrangeira, o

@@ -130,6 +130,7 @@ recusada individualmente) ou em `despesas_recusadas`.
 | `status` | texto | sempre `"processado"` |
 | `colaborador` | objeto | cópia de `colaborador` da entrada (`id`, `nome`, `centro_custo`) |
 | `periodo` | objeto | cópia de `periodo` da entrada (`competencia`, `inicio`, `fim`) |
+| `tabela` | texto | centro de custo da política usado pela RN-014, escrito como no arquivo de política; `"padrao"` quando o centro de custo do colaborador não tem entrada na política (AMB-039) |
 | `total_reembolsavel` | número | soma de `valor_reembolsavel` de todos os grupos (RN-012) |
 | `grupos` | lista | um item por data e categoria que tenha ao menos uma despesa não recusada individualmente; ordenado por data crescente e, na mesma data, na ordem das categorias da tabela do colaborador (RN-004: `padrao` primeiro, depois as do centro de custo) |
 | `grupos[].data` | texto AAAA-MM-DD | data do grupo |
@@ -143,6 +144,7 @@ recusada individualmente) ou em `despesas_recusadas`.
 | `grupos[].despesas[].tem_nota_fiscal` | verdadeiro ou falso | como veio |
 | `grupos[].valor_informado` | número | soma de `valor_em_reais` das despesas do grupo |
 | `grupos[].limite` | número | limite diário da categoria na tabela do colaborador (RN-009, RN-014) |
+| `grupos[].origem_limite` | texto | `"centro_custo"` (limite do centro de custo do colaborador) ou `"padrao"` (limite da tabela `padrao`, RN-014) (AMB-039) |
 | `grupos[].valor_reembolsavel` | número | quanto o grupo reembolsa (RN-008, RN-009) |
 | `grupos[].situacao` | texto | `"integral"` (soma até o limite), `"parcial"` (soma acima do limite, reembolsa o limite) ou `"recusado"` (nota fiscal obrigatória ausente na data, reembolsa 0) |
 | `grupos[].justificativa` | texto | frase conforme a RN-011 |
@@ -585,14 +587,17 @@ categoria que não está em nenhuma das duas não é reembolsável para ele (RN-
 AMB-032). Uma categoria cujo limite na tabela do colaborador é zero também não é
 reembolsável para ele (AMB-033); a `padrao` não substitui um limite zero do
 centro de custo, porque o centro de custo tem a categoria. A comparação serve só para achar a tabela: na saída, `centro_custo`
-aparece como veio (AMB-016).
-**Origem:** comunicado v4, item A; AMB-031; AMB-033.
+aparece como veio (AMB-016). A saída informa a tabela usada (`tabela`) e, em
+cada grupo, de onde veio o limite (`origem_limite`) (§4.3, AMB-039).
+**Origem:** comunicado v4, item A; AMB-031; AMB-033; AMB-039.
 **Aceite** (com `exemplos/envelope/politica-v4.json`):
 - `CC-COMERCIAL` → alimentação R$ 90,00, transporte urbano R$ 150,00, hospedagem R$ 400,00, representação R$ 300,00.
 - `CC-ADM` → alimentação R$ 45,00 e transporte urbano R$ 60,00 (do centro de custo); hospedagem R$ 250,00 (da `padrao`, que o CC-ADM não tem).
 - `CC-SUPORTE-N2` (sem entrada) → alimentação R$ 60,00, transporte urbano R$ 80,00, hospedagem R$ 250,00; `representacao` não é reembolsável (não está na `padrao`).
 - `CC-ENG-PLATAFORMA` → alimentação R$ 75,00, transporte urbano R$ 80,00; hospedagem não é reembolsável (limite zero no centro de custo; não vale a da `padrao`).
-- `" cc-comercial "` → tabela do CC-COMERCIAL; na saída, `"centro_custo": " cc-comercial "`.
+- `" cc-comercial "` → tabela do CC-COMERCIAL; na saída, `"centro_custo": " cc-comercial "` e `"tabela": "CC-COMERCIAL"`.
+- `CC-SUPORTE-N2` → `"tabela": "padrao"`; todos os grupos com `"origem_limite": "padrao"`.
+- `CC-ADM`, alimentação e hospedagem → `"tabela": "CC-ADM"`; grupo de alimentação com `"origem_limite": "centro_custo"`, de hospedagem com `"padrao"`.
 
 ---
 
@@ -970,6 +975,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (1):** o comunicado diz que, quando não há entrada, aplica-se a padrão; uma categoria sem entrada no centro de custo é esse caso. Para proibir uma categoria, o próprio arquivo escreve a categoria no centro de custo (hospedagem do CC-ENG-PLATAFORMA, AMB-033), em vez de omiti-la.
 **Decisão (2):** o centro de custo é comparado em minúsculas e sem espaços nas pontas (qualquer caractere em branco, AMB-021), dos dois lados; nenhuma outra conversão é feita. Na saída, aparece como veio.
 **Justificativa (2):** é o mesmo critério já usado para a categoria (AMB-013) e o id (AMB-022); um centro de custo digitado com caixa ou espaço diferente é o mesmo centro de custo e não deve cair na padrão sem aviso.
+**Complemento (v4 — saída):** a saída informa a tabela usada e a origem do limite de cada grupo (AMB-039).
 **Regra afetada:** RN-014; §3; AMB-016
 
 ### AMB-032 — Categoria fora da tabela do colaborador
@@ -1034,6 +1040,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Decisão:** toda despesa do grupo mostra, nesta ordem: `id`, `descricao`, `valor` (como veio, na moeda da despesa), `moeda` (normalizada; `BRL` quando ausente), `taxa` e `data_taxa` (só quando a moeda não é `BRL`: a taxa como está no arquivo e a data de onde veio, AMB-035), `valor_em_reais` (RN-015) e `tem_nota_fiscal`. `valor_informado` é a soma de `valor_em_reais`. O arredondamento não ganha campo nem texto: `valor` × `taxa` → `valor_em_reais` permite conferir a conta. A justificativa do grupo e `despesas_recusadas` não mudam.
 **Justificativa:** saída mais completa e uniforme: toda despesa diz em que moeda veio e quanto valeu em reais, e quem lê confere a conversão e a soma do grupo. Alternativas descartadas: campos só na despesa estrangeira; `valor` substituído pelo valor em reais (perde o original); campo com o produto exato (único monetário com mais de duas casas); texto de arredondamento.
 **Regra afetada:** RN-011; §4.3; AMB-023
+
+### AMB-039 — Tabela aplicada na saída
+
+**Tipo:** unidade de aplicação
+**Texto original do RH (v4):** "Alguns centros de custo não têm entrada na tabela. Nesse caso, aplica-se a política padrão."
+**O que não está claro:** pela RN-014, os limites de um colaborador podem vir da tabela do seu centro de custo, da `padrao` inteira (centro de custo sem entrada na política) ou de uma mistura (centro de custo com entrada, sem a categoria: hospedagem do CC-ADM). A saída repassa o `centro_custo` como veio, mas não dizia se ele foi achado na política nem de onde veio cada limite; um centro de custo digitado errado (§10) caía na `padrao` sem nenhum sinal.
+**Decisão:** a saída informa as duas coisas. No topo, `tabela`: o centro de custo da política usado, escrito como no arquivo de política, ou `"padrao"` quando o centro de custo do colaborador não tem entrada. Em cada grupo, `origem_limite`: `"centro_custo"` ou `"padrao"`, conforme de onde veio o limite daquele grupo. Exemplos: CC-SUPORTE-N2 → `"tabela": "padrao"`, grupos `padrao`; CC-ADM com hospedagem → `"tabela": "CC-ADM"`, grupo de hospedagem `padrao`. Não é aviso nem motivo de recusa: o cálculo não muda.
+**Justificativa:** o campo do topo mostra de imediato um centro de custo não encontrado (o risco do §10); o do grupo mostra a mistura categoria a categoria, que o do topo não mostra. Alternativas descartadas: não informar; só um dos dois campos.
+**Regra afetada:** RN-014; §4.3; §10; AMB-031
 
 
 ---
@@ -1124,6 +1139,8 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 74 | Nota com despesa estrangeira | e-005: USD 40,00 sem nota em 2026-07-20 (R$ 220,00), transporte CC-COMERCIAL | soma da data R$ 220,00; nota exigida e ausente; `recusado`, R$ 0,00 | RN-008, RN-015 |
 | 75 | Despesa estrangeira na saída | e-004: EUR 30,00 em 2026-07-18 (sábado) | no grupo: `moeda` `EUR`, `taxa` 5.96, `data_taxa` `2026-07-17`, `valor_em_reais` 178.80; `valor_informado` do grupo em reais | RN-011, RN-015 |
 | 76 | Despesa em reais na saída | sem `moeda` | no grupo: `moeda` `BRL`, `valor_em_reais` igual a `valor`; sem `taxa` nem `data_taxa` | RN-011 |
+| 77 | Tabela na saída, centro de custo fora da política | CC-SUPORTE-N2 | `"tabela": "padrao"`; todos os grupos `"origem_limite": "padrao"` | RN-014 |
+| 78 | Tabela mista | CC-ADM; alimentação R$ 40,00 e hospedagem R$ 300,00 em datas diferentes | `"tabela": "CC-ADM"`; alimentação `origem_limite` `centro_custo` (limite R$ 45,00); hospedagem `padrao` (R$ 250,00) | RN-014 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -1186,5 +1203,5 @@ O sistema está pronto quando:
 - **Centro de custo escrito errado cai na tabela padrão.** O sistema não
   confere se o centro de custo existe (§3); um centro de custo fora da política
   usa a `padrao` (AMB-031). Maiúsculas e espaços nas pontas não importam, mas um
-  erro de digitação (ex.: `CC-COMERCAL`) recebe os limites da `padrao` sem
-  aviso.
+  erro de digitação (ex.: `CC-COMERCAL`) recebe os limites da `padrao`. A saída
+  mostra `"tabela": "padrao"` (AMB-039), mas o sistema não recusa nem alerta.
