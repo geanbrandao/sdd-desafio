@@ -77,7 +77,8 @@ O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRA
 - Valores monetários: `decimal.Decimal`, criado a partir do **texto** do número
   no arquivo — entrada, política ou câmbio (`NumeroLido.literal`) — ou de
   constante escrita como texto (`Decimal("60.00")`). **Nunca `float`** em dinheiro, nem `Decimal(<float>)`.
-  Sem arredondamento no núcleo. Saída com duas casas, escrita pelo serializador
+  Único arredondamento no núcleo: valor convertido de moeda, ao centavo, meio
+  para cima (spec AMB-036). Saída com duas casas, escrita pelo serializador
   próprio (`plan.md` DT-007). Formato `R$ 1.480,00` só nas mensagens, sem `locale`.
 
 ## Fora de escopo

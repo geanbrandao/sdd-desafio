@@ -148,7 +148,8 @@ recusada individualmente) ou em `despesas_recusadas`.
 Valores monetários na saída são números com até duas casas decimais e são
 comparados pelo valor (110.5 e 110.50 são iguais). Valores e somas são exatos ao
 centavo, sem erro de arredondamento, em todas as regras (AMB-026, complemento):
-R$ 5,12 + R$ 71,51 + R$ 23,37 é exatamente R$ 100,00. Nas mensagens de texto,
+R$ 5,12 + R$ 71,51 + R$ 23,37 é exatamente R$ 100,00. O único arredondamento é
+o do valor convertido de moeda, uma vez, ao centavo (RN-015, AMB-036). Nas mensagens de texto,
 valores aparecem no formato brasileiro, sempre com duas casas decimais, vírgula
 decimal e ponto separando os milhares (AMB-023): `R$ 110,50`, `R$ 1.480,00`,
 `R$ 12.345,67`.
@@ -590,16 +591,22 @@ moeda tem o valor convertido para reais pela taxa do arquivo de câmbio (§4.4)
 para a sua moeda, na data da despesa. Se a data não tem taxa para a moeda, vale
 a da data anterior mais próxima que tem taxa para ela no arquivo (AMB-035). Se
 não há taxa para a moeda na data nem em data anterior, a despesa é recusada com
-o motivo `moeda_sem_cotacao`. Só é verificada quando a data e a moeda da despesa são
+o motivo `moeda_sem_cotacao`. O valor em reais é o valor da despesa
+multiplicado pela taxa, arredondado ao centavo com meio centavo para cima
+(0,005 vira 0,01; abaixo disso, para baixo); é esse valor em reais que entra em
+todas as regras seguintes (nota, limite, total), exato a partir daí (AMB-026).
+Só é verificada quando a data e a moeda da despesa são
 válidas (RN-002). As moedas do arquivo são comparadas normalizadas da mesma
 forma. O sistema não tem lista própria de moedas: o arquivo de câmbio é a lista.
-**Origem:** comunicado v4, item B; AMB-034; AMB-035.
+**Origem:** comunicado v4, item B; AMB-034; AMB-035; AMB-036.
 **Aceite** (com `exemplos/envelope/cambio.json`):
 - e-006 (GBP 55,00, 2026-07-21) → recusada: "sem taxa de câmbio para GBP em 2026-07-21"; não entra em grupo nem em soma.
 - e-010 (sem `moeda`) e f-003 (`"BRL"`) → em reais, sem consulta ao câmbio.
 - Despesa com `moeda: "eur"` em 2026-07-14 → convertida pela taxa de EUR de 2026-07-14 (5,93).
 - Despesa com `moeda: "R$"` → recusada com `moeda_sem_cotacao`.
 - e-004 (EUR 30,00, sábado 2026-07-18) → taxa de 2026-07-17 (5,96): R$ 178,80.
+- USD 10,75 em 2026-07-13 (5,42) → 58,265 → R$ 58,27.
+- EUR 14,55 em 2026-07-15 (5,88) → 85,554 → R$ 85,55.
 - Despesa em USD de 2026-07-31 → taxa de 2026-07-28 (5,51).
 - Despesa em USD de 2026-07-10 (antes da primeira taxa do arquivo) → recusada: "sem taxa de câmbio para USD em 2026-07-10".
 
@@ -895,6 +902,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Complemento — exatidão:** valores e somas são exatos ao centavo, sem erro de arredondamento, em todas as regras (nota fiscal por data, limite por grupo, total). Não é uma escolha entre leituras de negócio, e sim o registro explícito do que as fronteiras já pressupõem: uma soma de exatamente R$ 100,00 não é "acima de R$ 100,00" (AMB-004), e uma soma de exatamente o limite é `integral` (RN-009). Exemplo: R$ 5,12 + R$ 71,51 + R$ 23,37 na mesma data, sem nota, somam exatamente R$ 100,00 e não exigem nota.
 **Complemento 2 — notação com expoente:** um valor escrito com expoente (ex.: `4.5e1`, que vale 45) é recusado com tipo inválido, qualquer que seja a quantia. Valor em reais se escreve com dígitos e, opcionalmente, ponto decimal.
 **Justificativa (complemento 2):** não é como se escreve dinheiro, e aceitar exigiria uma exceção à contagem de casas como escritas.
+**Complemento (v4):** a exatidão continua valendo; o único arredondamento do sistema é o do valor convertido de moeda, feito uma vez, ao centavo, antes de qualquer regra (AMB-036).
 **Regra afetada:** RN-002, RN-008, RN-009, RN-012
 
 ### AMB-027 — Despesa com id repetido na comparação de duplicatas
@@ -984,6 +992,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** é a convenção da PTAX, que o próprio arquivo cita: num dia sem publicação, a cotação vigente é a do último dia útil. Usar a do dia seguinte seria usar uma taxa que ainda não existia na data da despesa. Alternativas descartadas: taxa do próximo dia com taxa; só a taxa exata, recusando despesas de fim de semana.
 **Regra afetada:** RN-015
 
+### AMB-036 — Arredondamento do valor convertido
+
+**Tipo:** fronteira
+**Texto original do RH (v4):** "Uma despesa em EUR é convertida antes de ser comparada ao limite."
+**O que não está claro:** valor e taxa têm até duas casas cada, e o produto pode ter até quatro (14,55 × 5,88 = 85,554; 10,75 × 5,42 = 58,265). A spec dizia que tudo é exato ao centavo, sem arredondamento (AMB-026). As leituras eram: arredondar o convertido ao centavo com meio para cima; com meio para o par; truncar; ou manter o valor exato nas contas e arredondar só na saída.
+**Decisão:** o valor convertido é arredondado ao centavo uma vez, na conversão, com meio centavo para cima: 58,265 → 58,27; 85,554 → 85,55. Esse valor em reais é o usado em todas as regras (nota, limite, total) e na saída; daí em diante tudo é exato (AMB-026).
+**Justificativa:** é o arredondamento comercial comum; arredondar uma vez, na conversão, faz o valor mostrado na saída ser o mesmo usado nas contas. Alternativas descartadas: meio para o par; truncar; manter exato e arredondar só na saída (o valor mostrado diferiria do usado nas contas).
+**Regra afetada:** RN-015; AMB-026; §4.3
+
 
 ---
 
@@ -1068,6 +1085,8 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 69 | Moeda que não é texto | `moeda: 978` | recusada `tipo_invalido` (moeda) | RN-002 |
 | 70 | Despesa estrangeira em fim de semana | e-004: EUR 30,00 em 2026-07-18 (sábado) | taxa de 2026-07-17 (5,96): R$ 178,80 | RN-015 |
 | 71 | Despesa estrangeira antes da primeira taxa | USD em 2026-07-10 | recusada `moeda_sem_cotacao`: "sem taxa de câmbio para USD em 2026-07-10" | RN-015 |
+| 72 | Conversão com meio centavo | USD 10,75 em 2026-07-13 (taxa 5,42 → 58,265) | R$ 58,27 | RN-015 |
+| 73 | Conversão com terceira casa abaixo do meio | EUR 14,55 em 2026-07-15 (taxa 5,88 → 85,554) | R$ 85,55 | RN-015 |
 
 ## 8. Ordem de aplicação das regras
 

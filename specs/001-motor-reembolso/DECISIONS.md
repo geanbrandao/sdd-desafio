@@ -10,6 +10,33 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-025 — Valor convertido arredondado ao centavo, meio para cima (AMB-036) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item B: valor × taxa pode ter quatro
+casas, e a spec não tinha nenhum arredondamento (AMB-026).
+
+**O que mudou na spec:** nova AMB-036 (de: sem arredondamento → para: um
+arredondamento, na conversão, ao centavo, meio centavo para cima). RN-015 ganha
+a regra e Aceites (58,265 → 58,27; 85,554 → 85,55); §4.3 e AMB-026 (complemento
+v4) registram a exceção; §7 ganha os casos 72 e 73. CLAUDE.md alinhado ("sem
+arredondamento no núcleo" → único arredondamento é o da conversão).
+
+**Por quê:** arredondamento comercial comum; o valor mostrado é o mesmo usado
+nas contas. Alternativas descartadas: meio para o par; truncar; exato nas
+contas e arredondado só na saída. Pergunta do usuário registrada para a saída:
+se a despesa convertida deve informar o arredondamento (vai para a decisão do
+formato de saída da despesa estrangeira).
+
+**O que isso invalidou:** AMB-026 e §4.3 ("sem arredondamento" em todas as
+regras); convenção do CLAUDE.md.
+
+**Tasks afetadas:** tasks novas na Fase 5 (RN-015, casos 72 e 73). Nenhuma
+task feita muda: todo valor em BRL continua sem arredondamento.
+
+**Custo:** 3 arquivos (spec.md, DECISIONS.md, CLAUDE.md).
+
+---
+
 ## D-024 — Data sem taxa usa a taxa anterior mais próxima (AMB-035) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item B: "a taxa da data da despesa"; o
