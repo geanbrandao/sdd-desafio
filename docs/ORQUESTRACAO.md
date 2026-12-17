@@ -24,6 +24,40 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 08 | Implementação: recusa individual | T-009..T-013 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | RN-003 a RN-007 implementadas; `politica.py` criado. Suíte com 106 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 106/106. A sessão parou na T-010 porque o "reconhecida como `hospedagem`" do Aceite não aparecia na saída antes dos grupos (T-014). O usuário perguntou sobre a regra e escolheu antecipar a `DespesaValida` do plan §3. A duplicata segue o DT-012 (anterior com mesmo conteúdo e id diferente; cita a primeira do conjunto). A sessão atravessou dois dias (T-009 e T-010 em 15/12, o resto em 16/12) | `f0806f9`..`2b69b6a`, hashes `e4ec31c`, export `7e0b65c` |
 | 09 | Implementação: cálculo | T-014..T-016 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | RN-008 a RN-010 e RN-013 implementadas (`calculo.py`): nota exigida pela soma da data com o valor informado, limite por data e categoria, sem ampliação. Suíte com 137 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 137/137. A sessão mudou o limite para R$ 90,00 de propósito, para provar que os testes da RN-010 falham, e restaurou o arquivo. Também apontou a montagem do teste "d-009 não abate nada" para o usuário conferir. A T-016 foi commitada como `test(T-016)` (só testes, como diz o `tasks.md`), com o ok do usuário | `03496df`..`f369830`, hashes `29e1ba2`, export `c39a453` |
 | 10 | Implementação: saída, CLI completa e README | T-017..T-022 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | Saída (RN-011, RN-012, DT-007), CLI completa com códigos 0/1/2 e `PENDENTES` vazia, README. As 23 tasks estão `[x]`. Suíte com 158 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 160/160 (nomes repetidos entre tasks contam duas vezes). A orquestradora seguiu o README num clone limpo com `/usr/bin/python3` 3.9.6: a saída do exemplo é igual à do §4.3 (comparada valor a valor, total 472.10), a suíte passa e o comando sem `--output` termina com código 2 | `d6aea9b`..`5a19f02`, hashes `698e925`, export `8dfb73f` |
+| 11 | Envelope: ambiguidades da v4 e spec 1.2; o usuário decide cada uma | — (pré-tasks da Fase 5) | [P-11](#p-11--envelope-ambiguidades-da-v4-e-spec) | _pendente_ | _pendente_ |
+
+## Envelope — Dia 2
+
+Chegou depois da sessão 10, com o sistema base pronto (23 tasks `[x]`, 158 testes).
+Fonte: `exemplos/envelope/00-ENVELOPE-LACRADO.md` e quatro arquivos de dados na
+mesma pasta.
+
+**Linha de base para medir a absorção:** `cb1d094`. No fim, o relatório usa
+`git diff cb1d094 HEAD --stat`, contando separadamente spec/DECISIONS, tasks,
+código e testes.
+
+**O que a v4 toca na spec, levantado pela orquestradora sem decidir nada:**
+
+| Item da v4 | Regras e decisões atuais afetadas |
+|---|---|
+| A. Limites por centro de custo, lidos de arquivo externo | RN-004 (categorias aceitas), RN-009 (limites), RN-008 (limiar de nota está no arquivo), §4 (interface fixa: de onde vem o arquivo?), RN-001 (arquivo de política ausente ou inválido), §3 (fora de escopo), plan DT-006 (política em constantes) |
+| A. `CC-ENG-PLATAFORMA` sem hospedagem | **o exemplo original é `CC-ENG-PLATAFORMA`**: a saída do §4.3 muda (alimentação passa a 75, d-010 deixa de reembolsar) e o caso 8 e outros casos do §7 também mudam |
+| A. Categoria nova `representacao` só no `CC-COMERCIAL` | RN-004, AMB-013 (mensagem com categorias aceitas) |
+| A. Centro de custo sem entrada → "política padrão" | o padrão vem do arquivo ou é a v3? E um centro de custo com entrada que não lista uma categoria (`CC-ADM` sem hospedagem)? |
+| A. O arquivo traz `vigencia`, `periodicidade` e `acrescimo_em_viagem_percentual` | AMB-008/RN-010 (viagem nunca aplicada) e AMB-007 (diária) |
+| B. Campo `moeda` opcional (ISO 4217), BRL quando ausente | RN-002 (formato), AMB-018 (campos), RN-006/AMB-011 (moeda entra na duplicata?), §4.1 e §4.3 |
+| B. Taxa da data da despesa | data sem cotação (fim de semana: e-004 em 18/07), moeda sem cotação (GBP em e-006), arquivo de câmbio ausente |
+| B. Conversão antes do limite | AMB-026 (hoje: sem arredondamento; valor × taxa gera 4 casas), RN-008 (limiar de nota em BRL convertido?), AMB-023 (mensagens) |
+| C. (Opcional) Pendência acima de R$ 500 | AMB-003: o reembolso é por grupo, não por item. Fazer ou não fazer C é decisão do usuário |
+
+**Sequência planejada:**
+
+| Sessão | Objetivo | Commits |
+|---|---|---|
+| 11 | Ambiguidades da v4 decididas pelo usuário; spec 1.2 coerente (inclusive o §4.3 e o §7 refeitos); entradas no `DECISIONS.md` | `docs(spec)` |
+| 12 | Plan (política e câmbio externos, conversão) e tasks novas da Fase 5 a partir de T-024 | `docs(plan)`, `docs(tasks)` |
+| 13+ | Implementação das tasks da Fase 5 | `feat(T-0NN)` |
+| depois | Relatório | `docs:` |
 
 ## Sequência planejada — Dia 1
 
@@ -193,6 +227,30 @@ não ficar grande demais:
 | 08 | T-009..T-013 | RN-003..RN-007 (recusa individual) | `08-impl-recusa-individual.md` |
 | 09 | T-014..T-016 | RN-008..RN-010 e RN-013 (cálculo) | `09-impl-calculo.md` |
 | 10 | T-017..T-022 | Saída, exemplo do §4.3, CLI completa, README | `10-impl-saida-cli-readme.md` |
+
+### P-11 — Envelope: ambiguidades da v4 e spec
+
+```
+Leia CLAUDE.md, exemplos/envelope/ (os cinco arquivos), specs/001-motor-reembolso/
+spec.md e DECISIONS.md. Não leia docs/sessions/ nem docs/ORQUESTRACAO.md. Não
+escreva código, plan nem tasks.
+
+Objetivo: absorver a política v4 na spec. Você levanta e redige; quem decide sou eu.
+
+1. Cruze o comunicado e os quatro JSON com a spec e liste, citando IDs: o que a
+   v4 invalida em RN, AMB, §3, §4, §7, §8 e §9; e as ambiguidades novas, nos três
+   tipos da rubrica, com as leituras possíveis e o efeito de cada uma nos itens
+   dos dois arquivos de despesas e no exemplo original.
+2. Me traga as decisões em blocos pequenos. Inclua a decisão de fazer ou não o
+   item C. Não sugira resposta padrão; se eu pedir opinião, dê.
+3. Atualize a spec para 1.2. Toda mudança ganha entrada no DECISIONS.md (gatilho:
+   envelope v4), com o que invalidou e as tasks afetadas. O §4.3 e o §7 precisam
+   ficar coerentes com a v4, e a saída esperada dos dois arquivos de despesas do
+   envelope precisa estar na spec.
+4. Confira à mão as despesas dos três arquivos de exemplo contra a spec 1.2.
+5. Commits docs(spec) por decisão ou bloco. Me lembre do /export
+   docs/sessions/11-envelope-spec.md e do commit docs(sessions).
+```
 
 ### P-IMPL — Implementação (modelo reutilizado)
 
