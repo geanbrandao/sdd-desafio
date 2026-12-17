@@ -3,11 +3,17 @@
 import dataclasses
 from datetime import date
 from decimal import Decimal
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 from reembolso import mensagens, politica
 from reembolso.formatacao import reais
-from reembolso.modelo import DespesaValida, Grupo
+from reembolso.modelo import (
+    AvaliacaoDespesa,
+    DespesaValida,
+    EntradaValida,
+    Grupo,
+    Processado,
+)
 
 
 def _frase(grupo: Grupo, soma_data: Dict[date, Decimal],
@@ -44,3 +50,24 @@ def justificar(grupos: List[Grupo]) -> List[Grupo]:
             grupo, justificativa=_frase(grupo, soma_data, sem_nota))
         for grupo in grupos
     ]
+
+
+def _ordem(grupo: Grupo) -> Tuple[date, int]:
+    """§4.3: data crescente; na mesma data, a ordem das categorias da
+    política."""
+    return grupo.data, politica.CATEGORIAS_ACEITAS.index(grupo.categoria)
+
+
+def montar(entrada: EntradaValida, grupos: List[Grupo],
+           recusadas: List[AvaliacaoDespesa]) -> Processado:
+    """§8, passo 10: justificativas (RN-011), grupos na ordem do §4.3 e total
+    (RN-012). As despesas de cada grupo já vêm na ordem da entrada."""
+    ordenados = sorted(justificar(grupos), key=_ordem)
+    return Processado(
+        colaborador=entrada.colaborador,
+        periodo=entrada.periodo,
+        grupos=ordenados,
+        recusadas=recusadas,
+        total_reembolsavel=sum(
+            (g.valor_reembolsavel for g in ordenados), Decimal("0")),
+    )

@@ -17,7 +17,7 @@ def processar(
     documento: Union[ObjetoLido, Ilegivel],
 ) -> Union[EntradaInvalida, Processado]:
     """§8: passos 1 (RN-001), 2 a 7 (RN-002 a RN-007), 8 e 9 (RN-008 a
-    RN-010) e 10 (RN-011; RN-012 na T-018)."""
+    RN-010) e 10 (RN-011, RN-012)."""
     if isinstance(documento, Ilegivel):
         return EntradaInvalida(erro=mensagens.ARQUIVO_ILEGIVEL)  # RN-001, item 1
     entrada = validacao_entrada.validar(documento)
@@ -27,9 +27,8 @@ def processar(
         entrada.despesas, entrada.periodo)
     aceitas = [a.despesa for a in avaliacoes
                if not a.motivos and a.despesa is not None]  # RN-007
-    return Processado(
-        colaborador=entrada.colaborador,
-        periodo=entrada.periodo,
-        grupos=resultado.justificar(calculo.calcular(aceitas)),
-        recusadas=[a for a in avaliacoes if a.motivos],  # RN-007
+    return resultado.montar(
+        entrada,
+        calculo.calcular(aceitas),
+        [a for a in avaliacoes if a.motivos],  # RN-007
     )

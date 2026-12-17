@@ -266,7 +266,7 @@
     `test_caso45_valor_de_mil_na_justificativa`
   - **Commit:**
 
-- [ ] **T-018** — RN-012: total, completude e ordem dos grupos
+- [x] **T-018** — RN-012: total, completude e ordem dos grupos
   - `resultado.py`: total, ordem dos grupos e das despesas (§4.3).
   - **Atende:** RN-012, §4.3 (ordem dos grupos e das despesas)
   - **Aceite:** `test_rn012_exemplo_total_472_10_e_completude`,

@@ -75,9 +75,10 @@ class Grupo:
 
 @dataclass(frozen=True)
 class Processado:
-    """Saída do §4.3. Os demais campos entram nas tasks T-015 em diante."""
+    """Saída do §4.3."""
 
     colaborador: Dict[str, str]
     periodo: Dict[str, str]
     grupos: List[Grupo]
     recusadas: List[AvaliacaoDespesa]  # despesas_recusadas, ordem da entrada
+    total_reembolsavel: Decimal        # RN-012

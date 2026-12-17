@@ -15,7 +15,6 @@ TESTES = RAIZ / "tests"
 # IDs da spec ainda sem teste. Só encolhe: cada task tira os IDs que passou a
 # testar, no mesmo commit (tasks.md, "Regras deste arquivo").
 PENDENTES = [
-    "RN-012",
     "caso 53", "caso 54",
 ]
 
