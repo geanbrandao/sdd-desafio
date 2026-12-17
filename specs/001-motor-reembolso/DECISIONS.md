@@ -10,6 +10,28 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-024 — Data sem taxa usa a taxa anterior mais próxima (AMB-035) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item B: "a taxa da data da despesa"; o
+câmbio só tem dias úteis e cobre 13/07 a 28/07; o e-004 é de sábado.
+
+**O que mudou na spec:** nova AMB-035 (de: indefinido → para: taxa da data;
+sem ela, a da data anterior mais próxima com taxa para a moeda, sem limite de
+dias; sem nenhuma, `moeda_sem_cotacao`). RN-015 ganha a regra e Aceites
+(e-004 = R$ 178,80; 31/07 usa 28/07; 10/07 recusada); §7 ganha os casos 70 e 71.
+
+**Por quê:** convenção da PTAX, citada no arquivo; a taxa do dia seguinte não
+existia na data da despesa. Alternativas descartadas: próxima data com taxa;
+só a data exata.
+
+**O que isso invalidou:** nada além da RN-015 (nova).
+
+**Tasks afetadas:** tasks novas na Fase 5 (RN-015, casos 70 e 71).
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-023 — Campo moeda; moeda sem cotação é recusa individual (AMB-034, RN-015) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item B: campo `moeda` opcional (ISO

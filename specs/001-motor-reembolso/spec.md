@@ -587,17 +587,21 @@ aparece como veio (AMB-016).
 espaços das pontas removidos (qualquer caractere em branco, AMB-021); ausente
 ou nula vale `BRL`. Despesa em `BRL` não consulta o câmbio. Despesa em outra
 moeda tem o valor convertido para reais pela taxa do arquivo de câmbio (§4.4)
-para a sua moeda, na data da despesa (dia sem taxa: AMB-035). Se o arquivo não
-tem taxa que possa ser usada para a moeda, a despesa é recusada com o motivo
-`moeda_sem_cotacao`. Só é verificada quando a data e a moeda da despesa são
+para a sua moeda, na data da despesa. Se a data não tem taxa para a moeda, vale
+a da data anterior mais próxima que tem taxa para ela no arquivo (AMB-035). Se
+não há taxa para a moeda na data nem em data anterior, a despesa é recusada com
+o motivo `moeda_sem_cotacao`. Só é verificada quando a data e a moeda da despesa são
 válidas (RN-002). As moedas do arquivo são comparadas normalizadas da mesma
 forma. O sistema não tem lista própria de moedas: o arquivo de câmbio é a lista.
-**Origem:** comunicado v4, item B; AMB-034.
+**Origem:** comunicado v4, item B; AMB-034; AMB-035.
 **Aceite** (com `exemplos/envelope/cambio.json`):
 - e-006 (GBP 55,00, 2026-07-21) → recusada: "sem taxa de câmbio para GBP em 2026-07-21"; não entra em grupo nem em soma.
 - e-010 (sem `moeda`) e f-003 (`"BRL"`) → em reais, sem consulta ao câmbio.
 - Despesa com `moeda: "eur"` em 2026-07-14 → convertida pela taxa de EUR de 2026-07-14 (5,93).
 - Despesa com `moeda: "R$"` → recusada com `moeda_sem_cotacao`.
+- e-004 (EUR 30,00, sábado 2026-07-18) → taxa de 2026-07-17 (5,96): R$ 178,80.
+- Despesa em USD de 2026-07-31 → taxa de 2026-07-28 (5,51).
+- Despesa em USD de 2026-07-10 (antes da primeira taxa do arquivo) → recusada: "sem taxa de câmbio para USD em 2026-07-10".
 
 ## 6. Ambiguidades identificadas e decisões
 
@@ -971,6 +975,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** é um problema de uma despesa, não da entrada nem do sistema; recusar só ela segue a AMB-012 (recusar a despesa, processar o resto) e informa o colaborador do que falta. O formato segue o padrão já usado nos outros campos. Alternativas descartadas: entrada inteira inválida; falha de execução por câmbio incompleto.
 **Regra afetada:** RN-002, RN-006, RN-007, RN-015; §3; §4.1
 
+### AMB-035 — Data da despesa sem taxa de câmbio
+
+**Tipo:** dado ausente
+**Texto original do RH (v4):** "A conversão usa a **taxa da data da despesa**, não a taxa de hoje." No arquivo: "Cotacoes publicadas apenas em dias uteis bancarios."
+**O que não está claro:** o arquivo de câmbio não tem taxa em fins de semana (e-004, sábado 18/07) nem fora do intervalo que cobre (01 a 12/07 e 29 a 31/07). A taxa "da data" pode ser a do último dia anterior com taxa, a do próximo dia com taxa, ou só a da data exata, recusando a despesa quando não há.
+**Decisão:** vale a taxa da data da despesa; se a data não tem taxa para a moeda, vale a da data anterior mais próxima que tem taxa para essa moeda no arquivo. Não há limite de dias para trás. Sem taxa na data nem antes dela, a despesa é recusada com `moeda_sem_cotacao` (AMB-034); a mensagem cita a data da despesa. Exemplos: e-004 (sábado 18/07) usa a taxa de 17/07, 5,96, e vale R$ 178,80; uma despesa de 31/07 usa a de 28/07; uma de 10/07 é recusada.
+**Justificativa:** é a convenção da PTAX, que o próprio arquivo cita: num dia sem publicação, a cotação vigente é a do último dia útil. Usar a do dia seguinte seria usar uma taxa que ainda não existia na data da despesa. Alternativas descartadas: taxa do próximo dia com taxa; só a taxa exata, recusando despesas de fim de semana.
+**Regra afetada:** RN-015
+
 
 ---
 
@@ -1053,6 +1066,8 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 67 | Moeda ausente ou nula | sem `moeda`, ou `moeda: null` | em reais (`BRL`), sem consulta ao câmbio | RN-002, RN-015 |
 | 68 | Moeda em minúsculas | `moeda: "eur"` | convertida como EUR | RN-015 |
 | 69 | Moeda que não é texto | `moeda: 978` | recusada `tipo_invalido` (moeda) | RN-002 |
+| 70 | Despesa estrangeira em fim de semana | e-004: EUR 30,00 em 2026-07-18 (sábado) | taxa de 2026-07-17 (5,96): R$ 178,80 | RN-015 |
+| 71 | Despesa estrangeira antes da primeira taxa | USD em 2026-07-10 | recusada `moeda_sem_cotacao`: "sem taxa de câmbio para USD em 2026-07-10" | RN-015 |
 
 ## 8. Ordem de aplicação das regras
 
