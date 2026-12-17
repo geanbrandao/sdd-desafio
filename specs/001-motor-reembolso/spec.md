@@ -480,15 +480,15 @@ despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
 
 ### RN-008 — Nota fiscal obrigatória na data
 
-**Regra:** para cada data, soma-se o valor informado de todas as despesas não
-recusadas individualmente daquela data, de todas as categorias, antes de
-qualquer limite. Se essa soma for maior que o limiar de nota da política
+**Regra:** para cada data, soma-se o valor informado em reais (convertido pela
+RN-015, quando em outra moeda) de todas as despesas não recusadas
+individualmente daquela data, de todas as categorias, antes de qualquer limite. Se essa soma for maior que o limiar de nota da política
 (`nota_fiscal_obrigatoria_acima_de`, §4.4; R$ 100,00 na v4; o valor exato do
 limiar não exige nota) e ao menos uma dessas despesas tiver `tem_nota_fiscal` falso, todos
 os grupos daquela data ficam com situação `recusado` e valor reembolsável
 R$ 0,00, inclusive os de despesas com nota. Não há reembolso parcial nem
 pendência.
-**Origem:** política do RH, item 5; AMB-004, AMB-005 (com complemento), AMB-006.
+**Origem:** política do RH, item 5; AMB-004, AMB-005 (com complemento), AMB-006; AMB-037.
 **Aceite** (com `exemplos/envelope/politica-v4.json`, limiar R$ 100,00; salvo indicação, centro de custo fora da política, tabela `padrao`):
 - 03/07: d-001 R$ 72,50 + d-002 R$ 38,00 = R$ 110,50, ambas com nota, CC-ENG-PLATAFORMA → nota exigida e presente; grupo reembolsa R$ 75,00.
 - 06/07: d-003 R$ 100,00 + d-004 R$ 100,01 = R$ 200,01, ambas sem nota → grupo `recusado`, R$ 0,00.
@@ -496,6 +496,8 @@ pendência.
 - Data só com transporte de R$ 100,01 sem nota → `recusado`, R$ 0,00.
 - Data com alimentação R$ 50,00 com nota e transporte R$ 60,00 sem nota (soma R$ 110,00) → os dois grupos `recusado`, R$ 0,00.
 - Hospedagem R$ 690,00 sem nota → `recusado`, R$ 0,00.
+- e-005 (USD 40,00 sem nota, 2026-07-20, taxa 5,50 → R$ 220,00, CC-COMERCIAL) → soma da data R$ 220,00 acima de R$ 100,00 → `recusado`, R$ 0,00.
+- e-003 (EUR 14,50 sem nota, 2026-07-15, taxa 5,88 → R$ 85,26, sozinha na data) → nota não exigida.
 
 ### RN-009 — Limite diário por data e categoria
 
@@ -507,7 +509,8 @@ situação `integral`, reembolsa a soma. Soma acima do limite → situação
 `parcial`, reembolsa exatamente o limite; o excedente não é reembolsado e
 nenhuma despesa é recusada por isso. Cada despesa de hospedagem conta como uma
 diária na sua data, sem ler a descrição; várias hospedagens na mesma data
-compartilham o mesmo limite. Todas as categorias, inclusive `representacao`,
+compartilham o mesmo limite. A soma do grupo usa os valores em reais (RN-015);
+os limites são sempre em reais. Todas as categorias, inclusive `representacao`,
 seguem a mesma unidade: soma da data na categoria.
 **Origem:** política do RH, itens 1, 2, 3 e 4; comunicado v4, item A; AMB-001, AMB-002, AMB-007; RN-014.
 **Aceite** (com `exemplos/envelope/politica-v4.json`; salvo indicação, centro de custo fora da política, tabela `padrao`):
@@ -661,6 +664,7 @@ forma. O sistema não tem lista própria de moedas: o arquivo de câmbio é a li
 **Decisão (complemento — valor somado):** a soma da data usa os valores informados nas despesas, antes de qualquer teto de categoria (AMB-001, AMB-002), e só das despesas não recusadas individualmente (AMB-015). Exemplo: em 03/07, d-001 (R$ 72,50) e d-002 (R$ 38,00) somam R$ 110,50; a nota é obrigatória na data, mesmo que o reembolso de alimentação fique limitado a R$ 60,00.
 **Justificativa (complemento):** o que precisa ser comprovado é o valor todo que o colaborador gastou, não o que será reembolsado; se a soma usasse o valor limitado, um dia com R$ 300,00 de alimentação sem nota reembolsaria R$ 60,00 sem comprovação.
 **Complemento (v4):** o limiar é o do arquivo de política (AMB-004, complemento v4).
+**Complemento (v4 — moeda):** a soma da data é em reais, com os valores convertidos pela RN-015; a despesa em moeda estrangeira segue a regra da nota como qualquer outra (AMB-037).
 **Regra afetada:** RN-008
 
 ### AMB-006 — Consequência da falta de nota fiscal obrigatória
@@ -1001,6 +1005,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** é o arredondamento comercial comum; arredondar uma vez, na conversão, faz o valor mostrado na saída ser o mesmo usado nas contas. Alternativas descartadas: meio para o par; truncar; manter exato e arredondar só na saída (o valor mostrado diferiria do usado nas contas).
 **Regra afetada:** RN-015; AMB-026; §4.3
 
+### AMB-037 — Limiar da nota fiscal com despesa em moeda estrangeira
+
+**Tipo:** unidade de aplicação
+**Texto original do RH (v4):** "Os limites da política são sempre em BRL. Uma despesa em EUR é convertida antes de ser comparada ao limite."
+**O que não está claro:** o comunicado fala do limite da categoria, não do limiar da nota fiscal (R$ 100,00, também no arquivo de política, com `moeda_base` BRL). O limiar pode ser comparado com o valor convertido (soma da data em reais), com o valor na moeda original (o que exigiria somas por moeda), ou a despesa estrangeira pode ficar fora da regra da nota (nota fiscal seria documento brasileiro).
+**Decisão:** o limiar é comparado com o valor convertido. A soma da data (AMB-005) é feita em reais, com os valores convertidos pela RN-015, e a despesa em moeda estrangeira segue a regra da nota como qualquer outra. Exemplo: e-005 (USD 40,00 sem nota, R$ 220,00) sozinha em 20/07 → nota exigida e ausente → `recusado`, R$ 0,00.
+**Justificativa:** o arquivo de política está em BRL e o comunicado manda converter antes de comparar com a política; o limiar da nota é um valor da política como o limite. Uma soma única por data, em reais, mantém a AMB-005 como está. Alternativas descartadas: moeda original (somas por moeda, 40 USD não exigiria nota); despesa estrangeira fora da regra da nota.
+**Regra afetada:** RN-008, RN-009; AMB-005
+
 
 ---
 
@@ -1087,6 +1100,7 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 71 | Despesa estrangeira antes da primeira taxa | USD em 2026-07-10 | recusada `moeda_sem_cotacao`: "sem taxa de câmbio para USD em 2026-07-10" | RN-015 |
 | 72 | Conversão com meio centavo | USD 10,75 em 2026-07-13 (taxa 5,42 → 58,265) | R$ 58,27 | RN-015 |
 | 73 | Conversão com terceira casa abaixo do meio | EUR 14,55 em 2026-07-15 (taxa 5,88 → 85,554) | R$ 85,55 | RN-015 |
+| 74 | Nota com despesa estrangeira | e-005: USD 40,00 sem nota em 2026-07-20 (R$ 220,00), transporte CC-COMERCIAL | soma da data R$ 220,00; nota exigida e ausente; `recusado`, R$ 0,00 | RN-008, RN-015 |
 
 ## 8. Ordem de aplicação das regras
 

@@ -10,6 +10,32 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-026 — Limiar da nota compara o valor convertido (AMB-037) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item B: o comunicado manda converter
+antes de comparar ao limite, mas não fala do limiar da nota; o e-005 (USD 40,00
+sem nota) muda entre R$ 0,00 e R$ 150,00 conforme a leitura.
+
+**O que mudou na spec:** nova AMB-037 (de: indefinido → para: soma da data em
+reais, com valores convertidos; despesa estrangeira segue a regra da nota).
+RN-008 e RN-009 dizem que usam os valores em reais; RN-008 ganha Aceites
+(e-005 `recusado`; e-003 sem nota exigida); AMB-005 ganha complemento; §7
+ganha o caso 74.
+
+**Por quê:** a política está em BRL e o comunicado manda converter antes de
+comparar; soma única por data mantém a AMB-005. Alternativas descartadas:
+moeda original (somas por moeda); despesa estrangeira fora da regra da nota.
+
+**O que isso invalidou:** RN-008 e RN-009 ("valor informado" passa a ser o
+valor em reais).
+
+**Tasks afetadas:** T-014 (soma da data em reais), T-015 (soma do grupo em
+reais). Tasks novas na Fase 5: caso 74.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-025 — Valor convertido arredondado ao centavo, meio para cima (AMB-036) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item B: valor × taxa pode ter quatro
