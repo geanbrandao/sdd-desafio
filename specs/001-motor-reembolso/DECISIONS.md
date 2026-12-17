@@ -10,6 +10,35 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-018 — Política ou câmbio inválido é falha de execução (AMB-030) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11): com os arquivos da AMB-029, a AMB-028 não
+cobria arquivo de política ou de câmbio ausente, ilegível ou fora do formato.
+
+**O que mudou na spec:** nova AMB-030 (de: indefinido → para: falha de
+execução — erro no terminal, nenhum arquivo, término com falha; os dois
+arquivos são sempre verificados, antes da entrada, mesmo sem despesa
+estrangeira). Novo §4.4 com a forma válida dos dois arquivos; §4 passa a ter
+duas exceções ao "sempre grava"; AMB-016 (decisão 1) e AMB-028 (decisão 3)
+alinhadas; §8 ganha o passo 0; §9 atualizado; §7 ganha os casos 56 a 58.
+
+**Por quê:** não se termina com sucesso o que falhou; o problema não está nas
+despesas, e `entrada_invalida` mandaria corrigir a coisa errada; arquivo
+informado com erro é erro de quem executou, usado ou não. Alternativas
+descartadas: gravar `entrada_invalida` com mensagem própria; exigir o câmbio só
+com despesa estrangeira.
+
+**O que isso invalidou:** AMB-016 e AMB-028 ("única exceção" ao "sempre
+grava"); §9 (lista dos casos de falha). No código: a CLI só conhece falha de
+saída (código de término, `plan.md` DT-010).
+
+**Tasks afetadas:** T-021 (CLI: novos casos de falha). Tasks novas na Fase 5:
+leitura e validação dos dois arquivos (§4.4) e casos 56 a 58.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-017 — Política e câmbio lidos de arquivo, com argumentos opcionais (AMB-029) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item A do comunicado: "o motor precisa
@@ -34,15 +63,15 @@ arquivos na pasta da entrada.
 AMB-028 (complemento: argumento além de `--input`/`--output` era sempre
 desconhecido). No código: limites e categorias escritos no sistema (DT-001 e
 convenção "limites só em `politica.py`" do CLAUDE.md); a CLI rejeita hoje
-`--politica`/`--cambio` como argumento desconhecido. O "fora de escopo" do
-CLAUDE.md ("sem interface além de `calcular --input --output`") precisa ser
-alinhado.
+`--politica`/`--cambio` como argumento desconhecido. CLAUDE.md alinhado em
+commit separado (convenção de limites, valores monetários, ampliação em viagem e
+"fora de escopo" da interface).
 
 **Tasks afetadas:** T-021 (CLI: argumentos e caso 54), T-022 (README:
 comando); T-010 (categorias e limites deixam de ser constantes). Tasks novas na
 Fase 5: leitura dos dois arquivos e caso 55.
 
-**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+**Custo:** 3 arquivos (spec.md, DECISIONS.md, CLAUDE.md).
 
 ---
 

@@ -56,9 +56,11 @@ Sem `--politica`, vale `exemplos/envelope/politica-v4.json`; sem `--cambio`, val
 `exemplos/envelope/cambio.json`; os dois caminhos padrão são do repositório do
 sistema, qualquer que seja a pasta de onde o comando roda. Ele
 sempre grava o arquivo de saída (AMB-016) e termina com sucesso quando a saída
-foi gravada, inclusive com entrada inválida. A única exceção: sem caminho de
-saída, ou com um caminho que não pode ser gravado, não há onde gravar; o sistema
-mostra uma mensagem de erro no terminal e termina com falha (AMB-028). Um comando
+foi gravada, inclusive com entrada inválida. Há duas exceções, em que o sistema
+mostra uma mensagem de erro no terminal, não grava arquivo e termina com falha:
+sem caminho de saída, ou com um caminho que não pode ser gravado, não há onde
+gravar (AMB-028); e o arquivo de política ou o de câmbio, informado ou padrão,
+está ausente, ilegível ou fora do formato do §4.4 (AMB-030). Um comando
 fora dessa interface (sem `--input`, sem o subcomando `calcular`, com argumento
 desconhecido, ou com `--politica` ou `--cambio` sem caminho) é erro de chamada, não de dados: o sistema mostra no terminal o
 erro e a forma correta de uso, não grava arquivo e termina com falha, mesmo que
@@ -236,6 +238,31 @@ decimal e ponto separando os milhares (AMB-023): `R$ 110,50`, `R$ 1.480,00`,
   ]
 }
 ```
+
+### 4.4 Arquivos de política e de câmbio
+
+Lidos a cada execução, antes da entrada (AMB-029, AMB-030). Os dois são sempre
+verificados, mesmo que nenhuma despesa use câmbio. Um arquivo é válido quando
+existe, pode ser lido, é um JSON legível e segue a forma abaixo; campos fora
+dela são ignorados. Os números seguem as definições do §4.1 (sem expoente; casas
+contadas como escritas).
+
+**Política** (`exemplos/envelope/politica-v4.json`):
+
+| Campo | Válido quando |
+|---|---|
+| (raiz) | é objeto |
+| `padrao` | é objeto com ao menos uma categoria |
+| `centros_custo` | é objeto; cada valor é objeto com ao menos uma categoria |
+| cada categoria (em `padrao` e em cada centro de custo) | nome é texto não vazio; valor é objeto com `limite` número maior ou igual a zero, até duas casas decimais |
+| `nota_fiscal_obrigatoria_acima_de` | número maior ou igual a zero, até duas casas decimais |
+
+**Câmbio** (`exemplos/envelope/cambio.json`):
+
+| Campo | Válido quando |
+|---|---|
+| (raiz) | é objeto |
+| `taxas` | é objeto; cada chave é data real AAAA-MM-DD; cada valor é objeto em que cada chave é texto não vazio (a moeda) e cada valor é número maior que zero |
 
 ## 5. Regras de negócio
 
@@ -662,7 +689,7 @@ qualquer outro dia.
 **Tipo:** dado ausente
 **Texto original do RH:** (a política não trata de entrada malformada)
 **O que não está claro:** (1) o que o sistema entrega quando a entrada como um todo não pode ser processada — só um aviso de falha sem arquivo de saída, um arquivo de saída com o erro, ou os dois; (2) o que torna a entrada inteira inválida.
-**Decisão (1 — comportamento):** o sistema sempre gera o arquivo de saída (única exceção: sem caminho de saída gravável, AMB-028). Quando a entrada inteira é inválida, a saída não traz nenhuma despesa processada e informa o que tornou a entrada inválida, com uma mensagem que identifica o problema e o dado recebido (ex.: "período inválido: início 2026-06-25 fora da competência 2026-07"). A validação para no primeiro problema encontrado: se houver mais de um, só o primeiro é informado. Não há outra forma de sinalizar a entrada inválida além do arquivo de saída: o sistema termina com sucesso (AMB-028).
+**Decisão (1 — comportamento):** o sistema sempre gera o arquivo de saída (exceções: sem caminho de saída gravável, AMB-028; política ou câmbio inválido, AMB-030). Quando a entrada inteira é inválida, a saída não traz nenhuma despesa processada e informa o que tornou a entrada inválida, com uma mensagem que identifica o problema e o dado recebido (ex.: "período inválido: início 2026-06-25 fora da competência 2026-07"). A validação para no primeiro problema encontrado: se houver mais de um, só o primeiro é informado. Não há outra forma de sinalizar a entrada inválida além do arquivo de saída: o sistema termina com sucesso (AMB-028).
 **Justificativa (1):** a saída fica padronizada — quem consome sempre lê o mesmo arquivo; parar no primeiro erro é suficiente, porque a entrada já está errada e precisa ser reenviada, mesmo que o usuário precise reenviar para descobrir o próximo erro.
 **Decisão (2 — o que torna a entrada inválida):** a entrada é verificada na ordem e com as mensagens da tabela da RN-001; o primeiro item que falhar é o problema informado. Em resumo: o arquivo precisa ser legível; o colaborador, existir com `id`, `nome` e `centro_custo`; o período, existir com competência, início e fim válidos e coerentes entre si (AMB-009, complemento); e a lista de despesas, existir com pelo menos uma despesa.
 Campos que não fazem parte do formato do exemplo são ignorados.
@@ -801,7 +828,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Tipo:** dado ausente
 **Texto original do RH:** (a política não trata de execução do sistema)
 **O que não está claro:** a AMB-016 diz que o sistema sempre grava o arquivo de saída, mas não cobre: arquivo de entrada inexistente ou sem permissão de leitura; caminho de saída ausente ou que não pode ser gravado; e como o sistema sinaliza o término (sucesso ou falha).
-**Decisão:** (1) arquivo de entrada inexistente ou que não pode ser lido é tratado como arquivo ilegível: saída `entrada_invalida` com "arquivo de entrada ilegível". (2) Sem caminho de saída, ou com caminho que não pode ser gravado, não há onde gravar: é a única exceção ao "sempre grava"; o sistema mostra uma mensagem de erro no terminal e termina com falha. (3) Sempre que o arquivo de saída é gravado, inclusive com `entrada_invalida`, o sistema termina com sucesso; termina com falha só no caso (2).
+**Decisão:** (1) arquivo de entrada inexistente ou que não pode ser lido é tratado como arquivo ilegível: saída `entrada_invalida` com "arquivo de entrada ilegível". (2) Sem caminho de saída, ou com caminho que não pode ser gravado, não há onde gravar: é a única exceção ao "sempre grava"; o sistema mostra uma mensagem de erro no terminal e termina com falha. (3) Sempre que o arquivo de saída é gravado, inclusive com `entrada_invalida`, o sistema termina com sucesso; termina com falha só no caso (2) e nos casos da AMB-030.
 **Justificativa:** quem chama o sistema sempre lê o arquivo de saída (AMB-016); a falha fica só para quando não existe arquivo para ler.
 **Decisão (complemento — comando fora da interface):** um comando que não segue a interface do §4 — sem `--input`, sem o subcomando `calcular`, com outro subcomando ou com argumento desconhecido — é erro de chamada, não de dados. O sistema mostra no terminal o que está errado e a forma correta de uso, não grava arquivo e termina com falha, mesmo que `--output` tenha sido informado. Exemplo: `calcular --output resultado.json` (sem `--input`) → erro no terminal, nenhum arquivo gravado, término com falha. A decisão (1) continua valendo para um `--input` informado que aponta para arquivo inexistente ou ilegível.
 **Justificativa (complemento):** a AMB-016 e esta AMB tratam dos dados recebidos; um comando errado não chegou a ser uma execução do sistema. Gravar "arquivo de entrada ilegível" seria uma mensagem falsa (o arquivo não foi lido, faltou o argumento). Mostrar o erro e o uso correto é o comportamento esperado de uma ferramenta de terminal.
@@ -816,6 +843,16 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Decisão:** dois argumentos opcionais, `--politica <arquivo>` e `--cambio <arquivo>`, que apontam para os arquivos que o sistema lê. Sem o argumento, o sistema lê o arquivo padrão: `exemplos/envelope/politica-v4.json` e `exemplos/envelope/cambio.json`, do repositório do sistema, qualquer que seja a pasta de onde o comando roda. Nenhum limite, categoria ou taxa fica escrito no sistema: sem argumento, os valores vêm do arquivo padrão, não de valores internos. O comando fixo do desafio (`calcular --input --output`) continua funcionando sem mudança. `--politica` ou `--cambio` sem caminho é comando fora da interface (AMB-028, complemento 2).
 **Justificativa:** quem executa decide de onde vêm a política e as taxas e pode apontar qualquer arquivo; como não são obrigatórios, o comando do desafio continua válido e usa os arquivos que existem no repositório. Ler sempre de arquivo segue o comunicado ("ler a política de fora, não de dentro do código") e evita ter os mesmos números em dois lugares. Alternativas descartadas: limites internos quando o argumento falta (contraria o comunicado e duplica os valores); caminho fixo sem argumento (o executor não escolhe o arquivo); arquivos na pasta da entrada (exige cópia em cada pasta de entrada).
 **Regra afetada:** §4; AMB-028
+
+### AMB-030 — Arquivo de política ou de câmbio ausente ou inválido
+
+**Tipo:** dado ausente
+**Texto original do RH (v4):** "O motor precisa ler a política de fora, não de dentro do código." / "As taxas estão em `cambio.json`."
+**O que não está claro:** a AMB-028 cobre o arquivo de entrada (ilegível → `entrada_invalida`, término com sucesso) e o de saída (sem onde gravar → falha), mas não os arquivos da AMB-029. Não está dito (1) se um arquivo de política ou de câmbio ausente, ilegível ou fora do formato gera uma saída `entrada_invalida` ou uma falha de execução; (2) se o câmbio precisa ser válido quando nenhuma despesa usa câmbio.
+**Decisão (1):** é falha de execução, como a saída sem onde gravar (AMB-028, decisão 2): o sistema mostra no terminal uma mensagem de erro que identifica o arquivo e o problema, não grava arquivo de saída e termina com falha. Vale para o arquivo informado no argumento e para o arquivo padrão. Os dois arquivos são verificados antes da entrada: com política ou câmbio inválido, nada é gravado, mesmo que a entrada também seja inválida. A forma válida de cada arquivo está no §4.4.
+**Decisão (2):** o câmbio é sempre verificado. Um arquivo de câmbio inválido é falha mesmo que todas as despesas sejam em BRL e nenhuma taxa seja usada.
+**Justificativa:** o sistema não deve terminar com sucesso quando algo falhou; o problema não está nas despesas do colaborador, e uma saída `entrada_invalida` mandaria corrigir a entrada errada. Um arquivo informado com erro é erro de quem executou, seja ele usado ou não. Alternativas descartadas: gravar `entrada_invalida` com mensagem própria; exigir o câmbio só quando alguma despesa não está em BRL.
+**Regra afetada:** §4, §4.4; AMB-016; AMB-028
 
 
 ---
@@ -882,6 +919,9 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 53 | Saída sem onde gravar | sem `--output`, ou caminho não gravável | mensagem de erro no terminal; nenhum arquivo; termina com falha | §4 |
 | 54 | Comando fora da interface | `calcular --output resultado.json` (sem `--input`); ou argumento desconhecido; ou sem `calcular`; ou `--politica` sem caminho | erro e forma de uso no terminal; nenhum arquivo, mesmo com `--output`; termina com falha | §4 |
 | 55 | Política e câmbio sem argumento | `calcular --input <entrada> --output <saída>`, rodado de uma pasta fora do repositório | lê `exemplos/envelope/politica-v4.json` e `exemplos/envelope/cambio.json` do repositório do sistema | §4, AMB-029 |
+| 56 | Política ilegível | `--politica` aponta para arquivo inexistente ou que não é JSON | erro no terminal; nenhum arquivo; termina com falha | §4, AMB-030 |
+| 57 | Câmbio inválido sem despesa estrangeira | `--cambio` aponta para arquivo sem `taxas`; todas as despesas em BRL | erro no terminal; nenhum arquivo; termina com falha | §4, AMB-030 |
+| 58 | Política inválida e entrada inválida | política com `limite` negativo; entrada sem `colaborador` | erro no terminal pela política; nenhum arquivo (a entrada não chega a ser lida) | §4, AMB-030 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -890,6 +930,7 @@ recusa individual (passos 2–6) vem antes das somas (passos 8–9), então uma
 despesa recusada nunca pesa no limite nem na exigência de nota (AMB-015); e a
 exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 
+0. **Política e câmbio (§4.4, AMB-030).** Se algum arquivo falhar, erro no terminal, nada é gravado e nada mais é feito.
 1. **Entrada inteira (RN-001).** Se falhar, a saída é o erro e nada mais é feito.
 2. **Formato de cada despesa (RN-002).** Todos os erros de formato da despesa.
 3. **Id repetido (RN-003).** Para todas as despesas com `id` válido, com ou sem erro de formato.
@@ -909,7 +950,7 @@ O sistema está pronto quando:
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
 - [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
-- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável ou com comando fora da interface ele termina com falha, sem arquivo (AMB-028).
+- [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável, com comando fora da interface ou com arquivo de política ou de câmbio inválido ele termina com falha, sem arquivo (AMB-028, AMB-030).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
 - [ ] Nenhum valor reembolsável de grupo passa do limite da categoria (R$ 60,00, R$ 80,00, R$ 250,00) e nenhum é negativo.
 
