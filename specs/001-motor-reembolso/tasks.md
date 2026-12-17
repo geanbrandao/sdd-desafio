@@ -309,7 +309,7 @@
     `test_dt011_toda_rn_e_caso_tem_teste_ou_esta_pendente` com `PENDENTES` vazia
   - **Commit:**
 
-- [ ] **T-022** — README
+- [x] **T-022** — README
   - Requisito (Python 3.9+), comando de execução, comando de testes, mapa
     spec → plan → tasks.
   - **Atende:** rubrica, critério 5 (roda pelo README)
