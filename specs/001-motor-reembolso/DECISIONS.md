@@ -10,6 +10,25 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-032 — Conferência à mão da spec 1.2: §8 e AMB-019 alinhados · `2026-12-17`
+
+**Gatilho:** conferência à mão das despesas dos três arquivos de exemplo contra
+a spec 1.2 (sessão 11). Todas as 28 despesas bateram com o §4.3; a releitura
+achou três textos desatualizados.
+
+**O que mudou na spec:** sem regra nova. §8: passo 6 inclui a moeda na
+duplicata; passo 8 e o parágrafo de abertura dizem "valor informado em reais".
+AMB-019 ganha complemento v4 (ordem completa dos motivos na RN-007; moeda na
+duplicata).
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** nenhuma além das já listadas nas D-023 e D-026.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-031 — Saídas esperadas da v4: exemplo refeito e os dois arquivos do envelope (§4.3) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11): com as D-017 a D-030, o JSON de exemplo

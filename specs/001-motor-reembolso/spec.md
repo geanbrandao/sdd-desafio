@@ -992,6 +992,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (3):** erro de formato é erro de formato: a duplicata só é percebida ao olhar a outra despesa, e a primeira já terá sido apontada com formato errado; comparar dados malformados não traz informação confiável.
 **Decisão (3 — complemento: id repetido e erro de formato):** a regra acima vale só para duplicata. Id repetido (AMB-018) é outro problema — é erro do identificador, não do conteúdo — e é verificado sempre que o id está presente e é texto não vazio, mesmo que a despesa tenha erro de formato em outro campo. Exemplo: a despesa nº 2 tem id d-003 e valor −45,00; a nº 5 tem id d-003 e é um almoço de R$ 40,00 bem formatado. A nº 2 é recusada com "valor negativo"; a nº 5 é recusada com "id repetido: d-003".
 **Justificativa (3 — complemento):** duplicata é a mesma despesa lançada duas vezes, e despesas com conteúdo diferente podem ser legítimas (dois cafés de mesmo valor, no mesmo lugar, no mesmo dia — AMB-011); já dois lançamentos com o mesmo identificador são erro do identificador, seja qual for o conteúdo.
+**Complemento (v4):** a ordem completa dos motivos, com `categoria_fora_do_centro_de_custo` (AMB-032) e `moeda_sem_cotacao` (AMB-034), está na RN-007; a moeda entra na comparação de duplicatas (AMB-011, complemento v4).
 **Regra afetada:** RN-007, RN-006, RN-003
 
 ### AMB-020 — Campo presente com valor nulo
@@ -1297,7 +1298,7 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 As regras são aplicadas nesta ordem. A ordem muda o resultado: por exemplo, a
 recusa individual (passos 2–6) vem antes das somas (passos 8–9), então uma
 despesa recusada nunca pesa no limite nem na exigência de nota (AMB-015); e a
-exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
+exigência de nota (passo 8) usa o valor informado em reais, antes do limite (passo 9).
 
 0. **Política e câmbio (§4.4, AMB-030).** Se algum arquivo falhar, erro no terminal, nada é gravado e nada mais é feito.
 1. **Entrada inteira (RN-001).** Se falhar, a saída é o erro e nada mais é feito. Com a entrada válida, o centro de custo escolhe a tabela do colaborador (RN-014), usada nos passos 4 e 9.
@@ -1305,9 +1306,9 @@ exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 3. **Id repetido (RN-003).** Para todas as despesas com `id` válido, com ou sem erro de formato.
 4. **Categoria (RN-004).** Normalização e reconhecimento contra a tabela do colaborador (RN-014), para toda despesa com `categoria` texto.
 5. **Período (RN-005) e cotação (RN-015).** Para toda despesa com data válida; a cotação, também só com moeda válida.
-6. **Duplicatas (RN-006).** Só entre despesas sem erro de formato, com categoria e valor normalizados, independente dos passos 3 a 5.
+6. **Duplicatas (RN-006).** Só entre despesas sem erro de formato, com categoria, valor e moeda normalizados, independente dos passos 3 a 5.
 7. **Recusa individual (RN-007).** Despesa com qualquer motivo dos passos 2–6 é recusada, com todos os motivos, e sai das somas.
-8. **Nota fiscal por data (RN-008).** Com as despesas restantes: soma da data (todas as categorias, valores informados); se passar do limiar de nota da política e faltar nota em alguma, todos os grupos da data ficam `recusado`.
+8. **Nota fiscal por data (RN-008).** Com as despesas restantes: soma da data (todas as categorias, valores informados em reais, RN-015); se passar do limiar de nota da política e faltar nota em alguma, todos os grupos da data ficam `recusado`.
 9. **Limite por data e categoria (RN-009, RN-010).** Para os grupos não recusados no passo 8, com o limite da tabela do colaborador (RN-014): `integral` ou `parcial`, sem ampliação de viagem; o dia da semana não importa (RN-013).
 10. **Saída (RN-011, RN-012).** Justificativas, total e montagem da saída do §4.3.
 
