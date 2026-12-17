@@ -51,3 +51,14 @@ FORA_DO_PERIODO = (
     "fora_do_periodo", "data {data} fora do período {inicio} a {fim}"
 )
 DUPLICATA = ("duplicata", "duplicata de {id}")
+
+# RN-011: justificativa do grupo, conforme a situação. Valores já formatados
+# por formatacao.reais (AMB-023); {limiar} é politica.LIMIAR_NOTA_FISCAL.
+JUSTIFICATIVA_INTEGRAL = "soma {soma} dentro do limite de {limite}"
+JUSTIFICATIVA_PARCIAL = (
+    "soma {soma} acima do limite de {limite}; reembolsado o limite"
+)
+JUSTIFICATIVA_RECUSADO = (
+    "nota fiscal obrigatória na data {data} (soma da data {soma_data} "
+    "acima de {limiar}) e ausente em: {ids}"
+)

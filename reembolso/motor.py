@@ -2,7 +2,13 @@
 
 from typing import Union
 
-from reembolso import calculo, mensagens, recusa_individual, validacao_entrada
+from reembolso import (
+    calculo,
+    mensagens,
+    recusa_individual,
+    resultado,
+    validacao_entrada,
+)
 from reembolso.leitura import Ilegivel, ObjetoLido
 from reembolso.modelo import EntradaInvalida, Processado
 
@@ -10,10 +16,8 @@ from reembolso.modelo import EntradaInvalida, Processado
 def processar(
     documento: Union[ObjetoLido, Ilegivel],
 ) -> Union[EntradaInvalida, Processado]:
-    """§8: passos 1 (RN-001), 2 a 7 (RN-002 a RN-007), 8 e 9 (RN-008 a RN-010).
-
-    O passo 10 entra nas tasks T-017 e T-018.
-    """
+    """§8: passos 1 (RN-001), 2 a 7 (RN-002 a RN-007), 8 e 9 (RN-008 a
+    RN-010) e 10 (RN-011; RN-012 na T-018)."""
     if isinstance(documento, Ilegivel):
         return EntradaInvalida(erro=mensagens.ARQUIVO_ILEGIVEL)  # RN-001, item 1
     entrada = validacao_entrada.validar(documento)
@@ -26,6 +30,6 @@ def processar(
     return Processado(
         colaborador=entrada.colaborador,
         periodo=entrada.periodo,
-        grupos=calculo.calcular(aceitas),
+        grupos=resultado.justificar(calculo.calcular(aceitas)),
         recusadas=[a for a in avaliacoes if a.motivos],  # RN-007
     )

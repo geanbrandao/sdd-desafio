@@ -61,10 +61,7 @@ class AvaliacaoDespesa:
 
 @dataclass(frozen=True)
 class Grupo:
-    """RN-009: despesas não recusadas de uma data e categoria.
-
-    `justificativa` entra na T-017.
-    """
+    """RN-009: despesas não recusadas de uma data e categoria."""
 
     data: date
     categoria: str                      # normalizada (RN-004)
@@ -73,6 +70,7 @@ class Grupo:
     limite: Decimal                     # RN-009
     situacao: str                       # "integral" | "parcial" | "recusado"
     valor_reembolsavel: Decimal
+    justificativa: str = ""             # RN-011, preenchida no passo 10
 
 
 @dataclass(frozen=True)

@@ -440,6 +440,15 @@ class TestCasosBorda(unittest.TestCase):
             {("2026-07-18", "alimentacao"): ("integral", Decimal("47.20"))},
         )
 
+    def test_caso45_valor_de_mil_na_justificativa(self) -> None:
+        g = grupos(despesa(1, categoria="hospedagem",
+                           valor=numero("1480.00")))
+        self.assertEqual(
+            g[("2026-07-03", "hospedagem")].justificativa,
+            "soma R$ 1.480,00 acima do limite de R$ 250,00; "
+            "reembolsado o limite",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

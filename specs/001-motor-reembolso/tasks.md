@@ -256,7 +256,7 @@
 
 ## Fase 3 — Saída
 
-- [ ] **T-017** — RN-011: justificativas e formato `R$`
+- [x] **T-017** — RN-011: justificativas e formato `R$`
   - `formatacao.py` (DT-008) e as três frases em `mensagens.py`.
   - **Atende:** RN-011, AMB-002, AMB-003, AMB-023; caso 45
   - **Aceite:** `test_rn011_justificativa_integral`,
