@@ -10,6 +10,38 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-023 — Campo moeda; moeda sem cotação é recusa individual (AMB-034, RN-015) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item B: campo `moeda` opcional (ISO
+4217, ausente = BRL); o `cambio.json` só tem USD e EUR e o e-006 está em GBP.
+
+**O que mudou na spec:** nova AMB-034 (de: só reais → para: `moeda` opcional;
+sem taxa no câmbio → recusa individual `moeda_sem_cotacao`). Formato (proposto
+e aceito sem objeção): ausente/nula = BRL; presente, texto não vazio;
+normalizada em maiúsculas e sem espaços nas pontas; BRL não consulta câmbio;
+sem lista ISO própria. Nova RN-015 (conversão — completada pelas AMB-035 a
+037). §3 (só reais → só pelo arquivo de câmbio); §4.1 ganha `moeda`; §4.3
+(`despesas_recusadas`); RN-002 ganha a linha `moeda` e Aceites; RN-006 e
+AMB-011 comparam a moeda (consequência: 22 EUR e 22 BRL não são a mesma
+despesa); RN-007 ganha o código e a ordem; §8 (passo 5) e §9 (RN-015); §7
+ganha os casos 66 a 69.
+
+**Por quê:** problema de uma despesa, não da entrada nem do sistema; segue a
+AMB-012. Alternativas descartadas: entrada inteira inválida; falha de execução
+por câmbio incompleto.
+
+**O que isso invalidou:** §3 ("só trabalha com reais"); §4.1 ("valor em
+reais"); RN-002 (campos); RN-006 (campos comparados); RN-007 (códigos e
+ordem).
+
+**Tasks afetadas:** T-002 (leitura do campo), T-007 (formato: moeda), T-012
+(duplicata com moeda), T-013 (código e ordem). Tasks novas na Fase 5: RN-015 e
+casos 66 a 69.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-022 — Limites e limiar de nota da tabela do colaborador (alinhamento do item A) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item A, fechado pelas D-019 a D-021: as

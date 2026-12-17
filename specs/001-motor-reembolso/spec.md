@@ -40,7 +40,8 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
   tabela padrão (RN-014, AMB-031).
 - **Não aprova nem paga.** Só calcula o valor reembolsável e a justificativa; não
   há integração com financeiro ou folha.
-- **Só trabalha com reais.** Não há conversão de moeda.
+- **Só converte moeda pelo arquivo de câmbio.** Não busca cotação em outra
+  fonte nem calcula taxa entre moedas a partir de outras (RN-015, AMB-034).
 - **Processa um colaborador e um período por arquivo.**
 - **Não aplica limite mensal ou acumulado.** Só os limites diários da política.
 - **Não interpreta texto livre.** Descrição e fornecedor não são usados para
@@ -89,8 +90,9 @@ e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 | `despesas[].categoria` | texto | categoria; reconhecida após minúsculas e remoção de espaços nas pontas (AMB-013) quando está na tabela do colaborador (RN-004, RN-014) | sim (idem) |
 | `despesas[].descricao` | texto não vazio | o que foi gasto | sim (idem) |
 | `despesas[].fornecedor` | texto não vazio | onde foi gasto | sim (idem) |
-| `despesas[].valor` | número maior que zero, até duas casas decimais | valor gasto, em reais | sim (idem) |
+| `despesas[].valor` | número maior que zero, até duas casas decimais | valor gasto, na moeda da despesa | sim (idem) |
 | `despesas[].tem_nota_fiscal` | verdadeiro ou falso | se a despesa tem nota fiscal | sim (idem) |
+| `despesas[].moeda` | texto não vazio | moeda do valor (ISO 4217); comparada em maiúsculas e sem espaços nas pontas; ausente ou nula vale `BRL` (AMB-034) | não |
 
 Um campo presente com valor nulo conta como ausente (AMB-020). Um texto formado
 só por espaços conta como vazio (AMB-021). Em toda a spec, "espaço" é qualquer
@@ -138,7 +140,7 @@ recusada individualmente) ou em `despesas_recusadas`.
 | `grupos[].valor_reembolsavel` | número | quanto o grupo reembolsa (RN-008, RN-009) |
 | `grupos[].situacao` | texto | `"integral"` (soma até o limite), `"parcial"` (soma acima do limite, reembolsa o limite) ou `"recusado"` (nota fiscal obrigatória ausente na data, reembolsa 0) |
 | `grupos[].justificativa` | texto | frase conforme a RN-011 |
-| `despesas_recusadas` | lista | despesas recusadas individualmente (RN-002 a RN-006), na ordem da entrada; lista vazia se não houver |
+| `despesas_recusadas` | lista | despesas recusadas individualmente (RN-002 a RN-006, RN-015), na ordem da entrada; lista vazia se não houver |
 | `despesas_recusadas[].posicao` | número inteiro | posição da despesa na lista de entrada, a partir de 1 |
 | `despesas_recusadas[].id` | texto ou nulo | `id` da despesa; nulo quando ausente ou inválido |
 | `despesas_recusadas[].motivos` | lista | todos os motivos de recusa (RN-007), cada um com `codigo` e `mensagem` conforme a tabela da RN-007 |
@@ -339,6 +341,7 @@ Os valores seguem na saída exatamente como vieram. Se a despesa não é um obje
 | `fornecedor` | presente, texto, não vazio | `campo_ausente`, `tipo_invalido`, `campo_vazio` |
 | `valor` | presente, número, maior que zero, até duas casas decimais | `campo_ausente`, `tipo_invalido`, `valor_negativo`, `valor_zero`, `valor_casas_decimais` (negativo e mais de duas casas podem ocorrer juntos, nessa ordem) |
 | `tem_nota_fiscal` | presente, verdadeiro ou falso | `campo_ausente`, `tipo_invalido` |
+| `moeda` | ausente (vale `BRL`) ou texto não vazio | `tipo_invalido`, `campo_vazio` |
 
 **Origem:** AMB-012, AMB-014, AMB-017, AMB-018 (política omissa sobre formato); AMB-020; AMB-021.
 **Aceite:**
@@ -356,6 +359,8 @@ Os valores seguem na saída exatamente como vieram. Se a despesa não é um obje
 - Despesa com `id: "  "` → `campo_vazio` (id); na saída, `id: null`; não participa da verificação de id repetido (RN-003).
 - Despesa com `valor: -45.333` → `valor_negativo`, `valor_casas_decimais`.
 - Despesa sem `id` na posição 3 → em `despesas_recusadas` com `posicao: 3`, `id: null`, motivo `campo_ausente` (id).
+- Despesa sem `moeda` ou com `moeda: null` → válida, em `BRL`.
+- Despesa com `moeda: 978` → `tipo_invalido` (moeda); com `moeda: "  "` → `campo_vazio` (moeda).
 
 ### RN-003 — Identificador repetido
 
@@ -421,7 +426,7 @@ e só entre despesas de `id` diferente pela comparação da RN-003 (mesmo `id` �
 RN-003). Duas despesas são
 duplicatas quando têm iguais: data, categoria normalizada (RN-004), descrição e
 fornecedor (exatamente como vieram), valor (como quantia: 45, 45.0 e 45.00 são
-iguais) e indicação de nota fiscal. A primeira de um conjunto de duplicatas, na
+iguais), indicação de nota fiscal e moeda (normalizada; ausente é `BRL`). A primeira de um conjunto de duplicatas, na
 ordem da entrada, segue pelas demais regras; cada uma das seguintes é recusada
 com o motivo `duplicata`, citando o `id` da primeira. A verificação é feita
 mesmo que as despesas tenham outros motivos de recusa (categoria, período).
@@ -434,16 +439,18 @@ mesmo que as despesas tenham outros motivos de recusa (categoria, período).
 - Duas despesas iguais exceto descrição `Almoco` / `almoco` → não são duplicatas.
 - Nº 1 `id: "x"`, nº 2 `id: "y"` e nº 3 `id: "x"`, todas com o mesmo almoço → nº 2 com `[duplicata]` ("duplicata de x"); nº 3 com `[id_repetido, duplicata]` ("id repetido: x", "duplicata de x") (AMB-027).
 - Duas despesas idênticas com valor −45,00 → ambas com motivos `[valor_negativo]`, nenhuma com `duplicata`.
+- Duas despesas iguais exceto moeda `EUR` / `BRL` → não são duplicatas; sem `moeda` / `"brl"` → duplicatas.
 
 ### RN-007 — Recusa individual: motivos e exclusão das somas
 
-**Regra:** uma despesa com ao menos um motivo das RN-002 a RN-006 é recusada
+**Regra:** uma despesa com ao menos um motivo das RN-002 a RN-006 ou da RN-015 é recusada
 individualmente: aparece em `despesas_recusadas` com todos os seus motivos,
 nesta ordem: formato (na ordem dos campos da RN-002), `id_repetido`,
 `categoria_nao_reconhecida` ou `categoria_fora_do_centro_de_custo` (nunca os
-dois), `fora_do_periodo`, `duplicata`. Uma verificação que
+dois), `fora_do_periodo`, `moeda_sem_cotacao`, `duplicata`. Uma verificação que
 depende de um campo ausente ou inválido não é feita (sem data válida não se
-verifica o período; sem categoria texto não se verifica a categoria). Uma
+verifica o período nem a cotação; sem categoria texto não se verifica a
+categoria; com moeda inválida não se verifica a cotação). Uma
 despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
 (RN-008, RN-009).
 
@@ -461,6 +468,7 @@ despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
 | `categoria_nao_reconhecida` | `categoria '<categoria como veio>' não reconhecida; categorias aceitas: <categorias da tabela do colaborador, na ordem da RN-004, separadas por vírgula e espaço>` |
 | `categoria_fora_do_centro_de_custo` | `categoria '<categoria como veio>' não reembolsável no centro de custo <centro_custo como veio>` |
 | `fora_do_periodo` | `data <data> fora do período <inicio> a <fim>` |
+| `moeda_sem_cotacao` | `sem taxa de câmbio para <moeda como veio> em <data>` |
 | `duplicata` | `duplicata de <id da primeira>` |
 
 **Origem:** AMB-015; AMB-019 (decisão 1).
@@ -572,6 +580,24 @@ aparece como veio (AMB-016).
 - `" cc-comercial "` → tabela do CC-COMERCIAL; na saída, `"centro_custo": " cc-comercial "`.
 
 ---
+
+### RN-015 — Conversão de moeda
+
+**Regra:** a moeda da despesa (AMB-034) é convertida para maiúsculas e tem os
+espaços das pontas removidos (qualquer caractere em branco, AMB-021); ausente
+ou nula vale `BRL`. Despesa em `BRL` não consulta o câmbio. Despesa em outra
+moeda tem o valor convertido para reais pela taxa do arquivo de câmbio (§4.4)
+para a sua moeda, na data da despesa (dia sem taxa: AMB-035). Se o arquivo não
+tem taxa que possa ser usada para a moeda, a despesa é recusada com o motivo
+`moeda_sem_cotacao`. Só é verificada quando a data e a moeda da despesa são
+válidas (RN-002). As moedas do arquivo são comparadas normalizadas da mesma
+forma. O sistema não tem lista própria de moedas: o arquivo de câmbio é a lista.
+**Origem:** comunicado v4, item B; AMB-034.
+**Aceite** (com `exemplos/envelope/cambio.json`):
+- e-006 (GBP 55,00, 2026-07-21) → recusada: "sem taxa de câmbio para GBP em 2026-07-21"; não entra em grupo nem em soma.
+- e-010 (sem `moeda`) e f-003 (`"BRL"`) → em reais, sem consulta ao câmbio.
+- Despesa com `moeda: "eur"` em 2026-07-14 → convertida pela taxa de EUR de 2026-07-14 (5,93).
+- Despesa com `moeda: "R$"` → recusada com `moeda_sem_cotacao`.
 
 ## 6. Ambiguidades identificadas e decisões
 
@@ -693,6 +719,7 @@ aparece como veio (AMB-016).
 **Justificativa (1):** duas notas com descrição diferente podem ser despesas legítimas distintas, como dois cafés de mesmo valor no mesmo lugar.
 **Decisão (2 — tratamento):** entre despesas duplicatas entre si, a primeira na ordem em que aparece na entrada segue normalmente pelas demais regras; as seguintes são recusadas. A saída indica cada despesa recusada por duplicata e de qual despesa ela é duplicata. Exemplo: d-006 segue normalmente; d-007 é recusada com o motivo "duplicata de d-006"; a data 09/07 reembolsa R$ 54,90.
 **Justificativa (2):** manter a primeira lida e recusar as próximas é o que faz mais sentido para uma entrada que é uma lista; não há cenário em que manter a última faria sentido.
+**Complemento (v4):** a moeda também é comparada, normalizada, e moeda ausente é `BRL` (AMB-034).
 **Regra afetada:** RN-006
 
 ### AMB-012 — Despesa com valor negativo (estorno) e despesas fora do formato
@@ -935,6 +962,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** "de forma alguma" é proibição, não corte ao limite; uma despesa que não pode ser reembolsada é recusada individualmente, como a de categoria fora da política, e por isso não pesa nas somas (AMB-015). A mensagem diz o que aconteceu, em vez de "reembolsado o limite" de R$ 0,00. Alternativa descartada: zero como limite comum (grupo `parcial` de R$ 0,00, somando para a nota da data).
 **Regra afetada:** RN-004, RN-014; §4.4
 
+### AMB-034 — Campo moeda e moeda sem cotação
+
+**Tipo:** dado ausente
+**Texto original do RH (v4):** "A entrada agora pode trazer um campo `moeda` (ISO 4217). Quando ausente, assume-se `BRL`." / "As taxas estão em `cambio.json`."
+**O que não está claro:** o arquivo de câmbio só tem USD e EUR; uma despesa em moeda sem taxa no arquivo (e-006, GBP, código ISO válido) pode ser recusada individualmente, invalidar a entrada inteira, ou ser falha de execução (arquivo de câmbio incompleto, AMB-030). Também não está dito o formato aceito do campo.
+**Decisão:** despesa em moeda sem taxa no arquivo de câmbio é recusada individualmente com `moeda_sem_cotacao` ("sem taxa de câmbio para GBP em 2026-07-21"); o resto da entrada segue. Formato: `moeda` ausente ou nula vale `BRL` (comunicado; AMB-020); presente, precisa ser texto não vazio (`tipo_invalido`, `campo_vazio`); é comparada em maiúsculas e sem espaços nas pontas, como categoria, id e centro de custo; `BRL` nunca consulta o câmbio. O sistema não tem lista de códigos ISO: qualquer moeda sem taxa no arquivo, seja GBP ou um código inexistente, recebe o mesmo motivo. Na ordem dos motivos, vem depois de `fora_do_periodo` e antes de `duplicata`; não é verificada sem data ou moeda válidas. A moeda entra na comparação de duplicatas (AMB-011, complemento v4).
+**Justificativa:** é um problema de uma despesa, não da entrada nem do sistema; recusar só ela segue a AMB-012 (recusar a despesa, processar o resto) e informa o colaborador do que falta. O formato segue o padrão já usado nos outros campos. Alternativas descartadas: entrada inteira inválida; falha de execução por câmbio incompleto.
+**Regra afetada:** RN-002, RN-006, RN-007, RN-015; §3; §4.1
+
 
 ---
 
@@ -1013,6 +1049,10 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 63 | Categoria inexistente com categoria extra no centro de custo | CC-COMERCIAL; `coworking` | recusada `categoria_nao_reconhecida`; aceitas: alimentacao, transporte_urbano, hospedagem, representacao | RN-004 |
 | 64 | Categoria com limite zero | CC-ENG-PLATAFORMA; hospedagem R$ 480,00 com nota | recusada `categoria_fora_do_centro_de_custo`; sem grupo | RN-004, RN-014 |
 | 65 | Limite zero fora da soma da nota | CC-ENG-PLATAFORMA; na mesma data, hospedagem R$ 300,00 com nota e alimentação R$ 50,00 sem nota | hospedagem recusada; soma da data R$ 50,00; nota não exigida; alimentação `integral`, R$ 50,00 | RN-004, RN-008 |
+| 66 | Moeda sem taxa no câmbio | e-006: GBP 55,00 em 2026-07-21 | recusada `moeda_sem_cotacao`: "sem taxa de câmbio para GBP em 2026-07-21"; fora das somas | RN-015 |
+| 67 | Moeda ausente ou nula | sem `moeda`, ou `moeda: null` | em reais (`BRL`), sem consulta ao câmbio | RN-002, RN-015 |
+| 68 | Moeda em minúsculas | `moeda: "eur"` | convertida como EUR | RN-015 |
+| 69 | Moeda que não é texto | `moeda: 978` | recusada `tipo_invalido` (moeda) | RN-002 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -1026,7 +1066,7 @@ exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 2. **Formato de cada despesa (RN-002).** Todos os erros de formato da despesa.
 3. **Id repetido (RN-003).** Para todas as despesas com `id` válido, com ou sem erro de formato.
 4. **Categoria (RN-004).** Normalização e reconhecimento contra a tabela do colaborador (RN-014), para toda despesa com `categoria` texto.
-5. **Período (RN-005).** Para toda despesa com data válida.
+5. **Período (RN-005) e cotação (RN-015).** Para toda despesa com data válida; a cotação, também só com moeda válida.
 6. **Duplicatas (RN-006).** Só entre despesas sem erro de formato, com categoria e valor normalizados, independente dos passos 3 a 5.
 7. **Recusa individual (RN-007).** Despesa com qualquer motivo dos passos 2–6 é recusada, com todos os motivos, e sai das somas.
 8. **Nota fiscal por data (RN-008).** Com as despesas restantes: soma da data (todas as categorias, valores informados); se passar do limiar de nota da política e faltar nota em alguma, todos os grupos da data ficam `recusado`.
@@ -1039,7 +1079,7 @@ O sistema está pronto quando:
 
 - [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 238.10.
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
-- [ ] Cada regra RN-001 a RN-014 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
+- [ ] Cada regra RN-001 a RN-015 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
 - [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável, com comando fora da interface ou com arquivo de política ou de câmbio inválido ele termina com falha, sem arquivo (AMB-028, AMB-030).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
