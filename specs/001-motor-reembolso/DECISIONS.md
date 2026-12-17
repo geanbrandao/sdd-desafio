@@ -10,6 +10,31 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-030 — Item C (fila de aprovação manual) fora de escopo · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item C, opcional: itens com valor
+reembolsável acima de R$ 500,00 ficariam pendentes de aprovação do gestor, com
+um estado por item.
+
+**O que mudou na spec:** §3 ganha o item "não tem fila de aprovação manual".
+Nada mais muda: §3 ("não aprova nem paga"), RN-008 e AMB-006 ("não há
+pendência") continuam valendo.
+
+**Por quê:** decisão do usuário de não fazer o item opcional. Levantado antes
+da decisão: o C invalidaria §3, RN-008/AMB-006, AMB-003/RN-011 (despesa sem
+valor reembolsável próprio) e §4.3, e abriria decisões novas ("item" = despesa,
+grupo ou solicitação — por grupo, com a tabela v4, nunca dispararia, porque o
+maior limite é R$ 400,00; fronteira dos R$ 500,00; estados; total com
+pendentes; origem do valor de R$ 500,00, que não está no arquivo de política).
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** nenhuma.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-029 — Vigência da política é ignorada (AMB-040) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11): o arquivo de política traz `vigencia` e

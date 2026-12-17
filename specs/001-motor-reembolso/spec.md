@@ -40,6 +40,10 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
   tabela padrão (RN-014, AMB-031).
 - **Não aprova nem paga.** Só calcula o valor reembolsável e a justificativa; não
   há integração com financeiro ou folha.
+- **Não tem fila de aprovação manual.** O item C do comunicado v4 (itens acima
+  de R$ 500,00 pendentes de aprovação do gestor, com um estado por item),
+  marcado como opcional, não é feito: a saída não tem estado de aprovação nem
+  pendência, e o reembolso segue só a `situacao` de cada grupo (RN-009, RN-008).
 - **Só converte moeda pelo arquivo de câmbio.** Não busca cotação em outra
   fonte nem calcula taxa entre moedas a partir de outras (RN-015, AMB-034).
 - **Processa um colaborador e um período por arquivo.**
