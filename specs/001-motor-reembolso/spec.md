@@ -86,7 +86,7 @@ e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 | `despesas` | lista com pelo menos uma despesa | despesas da solicitação, na ordem de lançamento | sim |
 | `despesas[].id` | texto não vazio, único na lista | identificador da despesa | sim (só a despesa é recusada se faltar) |
 | `despesas[].data` | texto AAAA-MM-DD, data real | data em que a despesa ocorreu | sim (idem) |
-| `despesas[].categoria` | texto | categoria; reconhecida após minúsculas e remoção de espaços nas pontas (AMB-013): `alimentacao`, `transporte_urbano` ou `hospedagem` | sim (idem) |
+| `despesas[].categoria` | texto | categoria; reconhecida após minúsculas e remoção de espaços nas pontas (AMB-013) quando está na tabela do colaborador (RN-004, RN-014) | sim (idem) |
 | `despesas[].descricao` | texto não vazio | o que foi gasto | sim (idem) |
 | `despesas[].fornecedor` | texto não vazio | onde foi gasto | sim (idem) |
 | `despesas[].valor` | número maior que zero, até duas casas decimais | valor gasto, em reais | sim (idem) |
@@ -377,17 +377,29 @@ conteúdo igual ou diferente.
 
 **Regra:** a categoria é convertida para minúsculas e tem os espaços do início e
 do fim removidos (qualquer caractere em branco, AMB-021); nenhuma outra
-conversão é feita. Se o resultado não for
-`alimentacao`, `transporte_urbano` ou `hospedagem`, a despesa é recusada com o
-motivo `categoria_nao_reconhecida`. A categoria normalizada é a usada em todas
-as regras seguintes e na saída.
-**Origem:** política do RH, item 9; AMB-013; AMB-021 (complemento).
-**Aceite:**
-- d-014 (`ALIMENTACAO`, R$ 61,00) → grupo `alimentacao` de 31/07, reembolsa R$ 60,00.
+conversão é feita. Ela é comparada com os nomes de categoria do arquivo de
+política (§4.4), normalizados da mesma forma:
+- está na tabela do colaborador (RN-014) → reconhecida;
+- não está na tabela do colaborador, mas está na tabela de algum outro centro
+  de custo da política → recusada com o motivo `categoria_fora_do_centro_de_custo`;
+- não está em nenhuma tabela da política → recusada com o motivo
+  `categoria_nao_reconhecida`.
+
+A lista de categorias aceitas da mensagem (RN-007) é a da tabela do
+colaborador: primeiro as da `padrao`, depois as do seu centro de custo que não
+estão na `padrao`, cada parte na ordem em que aparece no arquivo, escritas como
+no arquivo. A categoria normalizada é a usada em todas as regras seguintes e na
+saída.
+**Origem:** política do RH, item 9; comunicado v4, item A; AMB-013; AMB-021 (complemento); AMB-032.
+**Aceite** (com `exemplos/envelope/politica-v4.json`):
+- d-014 (`ALIMENTACAO`, CC-ENG-PLATAFORMA) → reconhecida como `alimentacao`.
 - `" Hospedagem "` → reconhecida como `hospedagem`.
 - `"alimentacao\n"` (quebra de linha no fim) e `"\talimentacao"` (tabulação no início) → reconhecidas como `alimentacao`.
-- `alimentação` (com acento) → recusada: "categoria 'alimentação' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
-- d-005 (`coworking`) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
+- `alimentação` (com acento), centro de custo fora da política → recusada: "categoria 'alimentação' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
+- d-005 (`coworking`, CC-ENG-PLATAFORMA) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
+- e-009 (`coworking`, CC-COMERCIAL) → recusada: "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem, representacao".
+- f-003 (`representacao`, CC-SUPORTE-N2) → recusada com `categoria_fora_do_centro_de_custo`: "categoria 'representacao' não reembolsável no centro de custo CC-SUPORTE-N2".
+- `representacao` no CC-ADM → recusada com `categoria_fora_do_centro_de_custo` (não está no CC-ADM nem na `padrao`).
 
 ### RN-005 — Período de competência
 
@@ -426,7 +438,8 @@ mesmo que as despesas tenham outros motivos de recusa (categoria, período).
 **Regra:** uma despesa com ao menos um motivo das RN-002 a RN-006 é recusada
 individualmente: aparece em `despesas_recusadas` com todos os seus motivos,
 nesta ordem: formato (na ordem dos campos da RN-002), `id_repetido`,
-`categoria_nao_reconhecida`, `fora_do_periodo`, `duplicata`. Uma verificação que
+`categoria_nao_reconhecida` ou `categoria_fora_do_centro_de_custo` (nunca os
+dois), `fora_do_periodo`, `duplicata`. Uma verificação que
 depende de um campo ausente ou inválido não é feita (sem data válida não se
 verifica o período; sem categoria texto não se verifica a categoria). Uma
 despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
@@ -443,7 +456,8 @@ despesa recusada individualmente não entra em nenhum grupo nem em nenhuma soma
 | `valor_zero` | `valor igual a zero` |
 | `valor_casas_decimais` | `valor com mais de duas casas decimais` |
 | `id_repetido` | `id repetido: <id da primeira despesa com aquele id, como veio>` |
-| `categoria_nao_reconhecida` | `categoria '<categoria como veio>' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem` |
+| `categoria_nao_reconhecida` | `categoria '<categoria como veio>' não reconhecida; categorias aceitas: <categorias da tabela do colaborador, na ordem da RN-004, separadas por vírgula e espaço>` |
+| `categoria_fora_do_centro_de_custo` | `categoria '<categoria como veio>' não reembolsável no centro de custo <centro_custo como veio>` |
 | `fora_do_periodo` | `data <data> fora do período <inicio> a <fim>` |
 | `duplicata` | `duplicata de <id da primeira>` |
 
@@ -684,6 +698,7 @@ aparece como veio (AMB-016).
 **Decisão (2 — categoria não reconhecida):** uma despesa cuja categoria, após a normalização, não é `alimentacao`, `transporte_urbano` nem `hospedagem` é recusada. O sistema não distingue categoria fora da política de categoria escrita fora do formato: em ambos os casos o motivo é um só e informa a categoria recebida e as categorias aceitas. Exemplo: d-005 é recusada com o motivo "categoria 'coworking' não reconhecida; categorias aceitas: alimentacao, transporte_urbano, hospedagem".
 **Justificativa (2):** é o melhor formato de saída para o usuário e, pensando numa interface futura, já gera uma mensagem de erro bem formatada.
 **Complemento:** "espaço", na remoção das pontas, é qualquer caractere em branco (AMB-021, complemento).
+**Complemento (v4):** a lista de categorias aceitas passa a ser a da tabela do colaborador (RN-014), e a categoria que existe em outro centro de custo tem motivo próprio (AMB-032).
 **Regra afetada:** RN-004
 
 ### AMB-014 — Valor com mais de duas casas decimais
@@ -886,6 +901,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa (2):** é o mesmo critério já usado para a categoria (AMB-013) e o id (AMB-022); um centro de custo digitado com caixa ou espaço diferente é o mesmo centro de custo e não deve cair na padrão sem aviso.
 **Regra afetada:** RN-014; §3; AMB-016
 
+### AMB-032 — Categoria fora da tabela do colaborador
+
+**Tipo:** unidade de aplicação
+**Texto original do RH (v4):** "`CC-COMERCIAL` tem uma categoria nova, `representacao`, que não existia na v3." / "Categorias fora da política não são reembolsáveis." (v3, item 9)
+**O que não está claro:** com tabelas por centro de custo (RN-014), as categorias aceitas deixam de ser as mesmas para todos, e surge uma categoria que existe na política mas não para o colaborador (`representacao` fora do CC-COMERCIAL). Não está dito se isso é o mesmo caso da categoria que não existe na política (AMB-013, decisão 2: um motivo só, com a lista de aceitas) ou um caso próprio, nem qual lista de aceitas a mensagem mostra.
+**Decisão:** dois motivos. A categoria que está na tabela de algum centro de custo da política, mas não na tabela do colaborador, é recusada com `categoria_fora_do_centro_de_custo` ("categoria 'representacao' não reembolsável no centro de custo CC-SUPORTE-N2"). A categoria que não está em nenhuma tabela continua com `categoria_nao_reconhecida`, e a lista de aceitas passa a ser a da tabela do colaborador: primeiro as da `padrao`, depois as do centro de custo que não estão na `padrao`, cada parte na ordem do arquivo. Os nomes do arquivo são comparados normalizados como a categoria da despesa (AMB-013). Exemplos: f-003 (`representacao`, CC-SUPORTE-N2) → `categoria_fora_do_centro_de_custo`; e-009 (`coworking`, CC-COMERCIAL) → `categoria_nao_reconhecida`, aceitas: alimentacao, transporte_urbano, hospedagem, representacao.
+**Justificativa:** a mensagem fica mais completa: quem lançou `representacao` não errou a escrita, a categoria existe, só não vale para o seu centro de custo, e dizer isso é mais útil que listar as aceitas. A categoria que não existe em lugar nenhum continua tratada como na AMB-013. Alternativa descartada: um motivo só, com a lista da tabela do colaborador.
+**Regra afetada:** RN-004, RN-007; AMB-013
+
 
 ---
 
@@ -957,6 +981,8 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 59 | Centro de custo sem a categoria | CC-ADM; hospedagem R$ 300,00 | limite da padrão: `parcial`, R$ 250,00 | RN-014 |
 | 60 | Centro de custo com caixa e espaço diferentes | `centro_custo: " cc-comercial "`; alimentação R$ 95,00 | tabela do CC-COMERCIAL: `parcial`, R$ 90,00; na saída, `" cc-comercial "` | RN-014 |
 | 61 | Centro de custo fora da política | CC-SUPORTE-N2; alimentação R$ 58,00 | tabela padrão: `integral`, R$ 58,00 | RN-014 |
+| 62 | Categoria de outro centro de custo | CC-SUPORTE-N2; `representacao` R$ 190,00 | recusada `categoria_fora_do_centro_de_custo`: "categoria 'representacao' não reembolsável no centro de custo CC-SUPORTE-N2" | RN-004 |
+| 63 | Categoria inexistente com categoria extra no centro de custo | CC-COMERCIAL; `coworking` | recusada `categoria_nao_reconhecida`; aceitas: alimentacao, transporte_urbano, hospedagem, representacao | RN-004 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -969,7 +995,7 @@ exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 1. **Entrada inteira (RN-001).** Se falhar, a saída é o erro e nada mais é feito. Com a entrada válida, o centro de custo escolhe a tabela do colaborador (RN-014), usada nos passos 4 e 9.
 2. **Formato de cada despesa (RN-002).** Todos os erros de formato da despesa.
 3. **Id repetido (RN-003).** Para todas as despesas com `id` válido, com ou sem erro de formato.
-4. **Categoria (RN-004).** Normalização e reconhecimento, para toda despesa com `categoria` texto.
+4. **Categoria (RN-004).** Normalização e reconhecimento contra a tabela do colaborador (RN-014), para toda despesa com `categoria` texto.
 5. **Período (RN-005).** Para toda despesa com data válida.
 6. **Duplicatas (RN-006).** Só entre despesas sem erro de formato, com categoria e valor normalizados, independente dos passos 3 a 5.
 7. **Recusa individual (RN-007).** Despesa com qualquer motivo dos passos 2–6 é recusada, com todos os motivos, e sai das somas.

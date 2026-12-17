@@ -10,6 +10,39 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-020 — Categoria de outro centro de custo tem motivo próprio (AMB-032) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11): com tabelas por centro de custo (RN-014),
+a lista fixa de categorias aceitas da RN-004 deixou de valer, e `representacao`
+passou a existir só para o CC-COMERCIAL (f-003 no CC-SUPORTE-N2).
+
+**O que mudou na spec:** nova AMB-032 (de: um motivo, lista fixa → para:
+`categoria_fora_do_centro_de_custo` para categoria de outro centro de custo;
+`categoria_nao_reconhecida` com a lista da tabela do colaborador, `padrao`
+primeiro e depois as do centro de custo, na ordem do arquivo). RN-004 reescrita
+com Aceites da v4; tabela da RN-007 ganha o código novo e a lista variável;
+ordem dos motivos da RN-007 atualizada; §4.1 (categoria), §8 (passo 4) e
+AMB-013 (complemento v4) alinhados; §7 ganha os casos 62 e 63. Junto: os nomes
+de categoria do arquivo são comparados normalizados, como a categoria da
+despesa (coerência com a AMB-031).
+
+**Por quê:** mensagem mais completa; quem lançou `representacao` não errou a
+escrita. Alternativa descartada: um motivo só, com a lista do colaborador.
+
+**O que isso invalidou:** RN-004 (lista fixa e Aceite de d-014 com R$ 60,00 —
+agora só o reconhecimento; o valor de d-014 vai para a decisão dos limites);
+tabela e ordem da RN-007; AMB-013 (decisão 2, em parte). O §4.3 ainda traz a
+mensagem antiga de d-005, que coincide com a nova se `hospedagem` seguir na
+tabela do CC-ENG-PLATAFORMA (AMB-033).
+
+**Tasks afetadas:** T-010 (categoria contra a tabela do colaborador), T-013
+(código novo e ordem), T-017/mensagens (mensagem com lista variável). Tasks
+novas na Fase 5: casos 62 e 63.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-019 — Política padrão por categoria; centro de custo normalizado (AMB-031, RN-014) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item A: "alguns centros de custo não têm
