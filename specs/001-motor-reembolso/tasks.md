@@ -274,7 +274,7 @@
     `test_secao43_despesas_do_grupo_na_ordem_da_entrada`
   - **Commit:**
 
-- [ ] **T-019** — Escrita da saída processada (DT-007)
+- [x] **T-019** — Escrita da saída processada (DT-007)
   - Serializador próprio: `Decimal` com duas casas, `valor` como veio, chaves na
     ordem do §4.3, UTF-8. A CLI passa a gravar entrada válida.
   - **Atende:** §4.3, RN-011 (sem valor individual por despesa), AMB-023

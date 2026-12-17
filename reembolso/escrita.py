@@ -1,16 +1,105 @@
-"""Escrita do arquivo de saída (borda de I/O): spec §4.2, plan DT-007.
-
-Por enquanto só a saída de entrada inválida; a do §4.3 entra na T-019.
-"""
+"""Escrita do arquivo de saída (borda de I/O): spec §4.2 e §4.3, plan DT-007."""
 
 import json
+from decimal import Decimal
+from typing import Any, Dict, List, Union
 
-from reembolso.modelo import EntradaInvalida
+from reembolso.leitura import NumeroLido
+from reembolso.modelo import (
+    AvaliacaoDespesa,
+    DespesaValida,
+    EntradaInvalida,
+    Grupo,
+    Processado,
+)
+
+_RECUO = "  "
 
 
-def gravar(resultado: EntradaInvalida, caminho: str) -> None:
-    """Grava a saída do §4.2 em UTF-8, com as chaves na ordem da tabela."""
-    saida = {"status": "entrada_invalida", "erro": resultado.erro}
-    texto = json.dumps(saida, ensure_ascii=False, indent=2) + "\n"
+def _despesa(despesa: DespesaValida) -> Dict[str, Any]:
+    """§4.3, RN-011: campos como vieram, sem valor reembolsável próprio."""
+    return {
+        "id": despesa.id,
+        "descricao": despesa.descricao,
+        "valor": NumeroLido(despesa.valor_literal),
+        "tem_nota_fiscal": despesa.tem_nota_fiscal,
+    }
+
+
+def _grupo(grupo: Grupo) -> Dict[str, Any]:
+    return {
+        "data": grupo.data.isoformat(),
+        "categoria": grupo.categoria,
+        "despesas": [_despesa(d) for d in grupo.despesas],
+        "valor_informado": grupo.valor_informado,
+        "limite": grupo.limite,
+        "valor_reembolsavel": grupo.valor_reembolsavel,
+        "situacao": grupo.situacao,
+        "justificativa": grupo.justificativa,
+    }
+
+
+def _recusada(avaliacao: AvaliacaoDespesa) -> Dict[str, Any]:
+    return {
+        "posicao": avaliacao.posicao,
+        "id": avaliacao.id_saida,
+        "motivos": [{"codigo": m.codigo, "mensagem": m.mensagem}
+                    for m in avaliacao.motivos],
+    }
+
+
+def _saida(resultado: Union[EntradaInvalida, Processado]) -> Dict[str, Any]:
+    """Estrutura da saída com as chaves na ordem das tabelas do §4.2/§4.3."""
+    if isinstance(resultado, EntradaInvalida):
+        return {"status": "entrada_invalida", "erro": resultado.erro}
+    return {
+        "status": "processado",
+        "colaborador": resultado.colaborador,
+        "periodo": resultado.periodo,
+        "total_reembolsavel": resultado.total_reembolsavel,
+        "grupos": [_grupo(g) for g in resultado.grupos],
+        "despesas_recusadas": [_recusada(a) for a in resultado.recusadas],
+    }
+
+
+def _itens(partes: List[str], abre: str, fecha: str, nivel: int) -> str:
+    if not partes:
+        return abre + fecha
+    dentro = _RECUO * (nivel + 1)
+    return (abre + "\n" + dentro + (",\n" + dentro).join(partes) + "\n"
+            + _RECUO * nivel + fecha)
+
+
+def _json(valor: Any, nivel: int) -> str:
+    """DT-007: só os tipos da saída; `float` não é aceito."""
+    if valor is None:
+        return "null"
+    if type(valor) is bool:
+        return "true" if valor else "false"
+    if type(valor) is int:
+        return str(valor)
+    if isinstance(valor, str):
+        return json.dumps(valor, ensure_ascii=False)
+    if isinstance(valor, Decimal):
+        return "{:.2f}".format(valor)  # até duas casas no núcleo (DT-003)
+    if isinstance(valor, NumeroLido):
+        return valor.literal  # `valor` como veio (§4.3)
+    if isinstance(valor, dict):
+        return _itens(
+            [json.dumps(k, ensure_ascii=False) + ": " + _json(v, nivel + 1)
+             for k, v in valor.items()],
+            "{", "}", nivel)
+    if isinstance(valor, list):
+        return _itens([_json(v, nivel + 1) for v in valor], "[", "]", nivel)
+    raise TypeError("tipo fora da saída: " + type(valor).__name__)
+
+
+def texto(resultado: Union[EntradaInvalida, Processado]) -> str:
+    """Saída do §4.2 ou do §4.3 como texto JSON, recuo de 2 espaços."""
+    return _json(_saida(resultado), 0) + "\n"
+
+
+def gravar(resultado: Union[EntradaInvalida, Processado], caminho: str) -> None:
+    """Grava a saída em UTF-8 (DT-007)."""
     with open(caminho, "w", encoding="utf-8") as arquivo:
-        arquivo.write(texto)
+        arquivo.write(texto(resultado))

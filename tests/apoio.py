@@ -5,11 +5,13 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+from collections import OrderedDict
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Tuple, Union
 
-from reembolso import motor, recusa_individual, validacao_entrada
+from reembolso import escrita, motor, recusa_individual, validacao_entrada
 from reembolso.leitura import ler_texto
 from reembolso.modelo import (
     AvaliacaoDespesa,
@@ -102,6 +104,21 @@ def processar_entrada(
 ) -> Union[EntradaInvalida, Processado]:
     """Entrada montada em dicionário (sem float) → texto JSON → motor."""
     return processar_texto(_texto_json(entrada))
+
+
+def gravado(*despesas: Any) -> bytes:
+    """Bytes do arquivo que a escrita grava para estas despesas (DT-007)."""
+    resultado = processar_entrada(entrada_com_despesas(*despesas))
+    with tempfile.TemporaryDirectory() as pasta:
+        caminho = Path(pasta) / "resultado.json"
+        escrita.gravar(resultado, str(caminho))
+        return caminho.read_bytes()
+
+
+def lido(conteudo: bytes) -> Any:
+    """Saída gravada → JSON com números como Decimal e chaves na ordem."""
+    return json.loads(conteudo.decode("utf-8"), parse_float=Decimal,
+                      object_pairs_hook=OrderedDict)
 
 
 def grupos(*despesas: Any) -> Dict[Tuple[str, str], Grupo]:

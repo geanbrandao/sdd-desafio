@@ -4,7 +4,7 @@ AMB-003, AMB-023)."""
 import unittest
 from decimal import Decimal
 
-from tests.apoio import despesa, grupos, numero
+from tests.apoio import despesa, gravado, grupos, lido, numero
 
 
 class TestRN011Justificativa(unittest.TestCase):
@@ -58,6 +58,18 @@ class TestRN011Justificativa(unittest.TestCase):
             "reembolsado o limite",
         )
         self.assertEqual(grupo.valor_informado, Decimal("1480.00"))
+
+    def test_rn011_grupo_sem_valor_individual(self) -> None:
+        saida = lido(gravado(
+            despesa(1, valor=numero("72.50")),
+            despesa(2, valor=numero("38.00")),
+        ))
+        [grupo] = saida["grupos"]
+        for item in grupo["despesas"]:
+            with self.subTest(id=item["id"]):
+                self.assertEqual(
+                    list(item), ["id", "descricao", "valor", "tem_nota_fiscal"])
+        self.assertEqual(grupo["valor_reembolsavel"], Decimal("60.00"))
 
 
 if __name__ == "__main__":
