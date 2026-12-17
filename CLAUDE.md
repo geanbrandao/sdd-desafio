@@ -63,9 +63,10 @@ O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRA
 - Estrutura: `reembolso/` (código) e `tests/` (testes), conforme `plan.md` §2.
   Núcleo de regras (`motor` e abaixo) é puro: não abre arquivo, não lê `argv`,
   não escreve no terminal, não chama `sys.exit`. I/O só em `cli`, `leitura`, `escrita`.
-- Limites e categorias da política só em `reembolso/politica.py`; textos de
-  mensagens só em `reembolso/mensagens.py`, copiados da spec. Nunca repetir um
-  número ou uma mensagem da política em outro lugar.
+- Limites, categorias e taxas vêm dos arquivos de política e de câmbio (spec
+  AMB-029, §4); nunca como constante no código. Textos de mensagens só em
+  `reembolso/mensagens.py`, copiados da spec. Nunca repetir uma mensagem em
+  outro lugar.
 - Comentários e docstrings citam o ID da spec (`# RN-008`, `AMB-026`), não
   reexplicam a regra.
 - Testes: `test_<id da spec>_<o que verifica>` (ex.: `test_rn008_...`,
@@ -74,8 +75,8 @@ O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRA
   Exceção só para falha de I/O, tratada na `cli` (códigos 0/1/2, `plan.md` DT-010).
 - Tipos: `bool` testado com `type(v) is bool`; número da entrada é sempre `NumeroLido`.
 - Valores monetários: `decimal.Decimal`, criado a partir do **texto** do número
-  no arquivo (`NumeroLido.literal`) ou de constante escrita como texto
-  (`Decimal("60.00")`). **Nunca `float`** em dinheiro, nem `Decimal(<float>)`.
+  no arquivo — entrada, política ou câmbio (`NumeroLido.literal`) — ou de
+  constante escrita como texto (`Decimal("60.00")`). **Nunca `float`** em dinheiro, nem `Decimal(<float>)`.
   Sem arredondamento no núcleo. Saída com duas casas, escrita pelo serializador
   próprio (`plan.md` DT-007). Formato `R$ 1.480,00` só nas mensagens, sem `locale`.
 
@@ -83,6 +84,7 @@ O trabalho é dividido em sessões do Claude Code, declaradas em `docs/ORQUESTRA
 
 - Tudo o que está no §3 da spec (`specs/001-motor-reembolso/spec.md`). Não
   implementar nada dali, nem "de bônus".
-- Ampliação de limites em viagem: nunca aplicada (RN-010). Não criar constante
-  nem parâmetro para ela.
-- Qualquer interface além de `calcular --input --output` (sem `--help`, sem API, sem endpoint).
+- Ampliação de limites em viagem: nunca aplicada (RN-010), mesmo que o arquivo
+  de política traga o percentual. Não criar constante nem parâmetro para ela.
+- Qualquer interface além de `calcular --input --output [--politica] [--cambio]`
+  (spec §4, AMB-029; sem `--help`, sem API, sem endpoint).
