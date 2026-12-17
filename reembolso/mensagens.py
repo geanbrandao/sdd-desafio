@@ -62,3 +62,7 @@ JUSTIFICATIVA_RECUSADO = (
     "nota fiscal obrigatória na data {data} (soma da data {soma_data} "
     "acima de {limiar}) e ausente em: {ids}"
 )
+
+# §4, AMB-028 (2): saída sem onde gravar. A spec pede "uma mensagem de erro no
+# terminal" sem fixar o texto.
+SAIDA_NAO_GRAVAVEL = "erro: não foi possível gravar a saída em {caminho}: {motivo}"

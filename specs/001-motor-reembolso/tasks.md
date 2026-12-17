@@ -297,7 +297,7 @@
 
 ## Fase 4 — CLI completa e README
 
-- [ ] **T-021** — CLI completa: códigos de término, saída não gravável, comando fora da interface
+- [x] **T-021** — CLI completa: códigos de término, saída não gravável, comando fora da interface
   - `argparse` restrito (DT-010), códigos 0/1/2, checagem de versão no
     `__main__`. `PENDENTES` fica vazia.
   - **Atende:** §4, AMB-028 (decisões 2 e 3, complemento); casos 53, 54
