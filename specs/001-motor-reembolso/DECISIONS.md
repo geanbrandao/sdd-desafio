@@ -10,6 +10,39 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-019 — Política padrão por categoria; centro de custo normalizado (AMB-031, RN-014) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item A: "alguns centros de custo não têm
+entrada na tabela. Nesse caso, aplica-se a política padrão". O CC-ADM tem
+entrada, mas não tem hospedagem; e não estava dito como o centro de custo da
+entrada é comparado com o da tabela.
+
+**O que mudou na spec:** nova AMB-031 (de: limites únicos para toda a empresa,
+centro de custo só repassado → para: padrão vale por categoria; centro de custo
+comparado em minúsculas e sem espaços nas pontas). Nova RN-014 (tabela do
+colaborador). §3 e §4.1 dizem que o centro de custo escolhe a tabela; AMB-016
+(decisão 2) diz que centro de custo fora da política não é erro; §8 (passo 1)
+e §9 (RN-001 a RN-014) atualizados; §7 ganha os casos 59 a 61.
+
+**Por quê:** (1) sem entrada para a categoria, aplica-se a padrão, como diz o
+comunicado; para proibir, o arquivo escreve a categoria com limite zero
+(CC-ENG-PLATAFORMA). (2) mesmo critério da categoria (AMB-013) e do id
+(AMB-022). Alternativas descartadas: tabela do centro de custo completa
+(categoria ausente não reembolsável); comparação exata do centro de custo.
+
+**O que isso invalidou:** §3 ("não confere centro de custo", em parte); RN-009
+e AMB-001/002/007 (limites únicos 60/80/250 — o texto dessas regras será
+alinhado na decisão que fecha os limites); RN-004 e AMB-013 (lista fixa de
+categorias — AMB-032). No código: limites e categorias constantes.
+
+**Tasks afetadas:** T-010 (categorias passam a vir da tabela do colaborador),
+T-015 (limite da tabela do colaborador). Tasks novas na Fase 5: RN-014 e casos
+59 a 61.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-018 — Política ou câmbio inválido é falha de execução (AMB-030) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11): com os arquivos da AMB-029, a AMB-028 não

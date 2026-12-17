@@ -35,7 +35,9 @@ Dado o arquivo de despesas de um colaborador num período, o sistema calcula, se
 - **Não verifica a nota fiscal.** Confia na indicação de nota (verdadeiro ou
   falso); não confere se a nota existe nem o seu conteúdo.
 - **Não confere se o colaborador ou o centro de custo existem.** Os dados são
-  repassados para a saída como vieram (AMB-016).
+  repassados para a saída como vieram (AMB-016). O centro de custo só escolhe a
+  tabela de limites; um centro de custo fora da política não é erro e usa a
+  tabela padrão (RN-014, AMB-031).
 - **Não aprova nem paga.** Só calcula o valor reembolsável e a justificativa; não
   há integração com financeiro ou folha.
 - **Só trabalha com reais.** Não há conversão de moeda.
@@ -76,7 +78,7 @@ e RN-002 (cada despesa). Campos fora desta tabela são ignorados.
 | `colaborador` | objeto | quem pede o reembolso; repassado para a saída sem verificação de existência | sim (entrada inválida se faltar) |
 | `colaborador.id` | texto não vazio | identificador do colaborador | sim |
 | `colaborador.nome` | texto não vazio | nome do colaborador | sim |
-| `colaborador.centro_custo` | texto não vazio | centro de custo | sim |
+| `colaborador.centro_custo` | texto não vazio | centro de custo; escolhe a tabela de limites (RN-014) | sim |
 | `periodo` | objeto | período da solicitação (AMB-009) | sim |
 | `periodo.competencia` | texto AAAA-MM | mês da solicitação | sim |
 | `periodo.inicio` | texto AAAA-MM-DD, data real | primeiro dia válido, incluído; dentro do mês da competência | sim |
@@ -526,6 +528,25 @@ qualquer outro dia.
 **Origem:** AMB-010 (política omissa).
 **Aceite:** d-012 (sábado, 2026-07-18, R$ 47,20, com nota) → grupo `integral`, R$ 47,20.
 
+### RN-014 — Tabela de limites do colaborador
+
+**Regra:** o `centro_custo` do colaborador é comparado com os centros de custo
+do arquivo de política (§4.4) em minúsculas e sem espaços nas pontas (qualquer
+caractere em branco, AMB-021), dos dois lados; nenhuma outra conversão é feita.
+A tabela do colaborador tem, para cada categoria, o limite do centro de custo
+encontrado, se ele tiver a categoria; senão, o limite da tabela `padrao`. Um
+centro de custo sem entrada na política usa só a tabela `padrao`. As categorias
+da tabela do colaborador são as do seu centro de custo mais as da `padrao`; uma
+categoria que não está em nenhuma das duas não é reembolsável para ele (RN-004,
+AMB-032). A comparação serve só para achar a tabela: na saída, `centro_custo`
+aparece como veio (AMB-016).
+**Origem:** comunicado v4, item A; AMB-031.
+**Aceite** (com `exemplos/envelope/politica-v4.json`):
+- `CC-COMERCIAL` → alimentação R$ 90,00, transporte urbano R$ 150,00, hospedagem R$ 400,00, representação R$ 300,00.
+- `CC-ADM` → alimentação R$ 45,00 e transporte urbano R$ 60,00 (do centro de custo); hospedagem R$ 250,00 (da `padrao`, que o CC-ADM não tem).
+- `CC-SUPORTE-N2` (sem entrada) → alimentação R$ 60,00, transporte urbano R$ 80,00, hospedagem R$ 250,00; `representacao` não é reembolsável (não está na `padrao`).
+- `" cc-comercial "` → tabela do CC-COMERCIAL; na saída, `"centro_custo": " cc-comercial "`.
+
 ---
 
 ## 6. Ambiguidades identificadas e decisões
@@ -693,7 +714,7 @@ qualquer outro dia.
 **Justificativa (1):** a saída fica padronizada — quem consome sempre lê o mesmo arquivo; parar no primeiro erro é suficiente, porque a entrada já está errada e precisa ser reenviada, mesmo que o usuário precise reenviar para descobrir o próximo erro.
 **Decisão (2 — o que torna a entrada inválida):** a entrada é verificada na ordem e com as mensagens da tabela da RN-001; o primeiro item que falhar é o problema informado. Em resumo: o arquivo precisa ser legível; o colaborador, existir com `id`, `nome` e `centro_custo`; o período, existir com competência, início e fim válidos e coerentes entre si (AMB-009, complemento); e a lista de despesas, existir com pelo menos uma despesa.
 Campos que não fazem parte do formato do exemplo são ignorados.
-Os dados do colaborador só têm o formato verificado: o sistema não tem onde conferir se o identificador ou o centro de custo existem, e os três campos são repassados para a saída como vieram.
+Os dados do colaborador só têm o formato verificado: o sistema não tem onde conferir se o identificador ou o centro de custo existem, e os três campos são repassados para a saída como vieram. Um centro de custo fora do arquivo de política não é erro: usa a tabela padrão (AMB-031).
 **Justificativa (2):** sem saber quem é o colaborador não há a quem reembolsar, e uma solicitação sem nenhuma despesa não tem o que reembolsar; os demais itens são o contexto mínimo que as regras usam (período e lista).
 **Regra afetada:** RN-001
 
@@ -854,6 +875,17 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** o sistema não deve terminar com sucesso quando algo falhou; o problema não está nas despesas do colaborador, e uma saída `entrada_invalida` mandaria corrigir a entrada errada. Um arquivo informado com erro é erro de quem executou, seja ele usado ou não. Alternativas descartadas: gravar `entrada_invalida` com mensagem própria; exigir o câmbio só quando alguma despesa não está em BRL.
 **Regra afetada:** §4, §4.4; AMB-016; AMB-028
 
+### AMB-031 — Política padrão e comparação do centro de custo
+
+**Tipo:** unidade de aplicação / fronteira
+**Texto original do RH (v4):** "Alguns centros de custo não têm entrada na tabela. Nesse caso, aplica-se a política padrão."
+**O que não está claro:** (1) se a política padrão vale só para o centro de custo sem entrada na tabela ou também, categoria a categoria, para o centro de custo que tem entrada mas não tem a categoria (o CC-ADM não tem hospedagem): a hospedagem do CC-ADM teria o limite da padrão (R$ 250,00) ou não seria reembolsável. (2) Como o centro de custo da entrada é comparado com o da tabela: exatamente como veio, ou sem diferença de maiúsculas e sem espaços nas pontas (`cc-comercial` cairia na padrão sem aviso na comparação exata).
+**Decisão (1):** a padrão vale por categoria. Para cada categoria, vale o limite do centro de custo, se ele tiver a categoria; senão, o da padrão. Um centro de custo sem entrada usa só a padrão. Só não é reembolsável a categoria que não está nem no centro de custo nem na padrão. Exemplo: hospedagem no CC-ADM tem limite R$ 250,00; `representacao` no CC-SUPORTE-N2 (sem entrada) não é reembolsável.
+**Justificativa (1):** o comunicado diz que, quando não há entrada, aplica-se a padrão; uma categoria sem entrada no centro de custo é esse caso. Para proibir uma categoria, o próprio arquivo escreve a categoria no centro de custo (hospedagem do CC-ENG-PLATAFORMA, AMB-033), em vez de omiti-la.
+**Decisão (2):** o centro de custo é comparado em minúsculas e sem espaços nas pontas (qualquer caractere em branco, AMB-021), dos dois lados; nenhuma outra conversão é feita. Na saída, aparece como veio.
+**Justificativa (2):** é o mesmo critério já usado para a categoria (AMB-013) e o id (AMB-022); um centro de custo digitado com caixa ou espaço diferente é o mesmo centro de custo e não deve cair na padrão sem aviso.
+**Regra afetada:** RN-014; §3; AMB-016
+
 
 ---
 
@@ -922,6 +954,9 @@ despesas bem formatadas com nota fiscal. "Grupo" é data + categoria (RN-011).
 | 56 | Política ilegível | `--politica` aponta para arquivo inexistente ou que não é JSON | erro no terminal; nenhum arquivo; termina com falha | §4, AMB-030 |
 | 57 | Câmbio inválido sem despesa estrangeira | `--cambio` aponta para arquivo sem `taxas`; todas as despesas em BRL | erro no terminal; nenhum arquivo; termina com falha | §4, AMB-030 |
 | 58 | Política inválida e entrada inválida | política com `limite` negativo; entrada sem `colaborador` | erro no terminal pela política; nenhum arquivo (a entrada não chega a ser lida) | §4, AMB-030 |
+| 59 | Centro de custo sem a categoria | CC-ADM; hospedagem R$ 300,00 | limite da padrão: `parcial`, R$ 250,00 | RN-014 |
+| 60 | Centro de custo com caixa e espaço diferentes | `centro_custo: " cc-comercial "`; alimentação R$ 95,00 | tabela do CC-COMERCIAL: `parcial`, R$ 90,00; na saída, `" cc-comercial "` | RN-014 |
+| 61 | Centro de custo fora da política | CC-SUPORTE-N2; alimentação R$ 58,00 | tabela padrão: `integral`, R$ 58,00 | RN-014 |
 
 ## 8. Ordem de aplicação das regras
 
@@ -931,7 +966,7 @@ despesa recusada nunca pesa no limite nem na exigência de nota (AMB-015); e a
 exigência de nota (passo 8) usa o valor informado, antes do limite (passo 9).
 
 0. **Política e câmbio (§4.4, AMB-030).** Se algum arquivo falhar, erro no terminal, nada é gravado e nada mais é feito.
-1. **Entrada inteira (RN-001).** Se falhar, a saída é o erro e nada mais é feito.
+1. **Entrada inteira (RN-001).** Se falhar, a saída é o erro e nada mais é feito. Com a entrada válida, o centro de custo escolhe a tabela do colaborador (RN-014), usada nos passos 4 e 9.
 2. **Formato de cada despesa (RN-002).** Todos os erros de formato da despesa.
 3. **Id repetido (RN-003).** Para todas as despesas com `id` válido, com ou sem erro de formato.
 4. **Categoria (RN-004).** Normalização e reconhecimento, para toda despesa com `categoria` texto.
@@ -948,7 +983,7 @@ O sistema está pronto quando:
 
 - [ ] Executado com `exemplos/despesas-exemplo.json`, grava uma saída igual à do §4.3 (valores comparados como quantia), com `total_reembolsavel` = 472.10.
 - [ ] Cada caso da tabela do §7 produz o comportamento esperado descrito nela.
-- [ ] Cada regra RN-001 a RN-013 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
+- [ ] Cada regra RN-001 a RN-014 tem ao menos um teste automatizado que verifica os números do seu **Aceite**.
 - [ ] Para qualquer entrada válida, toda despesa aparece exatamente uma vez na saída: num grupo ou em `despesas_recusadas` (RN-012).
 - [ ] Para qualquer entrada, o arquivo de saída é sempre gravado: no formato do §4.3 ou, se a entrada for inválida, no do §4.2 (RN-001), e o sistema termina com sucesso; só sem caminho de saída gravável, com comando fora da interface ou com arquivo de política ou de câmbio inválido ele termina com falha, sem arquivo (AMB-028, AMB-030).
 - [ ] A mesma entrada produz sempre a mesma saída, inclusive a ordem de grupos, despesas e motivos.
