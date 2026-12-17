@@ -134,8 +134,14 @@ recusada individualmente) ou em `despesas_recusadas`.
 | `grupos` | lista | um item por data e categoria que tenha ao menos uma despesa não recusada individualmente; ordenado por data crescente e, na mesma data, na ordem das categorias da tabela do colaborador (RN-004: `padrao` primeiro, depois as do centro de custo) |
 | `grupos[].data` | texto AAAA-MM-DD | data do grupo |
 | `grupos[].categoria` | texto | categoria já normalizada |
-| `grupos[].despesas` | lista | despesas do grupo, na ordem da entrada, cada uma com `id`, `descricao`, `valor` e `tem_nota_fiscal` como vieram |
-| `grupos[].valor_informado` | número | soma dos valores das despesas do grupo |
+| `grupos[].despesas` | lista | despesas do grupo, na ordem da entrada, cada uma com os campos abaixo, nesta ordem (AMB-038) |
+| `grupos[].despesas[].id`, `.descricao`, `.valor` | texto, texto, número | como vieram; `valor` na moeda da despesa |
+| `grupos[].despesas[].moeda` | texto | moeda normalizada (RN-015); `"BRL"` quando ausente na entrada |
+| `grupos[].despesas[].taxa` | número | só quando a moeda não é `BRL`: taxa usada, como está no arquivo de câmbio |
+| `grupos[].despesas[].data_taxa` | texto AAAA-MM-DD | só quando a moeda não é `BRL`: data da taxa usada (AMB-035) |
+| `grupos[].despesas[].valor_em_reais` | número | valor em reais (RN-015): igual a `valor` em `BRL`; convertido e arredondado ao centavo nas outras moedas (AMB-036) |
+| `grupos[].despesas[].tem_nota_fiscal` | verdadeiro ou falso | como veio |
+| `grupos[].valor_informado` | número | soma de `valor_em_reais` das despesas do grupo |
 | `grupos[].limite` | número | limite diário da categoria na tabela do colaborador (RN-009, RN-014) |
 | `grupos[].valor_reembolsavel` | número | quanto o grupo reembolsa (RN-008, RN-009) |
 | `grupos[].situacao` | texto | `"integral"` (soma até o limite), `"parcial"` (soma acima do limite, reembolsa o limite) ou `"recusado"` (nota fiscal obrigatória ausente na data, reembolsa 0) |
@@ -145,6 +151,7 @@ recusada individualmente) ou em `despesas_recusadas`.
 | `despesas_recusadas[].id` | texto ou nulo | `id` da despesa; nulo quando ausente ou inválido |
 | `despesas_recusadas[].motivos` | lista | todos os motivos de recusa (RN-007), cada um com `codigo` e `mensagem` conforme a tabela da RN-007 |
 
+A `taxa` não é valor monetário: aparece como está no arquivo de câmbio.
 Valores monetários na saída são números com até duas casas decimais e são
 comparados pelo valor (110.5 e 110.50 são iguais). Valores e somas são exatos ao
 centavo, sem erro de arredondamento, em todas as regras (AMB-026, complemento):
@@ -534,16 +541,20 @@ hospedagem na data ou no período ou que a descrição indique viagem. O campo
 ### RN-011 — Reembolso informado por grupo, com justificativa
 
 **Regra:** o valor reembolsável é informado por grupo (data e categoria), não
-por despesa; cada despesa aparece no seu grupo com `id`, `descricao`, `valor` e
-`tem_nota_fiscal`, sem valor reembolsável próprio. A justificativa do grupo é,
+por despesa; cada despesa aparece no seu grupo com os campos do §4.3 (`id`,
+`descricao`, `valor`, `moeda`, `taxa` e `data_taxa` quando estrangeira,
+`valor_em_reais`, `tem_nota_fiscal`), sem valor reembolsável próprio. A justificativa do grupo é,
 conforme a situação (valores no formato do §4.3: `R$ 110,50`, `R$ 1.480,00`):
 - `integral`: `soma R$ <soma do grupo> dentro do limite de R$ <limite>`
 - `parcial`: `soma R$ <soma do grupo> acima do limite de R$ <limite>; reembolsado o limite`
 - `recusado`: `nota fiscal obrigatória na data <data> (soma da data R$ <soma da data> acima de R$ <limiar de nota da política>) e ausente em: <ids das despesas sem nota da data, de todas as categorias, na ordem da entrada, separados por vírgula e espaço>`
 
-**Origem:** política do RH, item 4; AMB-003; AMB-023.
+**Origem:** política do RH, item 4; AMB-003; AMB-023; AMB-038.
 **Aceite:**
 - A saída de `exemplos/despesas-exemplo.json` é exatamente a do §4.3; o grupo de 03/07 traz d-001 e d-002 sem valor individual e `valor_reembolsavel` 75.00.
+- e-002 (EUR 22,00 em 2026-07-14) → no grupo: `"valor": 22.00, "moeda": "EUR", "taxa": 5.93, "data_taxa": "2026-07-14", "valor_em_reais": 130.46`.
+- e-004 (EUR 30,00, sábado 2026-07-18) → `"taxa": 5.96, "data_taxa": "2026-07-17", "valor_em_reais": 178.80`.
+- e-010 (sem `moeda`) → `"valor": 88.00, "moeda": "BRL", "valor_em_reais": 88.00`, sem `taxa` nem `data_taxa`.
 - Hospedagem de R$ 1.480,00 com nota, centro de custo fora da política → justificativa "soma R$ 1.480,00 acima do limite de R$ 250,00; reembolsado o limite"; `valor_informado` 1480.00 (número, sem formatação).
 
 ### RN-012 — Total e completude da saída
@@ -876,6 +887,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **O que não está claro:** as mensagens e justificativas mostram valores "como `R$ 110,50`", mas todos os exemplos ficam abaixo de mil reais; não está dito se valores a partir de R$ 1.000,00 levam separador de milhar (`R$ 1480,00` ou `R$ 1.480,00`).
 **Decisão:** nas mensagens e justificativas, valores em reais seguem o formato brasileiro: prefixo `R$ ` (com espaço), ponto separando os milhares, vírgula decimal e sempre duas casas decimais. Exemplos: `R$ 60,00`, `R$ 1.480,00`, `R$ 12.345,67`. Isto vale só para o texto: os campos numéricos da saída (`valor_informado`, `valor_reembolsavel`, `total_reembolsavel`, `limite`, `valor` de cada despesa) continuam números, sem formatação.
 **Justificativa:** é um valor financeiro, lido por pessoas; o formato brasileiro completo, com separadores, é o que o financeiro e o colaborador esperam ler.
+**Complemento (v4):** `valor_em_reais` também é campo numérico, sem formatação; `taxa` aparece como no arquivo de câmbio (AMB-038).
 **Regra afetada:** RN-011
 
 ### AMB-024 — Ordem de verificação dos campos na entrada inteira
@@ -1014,6 +1026,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** o arquivo de política está em BRL e o comunicado manda converter antes de comparar com a política; o limiar da nota é um valor da política como o limite. Uma soma única por data, em reais, mantém a AMB-005 como está. Alternativas descartadas: moeda original (somas por moeda, 40 USD não exigiria nota); despesa estrangeira fora da regra da nota.
 **Regra afetada:** RN-008, RN-009; AMB-005
 
+### AMB-038 — Despesa em moeda estrangeira na saída
+
+**Tipo:** unidade de aplicação
+**Texto original do RH (v4):** "A entrada agora pode trazer um campo `moeda`." / "Uma despesa em EUR é convertida antes de ser comparada ao limite."
+**O que não está claro:** a saída mostra cada despesa do grupo com o `valor` como veio, e o `valor_informado` do grupo passa a ser soma em reais; com despesa estrangeira, os dois não batem. Não está dito o que a despesa mostra (moeda, taxa, data da taxa, valor convertido), se só a estrangeira ou todas, nem se o arredondamento da conversão (AMB-036) é informado.
+**Decisão:** toda despesa do grupo mostra, nesta ordem: `id`, `descricao`, `valor` (como veio, na moeda da despesa), `moeda` (normalizada; `BRL` quando ausente), `taxa` e `data_taxa` (só quando a moeda não é `BRL`: a taxa como está no arquivo e a data de onde veio, AMB-035), `valor_em_reais` (RN-015) e `tem_nota_fiscal`. `valor_informado` é a soma de `valor_em_reais`. O arredondamento não ganha campo nem texto: `valor` × `taxa` → `valor_em_reais` permite conferir a conta. A justificativa do grupo e `despesas_recusadas` não mudam.
+**Justificativa:** saída mais completa e uniforme: toda despesa diz em que moeda veio e quanto valeu em reais, e quem lê confere a conversão e a soma do grupo. Alternativas descartadas: campos só na despesa estrangeira; `valor` substituído pelo valor em reais (perde o original); campo com o produto exato (único monetário com mais de duas casas); texto de arredondamento.
+**Regra afetada:** RN-011; §4.3; AMB-023
+
 
 ---
 
@@ -1101,6 +1122,8 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 72 | Conversão com meio centavo | USD 10,75 em 2026-07-13 (taxa 5,42 → 58,265) | R$ 58,27 | RN-015 |
 | 73 | Conversão com terceira casa abaixo do meio | EUR 14,55 em 2026-07-15 (taxa 5,88 → 85,554) | R$ 85,55 | RN-015 |
 | 74 | Nota com despesa estrangeira | e-005: USD 40,00 sem nota em 2026-07-20 (R$ 220,00), transporte CC-COMERCIAL | soma da data R$ 220,00; nota exigida e ausente; `recusado`, R$ 0,00 | RN-008, RN-015 |
+| 75 | Despesa estrangeira na saída | e-004: EUR 30,00 em 2026-07-18 (sábado) | no grupo: `moeda` `EUR`, `taxa` 5.96, `data_taxa` `2026-07-17`, `valor_em_reais` 178.80; `valor_informado` do grupo em reais | RN-011, RN-015 |
+| 76 | Despesa em reais na saída | sem `moeda` | no grupo: `moeda` `BRL`, `valor_em_reais` igual a `valor`; sem `taxa` nem `data_taxa` | RN-011 |
 
 ## 8. Ordem de aplicação das regras
 

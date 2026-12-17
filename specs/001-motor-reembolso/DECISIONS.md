@@ -10,6 +10,37 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-027 — Toda despesa mostra moeda e valor em reais; estrangeira, taxa e data da taxa (AMB-038) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11), item B: com despesa estrangeira, o
+`valor` de cada despesa (como veio) não soma o `valor_informado` do grupo (em
+reais); a saída não dizia moeda, taxa nem valor convertido.
+
+**O que mudou na spec:** nova AMB-038 (de: `id`, `descricao`, `valor`,
+`tem_nota_fiscal` → para: `id`, `descricao`, `valor`, `moeda`, [`taxa`,
+`data_taxa` só se estrangeira], `valor_em_reais`, `tem_nota_fiscal`;
+`valor_informado` = soma de `valor_em_reais`; arredondamento sem campo
+próprio). Propostas aceitas sem objeção: moeda normalizada, `BRL` quando
+ausente; taxa como no arquivo. §4.3 (tabela de campos e nota sobre a taxa),
+RN-011 (campos e Aceites de e-002, e-004, e-010), AMB-023 (complemento); §7
+ganha os casos 75 e 76.
+
+**Por quê:** saída mais completa e uniforme; quem lê confere conversão e soma.
+Alternativas descartadas: campos só na estrangeira; `valor` em reais; produto
+exato; texto de arredondamento (pergunta do usuário na D-025: resposta "nada a
+mais").
+
+**O que isso invalidou:** §4.3 (campos da despesa no grupo; o exemplo JSON
+ganha `moeda` e `valor_em_reais` em todas as despesas — será refeito com a
+decisão seguinte); RN-011.
+
+**Tasks afetadas:** T-019 (escrita da saída), T-020 (exemplo), T-017/T-018 só
+se a montagem do grupo mudar. Tasks novas na Fase 5: casos 75 e 76.
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-026 — Limiar da nota compara o valor convertido (AMB-037) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item B: o comunicado manda converter
