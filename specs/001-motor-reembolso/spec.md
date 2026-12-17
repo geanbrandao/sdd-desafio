@@ -258,8 +258,10 @@ decimal e ponto separando os milhares (AMB-023): `R$ 110,50`, `R$ 1.480,00`,
 Lidos a cada execução, antes da entrada (AMB-029, AMB-030). Os dois são sempre
 verificados, mesmo que nenhuma despesa use câmbio. Um arquivo é válido quando
 existe, pode ser lido, é um JSON legível e segue a forma abaixo; campos fora
-dela são ignorados. Os números seguem as definições do §4.1 (sem expoente; casas
-contadas como escritas).
+dela são ignorados — na política, entre outros, `versao`, `vigencia` (AMB-040),
+`moeda_base`, `periodicidade`, `observacao` e `acrescimo_em_viagem_percentual`
+(RN-010); no câmbio, `moeda_base`, `fonte` e `observacao`. Os números seguem as
+definições do §4.1 (sem expoente; casas contadas como escritas).
 
 **Política** (`exemplos/envelope/politica-v4.json`):
 
@@ -1050,6 +1052,15 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Justificativa:** o campo do topo mostra de imediato um centro de custo não encontrado (o risco do §10); o do grupo mostra a mistura categoria a categoria, que o do topo não mostra. Alternativas descartadas: não informar; só um dos dois campos.
 **Regra afetada:** RN-014; §4.3; §10; AMB-031
 
+### AMB-040 — Vigência da política
+
+**Tipo:** fronteira
+**Texto original do RH (v4):** "Vigência imediata, retroativa à competência atual." No arquivo: `"vigencia": "2026-07-01"`.
+**O que não está claro:** o que acontece com uma solicitação de competência anterior à vigência da política informada (ex.: competência 2026-06 enviada com atraso): a política vale assim mesmo; a entrada é inválida; é falha de execução; ou só as despesas anteriores à vigência são recusadas.
+**Decisão:** a vigência é ignorada. A política informada (AMB-029) vale para qualquer competência e qualquer data de despesa; o campo `vigencia` não é lido nem validado (§4.4).
+**Justificativa:** o sistema só tem a política que recebe e não guarda versões anteriores; quem executa escolhe a política certa para a solicitação pelo `--politica`. Alternativas descartadas: entrada inválida; falha de execução; recusa individual de despesa anterior à vigência.
+**Regra afetada:** §4.4
+
 
 ---
 
@@ -1141,6 +1152,7 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 76 | Despesa em reais na saída | sem `moeda` | no grupo: `moeda` `BRL`, `valor_em_reais` igual a `valor`; sem `taxa` nem `data_taxa` | RN-011 |
 | 77 | Tabela na saída, centro de custo fora da política | CC-SUPORTE-N2 | `"tabela": "padrao"`; todos os grupos `"origem_limite": "padrao"` | RN-014 |
 | 78 | Tabela mista | CC-ADM; alimentação R$ 40,00 e hospedagem R$ 300,00 em datas diferentes | `"tabela": "CC-ADM"`; alimentação `origem_limite` `centro_custo` (limite R$ 45,00); hospedagem `padrao` (R$ 250,00) | RN-014 |
+| 79 | Competência anterior à vigência | competência 2026-06 (período de junho), política com `vigencia` 2026-07-01 | processada normalmente com a política informada | §4.4, AMB-040 |
 
 ## 8. Ordem de aplicação das regras
 

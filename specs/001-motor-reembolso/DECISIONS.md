@@ -10,6 +10,29 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-029 — Vigência da política é ignorada (AMB-040) · `2026-12-17`
+
+**Gatilho:** envelope v4 (sessão 11): o arquivo de política traz `vigencia` e
+o comunicado fala em "retroativa à competência atual", sem dizer o que fazer
+com solicitação anterior à vigência.
+
+**O que mudou na spec:** nova AMB-040 (de: indefinido → para: vigência
+ignorada; a política informada vale para qualquer competência). §4.4 lista os
+campos ignorados dos dois arquivos; §7 ganha o caso 79.
+
+**Por quê:** o sistema só tem a política que recebe; quem executa escolhe a
+política pelo `--politica`. Alternativas descartadas: entrada inválida; falha
+de execução; recusa de despesa anterior à vigência.
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** tasks novas na Fase 5 (caso 79, leitura da política sem
+validar `vigencia`).
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-028 — Saída informa a tabela usada e a origem de cada limite (AMB-039) · `2026-12-17`
 
 **Gatilho:** envelope v4 (sessão 11), item A: com a política padrão (AMB-031),
