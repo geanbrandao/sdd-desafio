@@ -13,7 +13,9 @@ from reembolso.modelo import Processado
 from tests.apoio import CAMBIO, POLITICA, RAIZ, rodar_cli
 
 ENTRADAS: List[Path] = (
-    [RAIZ / "exemplos" / "despesas-exemplo.json"]
+    [RAIZ / "exemplos" / "despesas-exemplo.json",
+     RAIZ / "exemplos" / "envelope" / "despesas-envelope.json",
+     RAIZ / "exemplos" / "envelope" / "despesas-envelope-cc-desconhecido.json"]
     + sorted((RAIZ / "tests" / "fixtures").glob("entrada-*.json"))
 )
 
@@ -29,6 +31,12 @@ LIMITE_DA_SPEC = {
         "alimentacao": Decimal("75.00"),
         "transporte_urbano": Decimal("80.00"),
         "hospedagem": Decimal("0.00"),
+    },
+    "CC-COMERCIAL": {
+        "alimentacao": Decimal("90.00"),
+        "transporte_urbano": Decimal("150.00"),
+        "hospedagem": Decimal("400.00"),
+        "representacao": Decimal("300.00"),
     },
 }
 
@@ -48,7 +56,7 @@ def despesas_na_entrada(resultado: Processado) -> int:
 class TestInvariantes(unittest.TestCase):
     def test_criterio9_toda_despesa_aparece_uma_vez(self) -> None:
         lidos = processados()
-        self.assertGreaterEqual(len(lidos), 3)
+        self.assertGreaterEqual(len(lidos), 5)
         for entrada, resultado in lidos:
             with self.subTest(entrada=entrada.name):
                 posicoes = (

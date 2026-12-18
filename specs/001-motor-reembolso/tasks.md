@@ -561,7 +561,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_dt011_toda_rn_e_caso_tem_teste_ou_esta_pendente` com `PENDENTES`
     vazia
 
-- [ ] **T-033** — Os três exemplos do §4.3 e os invariantes do §9
+- [x] **T-033** — Os três exemplos do §4.3 e os invariantes do §9
   - `test_exemplo.py` com um teste por bloco JSON do §4.3; RN-012 com os dois
     arquivos do envelope; invariantes sobre os três exemplos.
   - **Atende:** §9, §4.3, RN-011 (Aceite 1), RN-012; D-031

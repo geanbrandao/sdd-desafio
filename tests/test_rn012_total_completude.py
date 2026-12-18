@@ -3,6 +3,7 @@ despesas."""
 
 import unittest
 from decimal import Decimal
+from pathlib import Path
 
 from reembolso import motor
 from reembolso.leitura import ler_arquivo
@@ -20,6 +21,9 @@ from tests.apoio import (
 )
 
 EXEMPLO = RAIZ / "exemplos" / "despesas-exemplo.json"
+ENVELOPE = RAIZ / "exemplos" / "envelope" / "despesas-envelope.json"
+CC_DESCONHECIDO = (RAIZ / "exemplos" / "envelope"
+                   / "despesas-envelope-cc-desconhecido.json")
 
 
 def _processado(*despesas: object) -> Processado:
@@ -29,15 +33,27 @@ def _processado(*despesas: object) -> Processado:
 
 
 class TestRN012TotalCompletude(unittest.TestCase):
-    def test_rn012_exemplo_total_238_10_e_completude(self) -> None:
-        resultado = motor.processar(ler_arquivo(str(EXEMPLO)), POLITICA, CAMBIO)
+    def assertTotalECompletude(self, entrada: Path, total: str,
+                               em_grupos: int, recusadas: int) -> None:
+        """Política e câmbio padrão (RN-012, Aceite)."""
+        resultado = motor.processar(ler_arquivo(str(entrada)), POLITICA, CAMBIO)
         assert isinstance(resultado, Processado), resultado
-        self.assertEqual(resultado.total_reembolsavel, Decimal("238.10"))
-        em_grupos = [d.posicao for g in resultado.grupos for d in g.despesas]
-        recusadas = [a.posicao for a in resultado.recusadas]
-        self.assertEqual(len(em_grupos), 7)
-        self.assertEqual(len(recusadas), 7)
-        self.assertEqual(sorted(em_grupos + recusadas), list(range(1, 15)))
+        self.assertEqual(resultado.total_reembolsavel, Decimal(total))
+        nos_grupos = [d.posicao for g in resultado.grupos for d in g.despesas]
+        nas_recusadas = [a.posicao for a in resultado.recusadas]
+        self.assertEqual(len(nos_grupos), em_grupos)
+        self.assertEqual(len(nas_recusadas), recusadas)
+        self.assertEqual(sorted(nos_grupos + nas_recusadas),
+                         list(range(1, em_grupos + recusadas + 1)))
+
+    def test_rn012_exemplo_total_238_10_e_completude(self) -> None:
+        self.assertTotalECompletude(EXEMPLO, "238.10", 7, 7)
+
+    def test_rn012_envelope_total_1143_26_e_completude(self) -> None:
+        self.assertTotalECompletude(ENVELOPE, "1143.26", 8, 2)
+
+    def test_rn012_cc_desconhecido_total_373_76_e_completude(self) -> None:
+        self.assertTotalECompletude(CC_DESCONHECIDO, "373.76", 3, 1)
 
     def test_secao43_grupos_por_data_e_ordem_de_categoria(self) -> None:
         resultado = _processado(
