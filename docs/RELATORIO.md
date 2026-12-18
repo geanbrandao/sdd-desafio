@@ -355,20 +355,97 @@ assim que a RN-001 saiu de `PENDENTES` com 6 dos seus cerca de 20 testes
 
 *A mudança de requisito do Dia 2.*
 
-**Quantos arquivos toquei na mão:** `<n>`
-**Quanto tempo levou:** `<...>`
-**Diff de absorção:** `<n> arquivos, +<n>/-<n> linhas` (`git diff <hash-antes> HEAD --stat`)
+A v4 da política (`exemplos/envelope/00-ENVELOPE-LACRADO.md`) trouxe três
+itens: A, limites por centro de custo lidos de arquivo; B, despesa em moeda
+estrangeira com taxa de câmbio; C, fila de aprovação manual, opcional. O
+envelope chegou com o sistema base pronto: 23 tasks `[x]`, 158 testes, README
+conferido num clone limpo (`cb1d094`, 17/12 13:27).
 
-**Absorveu de graça:** <o que a arquitetura já suportava e por quê>
+**Quantos arquivos toquei na mão:** `0`. Todos os 49 arquivos do diff de
+absorção foram alterados pelas sessões 11 a 15, a partir da spec atualizada e
+das tasks T-024..T-034. A minha parte foi decidir: AMB-029..040, o item C fora
+de escopo, a opção A da suíte, D-033 e D-034.
+**Quanto tempo levou:** não houve "chegada" num horário: recebi o envelope
+junto com o resto do material do desafio, e não às 10h do Dia 2. Os arquivos
+do envelope só entraram no repositório depois de o sistema base estar pronto. O tempo, então, é o do git:
+os arquivos do envelope foram commitados em 17/12 13:53 (`0155d39`), e a última
+task da Fase 5 foi fechada em 18/12 13:12 (`eef31fe`). São 50 commits, com uma
+noite no meio: a spec 1.2 levou cerca de 3h (17/12, 13:53–16:44), e plan, tasks
+e código levaram cerca de 4h (18/12, 09:21–13:12).
+**Diff de absorção:** `git diff cb1d094 4a87f8f --stat`, 49 arquivos,
++16.765/−561. A maior parte são exports de sessão (`docs/`, +12.248). Por área:
 
-**Resistiu:** <o que teve que ser quebrado e por quê>
+| Área | Arquivos | Linhas |
+|---|---|---|
+| `spec.md` (1.1 → 1.4) | 1 | +556 / −114 |
+| `DECISIONS.md` (D-017..D-034) | 1 | +504 |
+| `plan.md` (1.1 → 1.4) | 1 | +402 / −174 |
+| `tasks.md` (T-024..T-034) | 1 | +338 / −31 |
+| Código (`reembolso/`) | 12 (10 alterados, 2 novos) | +605 / −80 |
+| Testes (`tests/`) | 20 | +1.773 / −141 |
+| `README.md` e `CLAUDE.md` | 2 | +54 / −21 |
+| Dados do envelope (`exemplos/envelope/`) | 5 | +285 |
 
-**Ordem em que fiz:** <spec → tasks → código? ou código → spec? seja honesto:
-a correção vê os timestamps dos commits de qualquer forma>
+Os 50 commits se dividem assim: 20 `docs(spec)`, 3 `docs(plan)`,
+6 `docs(tasks)`, 8 `feat(T-0NN)`, 2 `test(T-0NN)`, 1 `docs(T-034)`, mais
+5 exports e 5 registros da orquestração. Para cada linha de código adicionada, foram
+adicionadas 1,8 linha de spec e `DECISIONS.md` e 2,9 linhas de teste.
 
-**Se eu tivesse escrito a spec original sabendo desta mudança:**
+**Absorveu de graça:**
+- **O núcleo puro, com um módulo por passo do §8 (DT-005).** A política virou
+  um parâmetro do núcleo, e a conversão de moeda entrou como um passo antes do
+  limite. No código foram 605 linhas adicionadas e só 80 removidas, somando todos os
+  módulos. O maior crescimento foi em `politica.py` (+197) e no novo
+  `cambio.py` (+121).
+- **A suíte apontou o que faltava antes de qualquer código.** Logo depois da
+  spec 1.2, ainda sem código novo, a suíte tinha 2 falhas esperadas:
+  `test_exemplo`, que compara com o novo §4.3, e `test_rastreabilidade`, que
+  apontava RN-014, RN-015 e os casos 55–79 sem teste (`ORQUESTRACAO.md`, tabela
+  "Registro", sessão 11). É o DT-011 funcionando como lista de trabalho.
+- **A política padrão reproduz a v3.** Na comparação da T-028, ~180 testes
+  antigos passaram contra o código novo, e as 4 mudanças estavam previstas em
+  "Muda" ou "Substitui" (sessão 14, linhas 762–870).
 
-**O que a spec me poupou, em concreto:**
+**Resistiu:**
+- **O DT-006 (política em constantes no código) caiu.** Entraram DT-013 a DT-016
+  (política e câmbio lidos de arquivo, caminhos padrão, taxa vigente) no plan
+  1.2 (`25a8d66`).
+- **A entrada-base dos testes usava `CC-ENG-PLATAFORMA`.** Com a v4, esse centro
+  de custo passou a ter limites próprios e perdeu a hospedagem. Cerca de 25
+  testes do núcleo só passavam por causa disso. A correção foi levar a
+  entrada-base para um centro de custo fora da política (D-022, T-024,
+  `e11f34d`).
+- **O exemplo do §4.3 mudou de 472.10 para 238.10** (D-031), porque o
+  `despesas-exemplo.json` é do `CC-ENG-PLATAFORMA`. Cinco nomes de
+  teste foram substituídos, cada um com a sua entrada D (conferência da sessão
+  15, `ORQUESTRACAO.md`), e o `test_rastreabilidade` passou a
+  aceitar a substituição registrada (`e2bd4e7`).
+
+**Ordem em que fiz:** spec → plan → tasks → código, pelo git:
+- spec 1.2: 17 commits `docs(spec)` de 17/12 14:53 a 16:44
+  (`f582446`..`2ac5e08`);
+- plan 1.2 em 18/12 09:21 (`25a8d66`) e tasks em 09:28 (`e2bd4e7`);
+- primeiro código em 09:35 (`e11f34d`).
+
+As duas lacunas achadas no meio da implementação entraram pelo mesmo caminho:
+- **D-033:** spec `71de190` → plan `d61e264` → tasks `0ec67c2` →
+  `feat(T-025)` `5063796`.
+- **D-034:** achada depois do commit da T-026. Spec `205ee44` → plan `feca23d`
+  → tasks `84be76a` → `feat(T-027)` `d836ce4`.
+
+As 12 ambiguidades novas (AMB-029..040) e o item C fora de escopo foram decididos
+por mim na sessão 11 (`11-envelope-spec.md`).
+
+**Se eu tivesse escrito a spec original sabendo desta mudança:** teria feito
+mais coisas à mão e tomado mais decisões de negócio na spec original, em vez
+de deixar que elas aparecessem depois.
+
+**O que a spec me poupou, em concreto:** decidir outras coisas durante a
+implementação. Com a v4 decidida e escrita na spec 1.2 antes de qualquer
+código, as sessões de implementação (13 a 15) só voltaram a mim duas vezes
+por regra de negócio (D-033 e D-034). Nas duas, a decisão entrou pela spec
+antes do código. Em número: 0 arquivos editados à mão; 8 commits `feat`,
+2 `test` e 1 `docs(T-034)` saídos de tasks escritas a partir da spec.
 
 ---
 
