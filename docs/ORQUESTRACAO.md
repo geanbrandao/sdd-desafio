@@ -28,7 +28,7 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 12 | Envelope: plan e tasks da Fase 5 | — | [P-12](#p-12--envelope-plan-e-tasks-da-fase-5) | Plan 1.2: o DT-006 cai, entram DT-013 a DT-016 (política em estrutura imutável lida de arquivo, leitura e validação dos dois arquivos, caminhos padrão relativos ao pacote, taxa vigente por busca nas datas); DT-011 passa a aceitar a substituição registrada de um teste. Fase 5 com T-024 a T-034. A sessão listou 2 testes que contradizem a 1.2 e 11 que **passam mas testam regra antiga**, cada um com a entrada D; mais ~25 testes do núcleo que só passam porque a entrada-base usa `CC-ENG-PLATAFORMA` com os limites fixos da v3. Correção: levar a entrada-base para um centro de custo fora da política, como manda o cabeçalho do §7 (D-022). Suíte: o usuário escolheu a opção A (IDs novos em `PENDENTES`, 2 testes-alvo com `expectedFailure` até a T-029/T-032), para a suíte seguir verde a cada commit | `25a8d66`, `e2bd4e7`, export `ee03fac` |
 | 13 | Implementação da Fase 5: suíte, arquivos e CLI | T-024..T-027 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) (prefixo do `tasks.md`) | Suíte preparada (entrada-base fora da política, IDs novos em `PENDENTES`, 2 testes-alvo), política e câmbio lidos e validados, CLI com `--politica`/`--cambio`. O usuário pediu os testes antes e depois da troca da entrada-base: nenhum teste antigo mudou de resultado. O efeito real só aparece na T-028, quando o código passa a ler a tabela. Duas lacunas de spec achadas no meio da implementação e decididas pelo usuário, na ordem spec → plan → tasks → código: nome repetido depois de normalizado na política ou no câmbio (D-033, spec 1.3, caso 80) e data repetida no câmbio (D-034, spec 1.4, caso 81), ambos tratados como arquivo fora do formato. Suíte com 191 testes verde no 3.9.6 e no 3.14 (2 falhas esperadas); conferência do Aceite: 195/196, e o nome que falta é o `test_rn012_..._472_10`, substituído de propósito pela T-024 | `e11f34d`..`d836ce4`, hashes `3ae6424`, export `951820c` |
 | 14 | Implementação da Fase 5: regras | T-028..T-031 | [P-14](#p-14--fase-5-regras) | RN-014 (tabela do colaborador), categoria por centro de custo e limite zero, campo `moeda` e conversão (RN-015). A comparação obrigatória da T-028 foi feita em duas rodadas: (1) a suíte do commit anterior × a da T-028, sem nenhum teste comum mudando de resultado; (2) os arquivos de teste antigos contra o código novo, com 4 mudanças, todas previstas em "Muda"/"Substitui" (D-019, D-022, D-028), e ~180 testes antigos passando, inclusive os 4 substituídos. A política padrão reproduz a v3. Suíte com 242 testes verde no 3.9.6 e no 3.14 (1 falha esperada: `test_exemplo` até a T-032); conferência do Aceite: 254/259, e os 5 nomes que faltam são os substituídos de propósito (T-024, T-028) | `456f721`..`07a14aa`, hashes `70c2887`, export `d47219f` |
-| 15 | Implementação da Fase 5: saída, exemplos e README | T-032..T-034 | [P-15](#p-15--fase-5-saída-exemplos-e-readme) | _pendente_ | _pendente_ |
+| 15 | Implementação da Fase 5: saída, exemplos e README | T-032..T-034 | [P-15](#p-15--fase-5-saída-exemplos-e-readme) | Saída com moeda, taxa, data da taxa e valor em reais; os três exemplos do §4.3 em teste; README da v4. As 34 tasks estão `[x]`. Suíte toda verde, sem falhas esperadas, no 3.9.6 e no 3.14; conferência do Aceite: 273/278, e os 5 que faltam são os substituídos. A orquestradora seguiu o README num clone limpo com `/usr/bin/python3` 3.9.6, a partir da raiz: os três exemplos gravam saídas iguais às do §4.3, valor a valor (238.10, 1143.26, 373.76), e `--politica` com arquivo inexistente termina com código 1 | `2fe1167`..`ee3ea05`, hashes `eef31fe`, export `4a87f8f` |
 
 ## Envelope — Dia 2
 
@@ -53,6 +53,22 @@ código e testes.
 | B. Taxa da data da despesa | data sem cotação (fim de semana: e-004 em 18/07), moeda sem cotação (GBP em e-006), arquivo de câmbio ausente |
 | B. Conversão antes do limite | AMB-026 (hoje: sem arredondamento; valor × taxa gera 4 casas), RN-008 (limiar de nota em BRL convertido?), AMB-023 (mensagens) |
 | C. (Opcional) Pendência acima de R$ 500 | AMB-003: o reembolso é por grupo, não por item. Fazer ou não fazer C é decisão do usuário |
+
+
+**Medição da absorção** (`git diff cb1d094 4a87f8f`; 50 commits, de 17/12 13:53 a 18/12 13:12):
+
+| Área | Arquivos | Linhas |
+|---|---|---|
+| `spec.md` | 1 | +556 / −114 |
+| `DECISIONS.md` (D-017..D-034) | 1 | +504 |
+| `plan.md` | 1 | +402 / −174 |
+| `tasks.md` (T-024..T-034) | 1 | +338 / −31 |
+| Código (`reembolso/`) | 12 (10 alterados, 2 novos: `cambio.py`, `numeros.py`) | +605 / −80 |
+| Testes (`tests/`) | 20 | +1773 / −141 |
+| `README.md` e `CLAUDE.md` | 2 | +54 / −21 |
+| Arquivos do envelope (`exemplos/envelope/`) | 5 | +285 |
+
+Pelos exports, todas as mudanças de spec, plan, tasks, código e testes foram feitas pelas sessões 11 a 15. O usuário deve confirmar no relatório se tocou algum arquivo à mão. As intervenções dele foram as decisões (AMB-029..040, D-033, D-034, item C, a opção A da suíte) e as conferências pedidas (antes e depois da entrada-base e da T-028).
 
 **Sequência planejada:**
 
