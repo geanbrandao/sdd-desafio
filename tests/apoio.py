@@ -9,7 +9,7 @@ import tempfile
 from collections import OrderedDict
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from reembolso import escrita, motor, recusa_individual, validacao_entrada
 from reembolso.leitura import ler_texto
@@ -28,12 +28,12 @@ def processar_texto(texto: str) -> Union[EntradaInvalida, Processado]:
 
 
 # Entrada válida pela RN-001 (formato do §4.1), base para os testes mudarem um
-# campo por vez.
+# campo por vez. Centro de custo fora da política (§7, cabeçalho; D-022).
 _ENTRADA_VALIDA: Dict[str, Any] = {
     "colaborador": {
         "id": "c-0417",
         "nome": "Marina Volpi",
-        "centro_custo": "CC-ENG-PLATAFORMA",
+        "centro_custo": "CC-FORA-DA-POLITICA",
     },
     "periodo": {
         "competencia": "2026-07",
@@ -78,10 +78,18 @@ def despesa(n: int, **campos: Any) -> Dict[str, Any]:
     return item
 
 
-def entrada_com_despesas(*despesas: Any) -> Dict[str, Any]:
-    """Entrada válida com esta lista de despesas."""
+def entrada_com_despesas(
+    *despesas: Any, centro_custo: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Entrada válida com esta lista de despesas.
+
+    `centro_custo`: para os testes que citam um centro de custo (plan §6);
+    sem ele, o da entrada-base, fora da política.
+    """
     entrada = entrada_valida()
     entrada["despesas"] = list(despesas)
+    if centro_custo is not None:
+        entrada["colaborador"]["centro_custo"] = centro_custo
     return entrada
 
 

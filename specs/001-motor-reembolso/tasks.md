@@ -338,7 +338,7 @@ tasks antigas não são renumeradas nem desmarcadas. Ordem pelas dependências:
 suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → categoria
 (RN-004) → moeda (RN-002, RN-015) → saída → exemplos → README.
 
-- [ ] **T-024** — Suíte preparada para a spec 1.2 (só testes: `test(T-024)`)
+- [x] **T-024** — Suíte preparada para a spec 1.2 (só testes: `test(T-024)`)
   - `PENDENTES` com RN-014, RN-015 e os casos 55 a 79. Entrada-base de
     `tests/apoio.py` com centro de custo fora da política
     (`CC-FORA-DA-POLITICA`) e parâmetro `centro_custo` em

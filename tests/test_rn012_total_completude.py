@@ -26,14 +26,15 @@ def _processado(*despesas: object) -> Processado:
 
 
 class TestRN012TotalCompletude(unittest.TestCase):
-    def test_rn012_exemplo_total_472_10_e_completude(self) -> None:
+    @unittest.expectedFailure  # spec 1.2 (D-021, D-022, D-031); passa na T-029
+    def test_rn012_exemplo_total_238_10_e_completude(self) -> None:
         resultado = motor.processar(ler_arquivo(str(EXEMPLO)))
         assert isinstance(resultado, Processado), resultado
-        self.assertEqual(resultado.total_reembolsavel, Decimal("472.10"))
+        self.assertEqual(resultado.total_reembolsavel, Decimal("238.10"))
         em_grupos = [d.posicao for g in resultado.grupos for d in g.despesas]
         recusadas = [a.posicao for a in resultado.recusadas]
-        self.assertEqual(len(em_grupos), 9)
-        self.assertEqual(len(recusadas), 5)
+        self.assertEqual(len(em_grupos), 7)
+        self.assertEqual(len(recusadas), 7)
         self.assertEqual(sorted(em_grupos + recusadas), list(range(1, 15)))
 
     def test_secao43_grupos_por_data_e_ordem_de_categoria(self) -> None:

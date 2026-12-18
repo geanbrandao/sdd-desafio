@@ -3,9 +3,11 @@
 import unittest
 from decimal import Decimal
 
+from reembolso.leitura import ler_arquivo
 from reembolso.modelo import AvaliacaoDespesa, EntradaInvalida, Motivo
 from tests.apoio import (
     AUSENTE,
+    RAIZ,
     avaliar_entrada,
     despesa,
     entrada_com_despesas,
@@ -16,6 +18,28 @@ from tests.apoio import (
     processar_texto,
     situacoes,
 )
+
+
+POLITICA_V4 = RAIZ / "exemplos" / "envelope" / "politica-v4.json"
+
+
+class TestSecao7Cabecalho(unittest.TestCase):
+    def test_secao7_entrada_base_fora_da_politica(self) -> None:
+        # §7: "salvo indicação, colaborador de centro de custo fora da
+        # política"; comparação normalizada como na RN-014.
+        politica = ler_arquivo(str(POLITICA_V4))
+        centros = {c.strip().lower() for c in politica["centros_custo"]}
+        base = entrada_valida()["colaborador"]["centro_custo"]
+        self.assertNotIn(base.strip().lower(), centros)
+        self.assertEqual(
+            entrada_com_despesas(despesa(1))["colaborador"]["centro_custo"],
+            base,
+        )
+        self.assertEqual(
+            entrada_com_despesas(despesa(1), centro_custo="CC-ADM")
+            ["colaborador"]["centro_custo"],
+            "CC-ADM",
+        )
 
 
 class TestCasosBorda(unittest.TestCase):
