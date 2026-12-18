@@ -383,7 +383,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_dt013_nomes_normalizados_e_como_no_arquivo`,
     `test_rn010_politica_sem_ampliacao`
 
-- [ ] **T-026** — Câmbio: leitura, validação e taxa vigente (§4.4)
+- [x] **T-026** — Câmbio: leitura, validação e taxa vigente (§4.4)
   - `cambio.py`: `validar` → `Cambio | ProblemaArquivo`, `taxa_vigente`
     (DT-016) e `em_reais` (DT-003, único arredondamento).
   - **Atende:** §4.4 (câmbio), AMB-030 (com o complemento: moeda repetida na
