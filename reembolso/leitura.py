@@ -15,11 +15,16 @@ class NumeroLido:
 
 
 class ObjetoLido(dict):
-    """Objeto JSON com o texto exato de cada valor no arquivo (DT-004, AMB-025)."""
+    """Objeto JSON com o texto exato de cada valor no arquivo (DT-004, AMB-025).
+
+    `chaves`: todas as chaves na ordem do arquivo, inclusive as repetidas, que
+    o dict guarda uma vez só (AMB-030, complemento).
+    """
 
     def __init__(self, pares: List[Tuple[str, Any]], fontes: Dict[str, str]):
         super().__init__(pares)
         self.fontes = fontes
+        self.chaves = [chave for chave, _ in pares]
 
 
 @dataclass(frozen=True)

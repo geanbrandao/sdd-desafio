@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from reembolso import escrita, motor, recusa_individual, validacao_entrada
-from reembolso.leitura import ler_texto
+from reembolso.leitura import Ilegivel, ObjetoLido, ler_texto
 from reembolso.modelo import (
     AvaliacaoDespesa,
     EntradaInvalida,
@@ -105,6 +105,11 @@ def _texto_json(entrada: Dict[str, Any]) -> str:
     """Dicionário (sem float) → texto JSON; numero() vira o número como veio."""
     texto = json.dumps(entrada, ensure_ascii=False)
     return re.sub('"' + _MARCA_NUMERO + '([^"]*)"', r"\1", texto)
+
+
+def ler_json(dados: Dict[str, Any]) -> Union[ObjetoLido, Ilegivel]:
+    """Dicionário (sem float; números com numero()) → leitura real (DT-002)."""
+    return ler_texto(_texto_json(dados))
 
 
 def processar_entrada(

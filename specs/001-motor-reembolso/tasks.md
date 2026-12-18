@@ -358,7 +358,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_secao7_entrada_base_fora_da_politica`; suíte verde com 2
     *expected failures*
 
-- [ ] **T-025** — Política: leitura e validação do arquivo (§4.4)
+- [x] **T-025** — Política: leitura e validação do arquivo (§4.4)
   - `numeros.py` (regras de número de `recusa_individual` extraídas, sem mudar
     comportamento); `politica.validar` → `Politica | ProblemaArquivo` (plan
     §3, DT-013, DT-014). As constantes de `politica.py` ficam até a T-028,

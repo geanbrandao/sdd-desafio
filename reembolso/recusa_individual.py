@@ -6,8 +6,8 @@ Núcleo puro. Os motivos são acumulados na ordem da RN-007.
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from reembolso import mensagens, politica
-from reembolso.leitura import NumeroLido, ObjetoLido
+from reembolso import mensagens, numeros, politica
+from reembolso.leitura import ObjetoLido
 from reembolso.modelo import AvaliacaoDespesa, DespesaValida, Motivo
 from reembolso.validacao_entrada import data_real, texto_nao_vazio
 
@@ -42,16 +42,16 @@ def _valor(despesa: ObjetoLido) -> List[Motivo]:
     valor = despesa.get("valor")
     if valor is None:  # AMB-020
         return [_motivo(mensagens.CAMPO_AUSENTE, campo="valor")]
-    if not isinstance(valor, NumeroLido) or "e" in valor.literal.lower():
+    if not numeros.eh_numero(valor) or numeros.tem_expoente(valor):
         # texto, verdadeiro/falso, lista...; expoente (AMB-026, complemento 2)
         return [_motivo(mensagens.TIPO_INVALIDO, campo="valor")]
     motivos = []
-    quantia = Decimal(valor.literal)
+    quantia = numeros.quantia(valor)
     if quantia < 0:
         motivos.append(_motivo(mensagens.VALOR_NEGATIVO))  # AMB-012
     elif quantia == 0:
         motivos.append(_motivo(mensagens.VALOR_ZERO))  # AMB-017
-    if len(valor.literal.partition(".")[2]) > 2:  # como escrito (AMB-026)
+    if numeros.mais_de_duas_casas(valor):  # como escrito (AMB-026)
         motivos.append(_motivo(mensagens.VALOR_CASAS_DECIMAIS))  # AMB-014
     return motivos
 
@@ -163,7 +163,7 @@ def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
         categoria=normalizar_categoria(despesa["categoria"]),
         descricao=despesa["descricao"],
         fornecedor=despesa["fornecedor"],
-        valor=Decimal(despesa["valor"].literal),
+        valor=numeros.quantia(despesa["valor"]),
         valor_literal=despesa["valor"].literal,
         tem_nota_fiscal=despesa["tem_nota_fiscal"],
     )

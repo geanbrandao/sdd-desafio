@@ -66,3 +66,19 @@ JUSTIFICATIVA_RECUSADO = (
 # §4, AMB-028 (2): saída sem onde gravar. A spec pede "uma mensagem de erro no
 # terminal" sem fixar o texto.
 SAIDA_NAO_GRAVAVEL = "erro: não foi possível gravar a saída em {caminho}: {motivo}"
+
+# §4.4, AMB-030: problema no arquivo de política ou de câmbio. A spec pede
+# mensagem "que identifica o arquivo e o problema" sem fixar o texto (plan
+# DT-014). {lugar}: caminho no arquivo, nomes como no arquivo
+# (ex.: centros_custo.CC-ADM.alimentacao.limite).
+PROBLEMA_ARQUIVO_ILEGIVEL = "arquivo ilegível"
+PROBLEMA_NO_ARQUIVO = "{lugar}: {problema}"
+PROBLEMA_AUSENTE = "ausente"
+PROBLEMA_NAO_OBJETO = "não é objeto"
+PROBLEMA_SEM_CATEGORIA = "nenhuma categoria"
+PROBLEMA_NOME_VAZIO = "categoria com nome vazio"
+PROBLEMA_NOME_REPETIDO = "nome repetido"  # AMB-030, complemento
+PROBLEMA_NAO_NUMERO = "não é número"
+PROBLEMA_EXPOENTE = "número com expoente"
+PROBLEMA_NEGATIVO = "número negativo"
+PROBLEMA_CASAS_DECIMAIS = "número com mais de duas casas decimais"

@@ -7,6 +7,14 @@ from typing import Any, Dict, List, Optional
 
 
 @dataclass(frozen=True)
+class ProblemaArquivo:
+    """§4.4, AMB-030: primeiro problema do arquivo de política ou de câmbio
+    (texto para o terminal: onde no arquivo e o quê; plan DT-014)."""
+
+    problema: str
+
+
+@dataclass(frozen=True)
 class EntradaInvalida:
     """RN-001: entrada inteira inválida → saída do §4.2."""
 
