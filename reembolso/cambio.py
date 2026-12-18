@@ -65,12 +65,16 @@ def _taxa(valor: Any, lugar: str) -> NumeroLido:
 def _validar(documento: ObjetoLido) -> Cambio:
     taxas: Dict[str, List[Tuple[date, NumeroLido]]] = {}
     por_data = _objeto(documento.get("taxas"), "taxas")
-    for chave_data, moedas in por_data.items():
+    datas_vistas = set()
+    for chave_data in por_data.chaves:
         lugar = "taxas." + chave_data
         data = data_real(chave_data)  # DT-009
         if data is None:
             raise _Problema(lugar, mensagens.PROBLEMA_DATA_INVALIDA)
-        objeto = _objeto(moedas, lugar)
+        if chave_data in datas_vistas:  # AMB-030, complemento (D-034)
+            raise _Problema(lugar, mensagens.PROBLEMA_DATA_REPETIDA)
+        datas_vistas.add(chave_data)
+        objeto = _objeto(por_data[chave_data], lugar)
         vistas = set()
         for moeda in objeto.chaves:
             if not texto_nao_vazio(moeda):  # AMB-021

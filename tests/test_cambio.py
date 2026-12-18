@@ -158,6 +158,14 @@ class TestSecao44Cambio(unittest.TestCase):
         # a mesma moeda em datas diferentes não é repetição
         self.assertIsInstance(validar(base()), Cambio)
 
+    def test_secao44_cambio_data_repetida(self) -> None:
+        # AMB-030, complemento (D-034): a mesma data duas vezes em `taxas`
+        texto = ('{"taxas": {"2026-07-13": {"USD": 5.42},'
+                 ' "2026-07-14": {"USD": 5.44},'
+                 ' "2026-07-13": {"USD": 5.50}}}')
+        self.assertEqual(cambio.validar(ler_texto(texto)), problema(
+            "taxas.2026-07-13", mensagens.PROBLEMA_DATA_REPETIDA))
+
 
 class TestDT016TaxaVigente(unittest.TestCase):
     def test_dt016_taxa_da_data_ou_anterior_mais_proxima(self) -> None:

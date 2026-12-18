@@ -67,6 +67,11 @@ JUSTIFICATIVA_RECUSADO = (
 # terminal" sem fixar o texto.
 SAIDA_NAO_GRAVAVEL = "erro: não foi possível gravar a saída em {caminho}: {motivo}"
 
+# §4, AMB-030: política ou câmbio com problema; uma linha por arquivo, com o
+# caminho e o ProblemaArquivo (plan DT-010, DT-014).
+POLITICA_INVALIDA = "erro: arquivo de política {caminho}: {problema}"
+CAMBIO_INVALIDO = "erro: arquivo de câmbio {caminho}: {problema}"
+
 # §4.4, AMB-030: problema no arquivo de política ou de câmbio. A spec pede
 # mensagem "que identifica o arquivo e o problema" sem fixar o texto (plan
 # DT-014). {lugar}: caminho no arquivo, nomes como no arquivo
@@ -85,3 +90,4 @@ PROBLEMA_CASAS_DECIMAIS = "número com mais de duas casas decimais"
 PROBLEMA_NAO_POSITIVO = "número não é maior que zero"
 PROBLEMA_DATA_INVALIDA = "não é data real AAAA-MM-DD"
 PROBLEMA_MOEDA_VAZIA = "moeda com nome vazio"
+PROBLEMA_DATA_REPETIDA = "data repetida"  # AMB-030, complemento (D-034)

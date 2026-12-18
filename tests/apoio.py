@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import re
 import subprocess
 import sys
@@ -160,11 +161,18 @@ def ids(grupo: Grupo) -> List[str]:
 RAIZ = Path(__file__).resolve().parent.parent
 
 
-def rodar_cli(*argumentos: str) -> "subprocess.CompletedProcess[str]":
-    """Roda `python3 -m reembolso <argumentos>` como processo real (plan §6)."""
+def rodar_cli(
+    *argumentos: str, pasta: Optional[Path] = None,
+) -> "subprocess.CompletedProcess[str]":
+    """Roda `python3 -m reembolso <argumentos>` como processo real (plan §6).
+
+    `pasta`: de onde o comando roda (caso 55); o pacote vem do repositório.
+    """
+    ambiente = dict(os.environ, PYTHONPATH=str(RAIZ))
     return subprocess.run(
         [sys.executable, "-m", "reembolso", *argumentos],
-        cwd=str(RAIZ),
+        cwd=str(pasta or RAIZ),
+        env=ambiente,
         capture_output=True,
         text=True,
     )

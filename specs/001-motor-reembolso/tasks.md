@@ -399,7 +399,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_dt016_antes_da_primeira_taxa_none`, `test_dt016_moeda_normalizada`,
     `test_dt003_em_reais_meio_centavo_para_cima`
 
-- [ ] **T-027** — CLI: `--politica`, `--cambio`, caminhos padrão e falha de execução
+- [x] **T-027** — CLI: `--politica`, `--cambio`, caminhos padrão e falha de execução
   - A `cli` lê e valida os dois arquivos antes da entrada, mostra uma linha por
     arquivo com problema e termina com 1 (DT-010); caminhos padrão relativos ao
     pacote (DT-015). O motor ainda não recebe a política (T-028).
