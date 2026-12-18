@@ -1,6 +1,6 @@
 # Relatório — Desafio SDD
 
-**Aluno:** `<nome>` · **Repositório:** `<link>` · **Data:** `<data>`
+**Aluno:** Gean Brandao · **Repositório:** https://github.com/geanbrandao/sdd-desafio · **Data:** 18/12/2026
 
 > Isto não é redação. São **evidências**. Toda afirmação deve vir acompanhada de
 > arquivo, hash de commit ou trecho de sessão exportada. Um parágrafo bonito sem
@@ -14,24 +14,61 @@
 
 *O que você fez, o que o Claude fez, e por que dividiu assim.*
 
+O trabalho foi feito em 17 sessões do Claude Code, todas exportadas em
+`docs/sessions/00` a `16`. Uma sessão orquestradora (exportada em
+`16-orquestracao.md`) escreveu os prompts e conferiu cada entrega; as sessões
+executoras (01 a 15) foram abertas por mim, uma por bloco de trabalho, com
+prompts curtos que só apontam para spec, plan e tasks. Cada prompt e o resultado
+de cada sessão estão em `docs/ORQUESTRACAO.md` (tabela "Registro" e seção
+"Prompts").
+
 **A divisão:**
 
 | Atividade | Quem | Por quê |
 |---|---|---|
-| Identificar ambiguidades | | |
-| Decidir as ambiguidades | | |
-| Escrever a spec | | |
-| Desenhar a arquitetura | | |
-| Implementar | | |
-| Escrever testes | | |
-| Absorver o envelope | | |
+| Identificar ambiguidades | Claude levantou; a orquestradora e a revisão adversarial acharam o que faltou | A sessão 01 listou 16 pontos cruzando a política com `despesas-exemplo.json` (`01-ambiguidades.md`, linhas 36–95). A orquestradora achou mais 6 sem decisão depois da 01, que viraram a pauta da 02 (AMB-016..019). A sessão 03, que não participou da spec, achou mais 9 (AMB-020..028, D-001..D-015). No envelope, a sessão 11 levantou AMB-029..040. |
+| Decidir as ambiguidades | Eu, uma por uma | As 40 AMB, D-033, D-034, o item C fora de escopo e a opção A da suíte (sessão 12, linha 1803). As respostas estão nos exports: por exemplo `01-ambiguidades.md` linhas 731 (limite por categoria e dia), 824 (sem NF o dia inteiro é recusado), 1068 (diária é a data), 1812 (duplicata mantém a primeira); `11-envelope-spec.md` linhas 759, 789, 1086, 1372. |
+| Escrever a spec | Claude redigiu a partir das minhas respostas | Cada decisão virou um commit `docs(spec)` (14 na sessão 01, 17 na 02, 20 na 03, 16 na 11), cada um depois do meu ok. O que eu conferia nessas paradas está em "Diligência". |
+| Desenhar a arquitetura | Claude propôs; eu escolhi a stack e a interface de erro | Na sessão 04 escolhi Python depois de comparar com Go e Docker (`04-plan.md`, linhas 153–217) e a opção B para erro de comando × erro de execução (linha 262, virou D-016). O restante do plan (núcleo puro, `Decimal` a partir do texto, DT-001..012) é proposta do Claude. |
+| Implementar | Claude, uma task por commit, com parada para o meu ok antes de cada commit | Sessões 06–10 (T-001..T-023) e 13–15 (T-024..T-034). Prompt reutilizado: `ORQUESTRACAO.md`, P-IMPL. |
+| Escrever testes | Claude, na mesma sessão do código | Um teste por item de Aceite e por caso do §7 (`plan.md` §6). O risco de o mesmo agente escrever código e teste foi coberto pelo `test_rastreabilidade`, que lê a spec e o `tasks.md` e exige os nomes do Aceite (T-023, `126abdd`..`6694732`). |
+| Absorver o envelope | Claude, pela ordem spec → plan → tasks → código; eu decidi as 12 ambiguidades da v4 | Sessões 11 a 15. Detalhe no bloco "O envelope". |
 
-**Onde deleguei e me arrependi:**
+**Uma divisão que eu propus e não foi seguida.** Na sessão 00 sugeri manter um
+arquivo de controle não versionado, lido só pela orquestradora, "assim fica
+parecendo mais que cada sessão atuou de forma independente"
+(`00-exploracao-e-fluxo.md`, linhas 158–170). O Claude discordou: seria uma
+segunda fonte da verdade fora da spec e uma trilha montada para parecer outra
+coisa (linhas 172–200). Aceitei, e a orquestração foi declarada em
+`docs/ORQUESTRACAO.md` (`981716c`).
 
-**Onde não deleguei e deveria ter delegado:**
+**Onde deleguei e me arrependi:** em não ter dividido o trabalho desde a
+primeira sessão de spec. A sessão 01 decidiu as 15 ambiguidades da política
+de uma vez: foi longa e textual demais (2.533 linhas, de 08/12 15h39 a 10/12
+15h22; commits `5df5e9f`..`53ed047`). O excesso aparece no próprio export: perdi o fio
+entre AMB-9 e AMB-10 (linha 1294) e precisei pedir "uma coisa de cada vez.
+Para de perguntar um monte de coisa junta" (linha 1395). Fora isso, não me
+arrependi de nenhuma delegação.
 
-**Usei subagentes / skills / MCP / hooks?** <se sim: o quê, como configurou,
-valeu a pena. Se não: por que não.>
+**Onde não deleguei e deveria ter delegado:** abrir as sessões executoras.
+Abri cada uma à mão, colei o prompt da orquestradora, acompanhei, dei o ok das
+paradas, fiz o `/export` e o commit, e voltei à orquestradora para a
+conferência. Isso poderia ter sido automatizado: a orquestradora disparando
+subagentes para cada sessão e recebendo de volta as perguntas e dúvidas deles,
+para que eu desse o aval na sessão principal. As decisões continuariam comigo.
+O que ficou em aberto desde a sessão 00 é o que o `/export` registra de um
+subagente (`00-exploracao-e-fluxo.md`, linhas 210–218): ele precisaria ser
+conferido antes de trocar sessões por subagentes.
+
+**Usei subagentes / skills / MCP / hooks?** Não usei subagentes, workflows,
+hooks nem MCP: a divisão foi por sessões abertas à mão, porque cada sessão precisava
+ter o seu export (`00-exploracao-e-fluxo.md`, linhas 162–170). Usei a memória do Claude Code para correções de
+forma de trabalho que se repetiam entre sessões: "uma pergunta por vez", depois
+de eu reclamar de perguntas em lote (`01-ambiguidades.md`, linhas 1395–1406;
+memória gravada na linha 1439); "não extrapolar casos" (`03-revisao-spec.md`,
+linha 2861); "cache .pyc do Python 3.9" (`08-impl-recusa-individual.md`, linha
+1606). As memórias ficam fora do repositório; nenhuma regra de negócio foi
+para lá.
 
 ---
 
