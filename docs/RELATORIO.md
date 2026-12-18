@@ -145,27 +145,110 @@ entrada D-009 no `DECISIONS.md`.
 
 *Onde o Claude errou e você pegou.*
 
-> **Sem um caso concreto e verificável, esta seção vale zero.** Não existe projeto
-> de dois dias em que o modelo acertou tudo. A ausência do caso não prova que o
-> modelo foi perfeito — prova que ninguém estava conferindo.
+Antes dos casos, um dado honesto. Entre os erros do agente registrados nos
+exports, só um foi detectado por mim (Caso 1). Os outros foram pegos pela
+sessão orquestradora ou pelo próprio agente ao rodar alguma coisa (Caso 2 e
+"Padrão"). A divisão do trabalho fez a conferência existir, mas na maior parte
+das vezes ela foi feita por outro agente, não por mim.
 
-### Caso 1
+### Caso 1 — Uma pergunta descartada em silêncio, que só existia no chat
 
-**O que ele propôs:**
+**O que ele propôs:** na sessão 01, o agente montou uma lista de 16 candidatas
+a ambiguidade, numeradas de 1 a 16 (`01-ambiguidades.md`, linhas 36–95). A
+candidata 9 era "o +50% de viagem vale também para hospedagem?". Quando decidi
+a AMB-008 (o sistema nunca aplica a ampliação de viagem), o agente
+**descartou a candidata 9 sem dizer nada** e passou a numerar a candidata 10
+(competência) como AMB-009 na spec. A conversa seguiu com duas numerações
+misturadas.
 
-**Por que estava errado:**
+**Por que estava errado:** são dois problemas.
+1. A troca de numeração fez as minhas respostas apontarem para a pergunta
+   errada.
+2. A razão do descarte ("com a ampliação desligada, não importa a quais limites
+   ela se aplicaria") era uma decisão de escopo que só existia no chat. É
+   exatamente a regra 2 do desafio. Se um dia a entrada passar a informar a
+   viagem, a pergunta volta, e nada na spec diria isso.
 
-**Como eu detectei:** <li o diff? o teste quebrou? só percebi dias depois?
-"como detectei" é a informação mais útil deste relatório inteiro>
+**Como eu detectei:** no começo da sessão eu estava respondendo várias
+ambiguidades na mesma mensagem e senti que os assuntos estavam se misturando e
+que estávamos perdendo o foco. Foi aí que estranhei a numeração: "Eu tinha
+respondido a AMB-10 mas vc add a AMB-9? Podemos confirmar em qual ambiguidade
+paramos e como estamos?" (linha 1294). O agente admitiu: "A confusão foi minha:
+usei duas numerações diferentes [...] A candidata 9 [...] perdeu o sentido
+depois da AMB-008 e não foi registrada" (linhas 1298–1307). Perguntei então se
+o salto estava registrado: "Ficou registrado que pulamos a '(+50% vale para
+hospedagem?)' e pq?" (linha 1377). A resposta foi "Não, isso só aparece aqui no
+chat" (linha 1379).
 
 **O que eu fiz:**
+1. Mandei registrar o descarte. Ele virou a "Consequência" da AMB-008, no commit
+   `963a2eb` (texto atual em `spec.md`, linha 855).
+2. Mudei a forma de trabalhar: "uma coisa de cada vez. Para de perguntar um
+   monte de coisa junta [...] Espera o meu ok para seguir" (linha 1395). Isso
+   virou uma memória do Claude Code, gravada na linha 1439 e lida pelas sessões
+   seguintes (por exemplo `03-revisao-spec.md`, linha 38, e
+   `12-envelope-plan-tasks.md`, linha 88).
+3. Daí em diante, as ambiguidades das sessões 03 e 11 foram decididas uma por
+   vez, com um commit cada.
 
-**Onde está a evidência:** `docs/sessions/<arquivo>`, trecho `<...>`
+**Onde está a evidência:** `docs/sessions/01-ambiguidades.md`, linhas
+1294–1330 e 1377–1406; commit `963a2eb`.
 
-### Caso 2 *(opcional)*
+### Caso 2 — Fato falso dito com confiança: "python3 já vem no macOS"
 
-**Padrão que eu notei:** <em que tipo de tarefa ele erra mais? teve um sinal
-recorrente que passou a te deixar em alerta?>
+**O que ele propôs:** o plan 1.0 (sessão 04) fixou Python 3.10+ com a
+justificativa "`python3` já vem no macOS" (`04-plan.md`, linhas 170 e 462;
+DT-001, linha 694). Na tabela de riscos, "máquina do avaliador com Python <
+3.10" aparece com probabilidade **baixa** (linha 1133).
+
+**Por que estava errado:** o `python3` do sistema no macOS é o 3.9.6
+(`/usr/bin/python3`). O meu funcionava porque é o do Homebrew (3.14). Um
+avaliador num Mac sem Homebrew seguiria o README e falharia na primeira linha,
+o que custaria o critério 5 e a penalidade de README que não roda.
+
+**Como foi detectado:** **não fui eu.** A sessão orquestradora, na conferência
+da sessão 04, rodou as duas versões na máquina: "Conferi nesta máquina:
+/usr/bin/python3 → Python 3.9.6 [...] /opt/homebrew/bin/python3 → 3.14.4"
+(`16-orquestracao.md`, linhas 1032–1036). No mesmo trecho, a orquestradora
+escreveu que eu tinha pego o erro (linha 1040). Não é verdade, e registro aqui
+como foi.
+
+**O que eu fiz:** aprovei a correção como passo 0 da sessão 05: mínimo
+Python 3.9 e suíte rodada com `/usr/bin/python3` (`d512716`, DT-001 do
+`plan.md` 1.1). Daí em diante, cada conferência rodou a suíte no 3.9.6 e no
+3.14, e o `CLAUDE.md` passou a proibir recursos posteriores ao 3.9.
+
+**Onde está a evidência:** `docs/sessions/04-plan.md`, linhas 170, 462 e 1133;
+`docs/sessions/16-orquestracao.md`, linhas 1032–1040; commit `d512716`.
+
+**Padrão que eu notei:** o agente às vezes assume como certas coisas que, para
+mim, eram obviamente erradas. O exemplo mais claro: na sessão 03, ele
+recomendou tratar `D-003` e `d-003` como ids diferentes (comparação exata,
+`03-revisao-spec.md`, linhas 1085–1118). Para mim é o mesmo id digitado de
+outro jeito, e foi o que decidi: "D-003 e d-003 ta meio na cara que esses 2 são
+iguais" (linha 1121; AMB-022, `284d69e`, D-004). O mesmo aconteceu com as casas
+decimais (bloco Descrição): ele recomendou aceitar 33.330 como 33,33, e eu
+recusei por ser erro de digitação. Nos dois casos, a recomendação vinha com uma
+justificativa coerente (coerência com a descrição e o fornecedor; coerência com
+a duplicata), e por isso o erro não aparecia na justificativa e sim no
+exemplo.
+
+Outros erros do agente, registrados nos exports e no `DECISIONS.md`:
+- **Regra escrita sem decisão.** Na AMB-021, o agente escreveu que o id era
+  comparado "exatamente como veio" antes de eu decidir isso. Ele mesmo achou o
+  problema num grep depois da minha decisão e corrigiu em `284d69e` (D-004;
+  `03-revisao-spec.md`, linhas 1124–1164 e 3530).
+- **Exemplo numérico que não provava nada.** O primeiro exemplo do caso 49
+  (26,35 + 7,11 + 66,54) não quebrava a forma comum de soma aproximada. O agente
+  percebeu ao rodar o Python e trocou o exemplo em `9507715` (D-010;
+  `03-revisao-spec.md`, linhas 2520–2547).
+- **Teste de rastreabilidade fraco.** O teste aceitava um teste por ID, e a
+  RN-001 saiu de `PENDENTES` com 6 dos cerca de 20 testes do seu Aceite. A
+  orquestradora achou isso depois da sessão 06 (`16-orquestracao.md`, linha
+  1436), e a correção veio com a T-023 (`126abdd`..`6694732`).
+- **Erros da própria orquestradora.** Ela contou "14/14" testes quando eram
+  13/13 (`16-orquestracao.md`, linha 1856) e rodou o README a partir de `/tmp`,
+  e não da raiz do repositório (linha 4251). As duas vezes ela mesma corrigiu.
 
 ---
 
