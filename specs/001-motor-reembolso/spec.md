@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.3 · **Status:** pronta para planejamento (envelope v4 absorvido) · **Última alteração:** 2026-12-18
+**Versão:** 1.4 · **Status:** pronta para planejamento (envelope v4 absorvido) · **Última alteração:** 2026-12-18
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui pode citar linguagem, biblioteca, classe, função ou estrutura de pasta.
@@ -399,7 +399,8 @@ dela são ignorados — na política, entre outros, `versao`, `vigencia` (AMB-04
 definições do §4.1 (sem expoente; casas contadas como escritas). Nomes que
 o sistema compara normalizados (centro de custo e categoria na política, moeda
 no câmbio) não podem se repetir depois de normalizados no mesmo lugar do
-arquivo (AMB-030, complemento).
+arquivo, nem uma data do câmbio pode aparecer duas vezes (AMB-030,
+complemento).
 
 **Política** (`exemplos/envelope/politica-v4.json`):
 
@@ -416,7 +417,7 @@ arquivo (AMB-030, complemento).
 | Campo | Válido quando |
 |---|---|
 | (raiz) | é objeto |
-| `taxas` | é objeto; cada chave é data real AAAA-MM-DD; cada valor é objeto em que cada chave é texto não vazio (a moeda), que não se repete na mesma data em maiúsculas e sem espaços nas pontas, e cada valor é número maior que zero |
+| `taxas` | é objeto; cada chave é data real AAAA-MM-DD, que não se repete; cada valor é objeto em que cada chave é texto não vazio (a moeda), que não se repete na mesma data em maiúsculas e sem espaços nas pontas, e cada valor é número maior que zero |
 
 ## 5. Regras de negócio
 
@@ -1109,6 +1110,7 @@ Os dados do colaborador só têm o formato verificado: o sistema não tem onde c
 **Decisão (2):** o câmbio é sempre verificado. Um arquivo de câmbio inválido é falha mesmo que todas as despesas sejam em BRL e nenhuma taxa seja usada.
 **Justificativa:** o sistema não deve terminar com sucesso quando algo falhou; o problema não está nas despesas do colaborador, e uma saída `entrada_invalida` mandaria corrigir a entrada errada. Um arquivo informado com erro é erro de quem executou, seja ele usado ou não. Alternativas descartadas: gravar `entrada_invalida` com mensagem própria; exigir o câmbio só quando alguma despesa não está em BRL.
 **Decisão (complemento — nome repetido depois de normalizado):** centro de custo, categoria e moeda são comparados normalizados (RN-014, AMB-013, RN-015). Dois centros de custo da política com o mesmo nome normalizado, duas categorias da mesma tabela com o mesmo nome normalizado, ou duas moedas da mesma data do câmbio com o mesmo nome normalizado são o mesmo nome escrito duas vezes, com valores próprios: o arquivo está fora do formato do §4.4 (decisão 1). Exemplo: `"CC-ADM"` e `"cc-adm"` em `centros_custo` → falha de execução.
+A mesma regra vale para uma data escrita duas vezes em `taxas` do câmbio: duas listas de taxas para o mesmo dia.
 **Justificativa (complemento):** o sistema não tem como saber qual dos dois valores o financeiro quis; escolher um em silêncio aplicaria um limite ou uma taxa que pode estar errado. Alternativas descartadas: vale o último do arquivo; vale o primeiro.
 **Regra afetada:** §4, §4.4; AMB-016; AMB-028
 
@@ -1298,6 +1300,7 @@ R$ 100,00). "Grupo" é data + categoria (RN-011).
 | 78 | Tabela mista | CC-ADM; alimentação R$ 40,00 e hospedagem R$ 300,00 em datas diferentes | `"tabela": "CC-ADM"`; alimentação `origem_limite` `centro_custo` (limite R$ 45,00); hospedagem `padrao` (R$ 250,00) | RN-014 |
 | 79 | Competência anterior à vigência | competência 2026-06 (período de junho), política com `vigencia` 2026-07-01 | processada normalmente com a política informada | §4.4, AMB-040 |
 | 80 | Nome repetido depois de normalizado | política com `"CC-ADM"` e `"cc-adm"` em `centros_custo` | erro no terminal pela política; nenhum arquivo; termina com falha | §4.4, AMB-030 |
+| 81 | Data repetida no câmbio | câmbio com `"2026-07-13"` duas vezes em `taxas`, com taxas diferentes | erro no terminal pelo câmbio; nenhum arquivo; termina com falha | §4.4, AMB-030 |
 
 ## 8. Ordem de aplicação das regras
 

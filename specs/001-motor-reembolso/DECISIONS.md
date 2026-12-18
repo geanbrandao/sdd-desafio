@@ -10,6 +10,30 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-034 — Data repetida no câmbio: arquivo fora do formato (AMB-030, complemento) · `2026-12-18`
+
+**Gatilho:** implementação da T-026 (sessão 13): a D-033 cobria a moeda
+repetida na mesma data, mas não a mesma data escrita duas vezes em `taxas`,
+cada uma com as suas taxas. O código ficava com a última sem aviso.
+
+**O que mudou na spec:** complemento da AMB-030 estendido à data repetida no
+câmbio (de: indefinido → para: arquivo fora do formato, falha de execução).
+§4.4: frase de abertura e linha `taxas`. §7: caso 81. Versão 1.4.
+
+**Por quê:** é a mesma duplicidade da D-033: duas taxas para o mesmo dia e
+moeda, sem como saber qual vale. A data não é normalizada; conta a repetição
+da chave como escrita. Alternativas descartadas: vale a última; vale a
+primeira.
+
+**O que isso invalidou:** nada já testado.
+
+**Tasks afetadas:** T-027 (câmbio com data repetida e caso 81 pela CLI; a
+T-026 já está concluída).
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-033 — Nome repetido depois de normalizado: arquivo fora do formato (AMB-030, complemento) · `2026-12-18`
 
 **Gatilho:** implementação da T-025 (sessão 13): o §4.4 não dizia o que
