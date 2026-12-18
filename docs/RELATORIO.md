@@ -256,16 +256,98 @@ Outros erros do agente, registrados nos exports e no `DECISIONS.md`:
 
 *O que você verificou antes de aceitar.*
 
-**Meu procedimento de verificação:** <o que você de fato fazia — não o que
-deveria ter feito>
+**Meu procedimento de verificação:** a minha aposta foi na estrutura, não na
+inspeção item por item. Se o que deveria ser feito estava bem estruturado
+(spec, plan, tasks com Aceite, prompt curto), eu não via necessidade de
+intervir em cada passo. Onde senti dificuldade, mandei dividir. Conferi as
+respostas dentro do possível e confiei na sessão orquestradora, porque é para
+isso que ela serve. O resto vem com o uso, pegando os problemas durante os
+testes. Também pesou a linguagem: numa linguagem que eu domino, tenho mais
+interesse em acompanhar a execução e olhar o código a fundo. Com Python, que
+não me interessa, deleguei as decisões de código.
 
-**Li o diff inteiro em que porcentagem das entregas?** <seja honesto; a
-honestidade aqui vale ponto e a maquiagem custa>
+Na prática, a verificação ficou em três camadas:
 
-**O que aceitei sem verificar direito, e o que me custou:**
+| Camada | O que era conferido | Evidência |
+|---|---|---|
+| Eu, nas paradas | O resumo que o agente mostrava antes de cada commit: testes criados, resultado da suíte e arquivos tocados (passo 4 do P-IMPL, `ORQUESTRACAO.md`). Nas sessões de implementação (06–10, 13–15) dei 46 respostas nas paradas; **40 foram só "ok", "pode", "sim" ou "pode commitar"**. As 6 restantes foram perguntas ou decisões, todas nas sessões 08 e 13 (abaixo). | `06-impl-fundacao.md`, linhas 126, 288, 480, 761; `10-impl-saida-cli-readme.md`, linhas 341, 535, 864, 1205, 1443, 1743 |
+| A orquestradora, depois de cada sessão | Suíte rodada no 3.9.6 e no 3.14; script de conferência do Aceite (ex.: 106/106 na 08, 273/278 na 15, com os 5 faltantes substituídos de propósito); README seguido num clone limpo (depois da 10 e da 15); as três saídas do §4.3 recalculadas à mão (depois da 11). | `ORQUESTRACAO.md`, tabela "Registro", linhas 08–15 |
+| A própria suíte | `test_rastreabilidade` exige teste para toda RN, todo caso do §7 e todo nome do Aceite de task `[x]` (T-023); `test_exemplo` compara a saída com o §4.3. | `tests/test_rastreabilidade.py:104–136`; `6694732` |
+
+**As vezes em que parei para perguntar** (as 6 que não foram "ok"):
+- **T-010, normalização da categoria.** "Esse é aquele caso de normalizacao da
+  categoria?" (`08-impl-recusa-individual.md`, linha 373). Em seguida escolhi
+  antecipar a `DespesaValida` do plan (linha 404).
+- **Troca da entrada-base dos testes (T-024).** "preciso ver os testes antes e
+  depois da troca, para garantir que nenhum teste antigo começou a falhar"
+  (`13-impl-envelope-arquivos-cli.md`, linha 399). Resultado: das 158 linhas,
+  só mudaram as previstas (linhas 430–470).
+- **Nome repetido depois de normalizado na política.** "Caso venha 2
+  ocorrencias de categoria ou CC [...] uma em maiusculo e outra minuscula? S ou
+  N?" (linha 920) e a decisão "o certo é erro no formato" (linha 933), que
+  virou D-033.
+- **Data repetida no câmbio.** "é arquivo fora do formato tbm. Duplicidade."
+  (linha 1916), que virou D-034.
+
+**O que não fui eu que pedi:**
+- A comparação teste a teste da T-028 estava no prompt da orquestradora (P-14)
+  e foi feita pela sessão 14 (linhas 762–870).
+- O teste forçado a falhar (limite de alimentação trocado para R$ 90 para
+  provar que os testes da RN-010 quebram) foi iniciativa do agente
+  (`09-impl-calculo.md`, linhas 1365–1368).
+- A orquestradora sugeriu que eu fizesse ao menos uma pergunta concreta na 07,
+  "mostra o teste do 33.330" (`16-orquestracao.md`, linhas 1895–1898). Não
+  fiz: as cinco respostas da 07 foram "aprovado", "pode" e "pode commitar"
+  (`07-impl-validacao.md`, linhas 113, 753, 1145, 1555, 1919).
+- Um erro meu de operação: respondi a uma decisão da sessão 07 ("A") na janela
+  da orquestradora enquanto a 07 rodava. A orquestradora alterou o
+  `ORQUESTRACAO.md` com base nisso, e eu pedi para desfazer: "Errei a janela"
+  (`16-orquestracao.md`, linhas 1720 e 1902–1928). Nada foi commitado.
+
+**Li o diff inteiro em que porcentagem das entregas?**
+- **Código: 0%.** Não olhei o código, pelo motivo acima. A confiança no código
+  vem da suíte, da conferência da orquestradora e do README rodado em clone
+  limpo, não da minha leitura.
+- **Spec: quase tudo.** Precisei ler e conferir quase todas as entregas de
+  spec por causa dos problemas que apareceram: a numeração trocada e a decisão
+  que só existia no chat (Discernimento, Caso 1), e as recomendações do agente
+  de que discordei (AMB-022, AMB-026).
+
+**O que aceitei sem verificar direito, e o que me custou:** dois casos.
+1. **O plan 1.0 (sessão 04).** Aceitei Python 3.10+ com a justificativa "já vem
+   no macOS". O Python do sistema é o 3.9.6, e a orquestradora achou o erro na
+   conferência. Custo: um passo 0 na sessão 05 (`d512716`) e, daí em diante,
+   rodar toda conferência no 3.9.6 e no 3.14.
+2. **As T-001 a T-004 (sessão 06).** Dei quatro "ok" (`06-impl-fundacao.md`,
+   linhas 126, 288, 480 e 761) sem notar que o `test_rastreabilidade` aceitava
+   um teste por regra, e a RN-001 saiu de `PENDENTES` com 6 dos cerca de 20
+   testes do Aceite. A orquestradora achou isso depois. Custo: a T-023, um passo
+   0 na sessão 07 com três commits (`126abdd`, `de45979`, `6694732`) antes de
+   seguir.
+
+Nos dois casos, o custo foi o erro ter sido pego por outra camada de controle,
+a orquestradora, e não pela sessão que o produziu. Para mim isso é o desenho
+funcionando: a orquestradora existe para isso. O outro lado é que, sem ela,
+os dois erros teriam passado pelo meu "ok".
 
 **Testes: quem escreveu, e como você sabe que eles testam a coisa certa?**
-<teste escrito pelo mesmo agente que escreveu o código passa com muita facilidade>
+Todos foram escritos pelo Claude, na mesma sessão do código. O risco de o teste
+"passar com facilidade" foi atacado pela estrutura, não por eu ler cada teste:
+- o P-IMPL manda escrever os testes **antes** do código, com os nomes exatos do
+  Aceite e os números da spec, "não a partir do código" (passo 1);
+- o `test_rastreabilidade` liga cada RN, caso do §7 e nome do Aceite a um
+  teste existente, e falha se faltar algum (DT-011, T-023);
+- três provas de que os testes falham quando deveriam: o limite trocado para
+  R$ 90 (sessão 09), a suíte com dois testes vermelhos logo depois da spec 1.2,
+  antes de qualquer código (sessão 11, `test_exemplo` e `test_rastreabilidade`;
+  `ORQUESTRACAO.md`, tabela "Registro", linha da sessão 11), e a comparação antes/depois da troca
+  da entrada-base (sessão 13);
+- `test_exemplo` compara a saída inteira com o §4.3, que a orquestradora
+  recalculou à mão (238.10, 1143.26, 373.76).
+
+O limite disso: o que o Aceite da task não cita, nenhum teste exige. Foi
+assim que a RN-001 saiu de `PENDENTES` com 6 dos seus cerca de 20 testes
+(Discernimento, "Outros erros").
 
 ---
 
