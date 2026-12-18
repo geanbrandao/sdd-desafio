@@ -76,24 +76,68 @@ para lá.
 
 *Como você transformou requisito ambíguo em requisito verificável.*
 
-Pegue **um** requisito ambíguo da política do RH e mostre a evolução:
+A política do RH não fala de precisão de valores. O exemplo traz `d-011` com
+R$ 33,333. Escolhi a AMB-014 → AMB-026 (casas decimais) porque a primeira
+versão parecia resolvida e não estava. Além disso, a decisão final contraria a
+recomendação do agente.
 
-**Versão 1 (minha primeira escrita):**
+**Versão 1 (minha primeira escrita):** a decisão da AMB-014 (`4583b7f`, 09/12,
+sessão 01) e a forma de contar as casas, escrita depois no §4.1 (`cf93921`,
+10/12, sessão 02):
 > ```
-> <cole>
+> AMB-014 — Decisão: um valor com mais de duas casas decimais é erro de formato
+> da despesa (AMB-012). A despesa é recusada e a saída informa o problema;
+> nenhum arredondamento ou truncamento é feito. [...]
+> Justificativa: um valor assim indica erro de digitação (ex.: vírgula no lugar
+> errado), e não cabe ao sistema arredondar algo que pode gerar um valor
+> incorreto [...]
+>
+> §4.1 — Um valor tem até duas casas decimais quando, multiplicado por 100, dá
+> um número inteiro (54.9 e 89 são válidos; 33.333 não é).
 > ```
 
-**Versão final:**
+**Versão final** (`10f687a`, 11/12, sessão 03; texto atual de `spec.md` §4.1 e
+AMB-026):
 > ```
-> <cole>
+> §4.1 — Um valor tem até duas casas decimais quando, como está escrito no
+> arquivo de entrada, tem no máximo dois dígitos depois do ponto decimal,
+> contando zeros à direita (AMB-026): 54.9, 54.90 e 89 são válidos; 33.333 e
+> 33.330 não são.
+>
+> AMB-026 — Decisão: as casas decimais são contadas como estão escritas no
+> arquivo de entrada, incluindo zeros à direita. [...] Exemplos: 54.9, 54.90 e
+> 89 são válidos; 33.333, 33.330 e 45.000 são recusados com "valor com mais de
+> duas casas decimais".
+> Justificativa: três dígitos depois do ponto indicam erro de digitação, e o
+> zero no fim não garante a quantia: quem escreveu 33.330 pode ter querido
+> dizer 333,30. O sistema não adivinha; a despesa é recusada para ser corrigida.
 > ```
 
-**O que estava ambíguo:**
+**O que estava ambíguo:** a versão 1 tinha duas peças que apontavam para lados
+diferentes. A regra do §4.1 conta as casas **pelo valor** ("multiplicado por
+100 dá inteiro"), e por ela 33.330 vale 33,33 e é aceito. A justificativa da
+AMB-014 fala em **erro de digitação**, que é uma ideia sobre o que foi escrito,
+e por ela 33.330 seria recusado. As duas só divergem com zeros à direita, e
+nenhum dos 14 valores de `despesas-exemplo.json` tem três casas terminando em
+zero. Por isso o exemplo não expunha o conflito.
 
-**Como percebi:** <testando? o Claude perguntou? bateu o olho no JSON de exemplo
-e não soube dizer qual era a resposta certa?>
+**Como percebi:** não fui eu que percebi primeiro. A sessão 03 foi uma revisão
+adversarial feita por uma sessão que não tinha escrito a spec. Ela apontou o
+conflito (`03-revisao-spec.md`, linhas 112–116) e montou a tabela das duas
+leituras (linhas 2120–2167). Ela também **recomendou a leitura pelo valor**,
+que era a já escrita, por coerência com a duplicata (AMB-019, que compara 45 e
+45.00 como quantia). Discordei: "e se com 33.330 ele quis dizer 333.30? na
+minha visão é erro de digitação e deve ser corrigido. Então b." (linha 2170).
 
-**Commit da mudança:** `<hash>`
+**O que mudou:** nova AMB-026; §4.1 reescrito; AMB-014 ganhou um complemento
+apontando para a AMB-026; caso 48 no §7 (`33.330` → `valor_casas_decimais`);
+entrada D-009 no `DECISIONS.md`.
+
+**Commit da mudança:** `10f687a` (spec). A cadeia até o código:
+- teste `test_caso48_zero_a_direita_terceira_casa` (`tests/test_casos_borda.py:188`);
+- implementação `mais_de_duas_casas` (`reembolso/numeros.py:20`), que conta os
+  dígitos no texto do número (`NumeroLido.literal`) e não na quantia;
+- primeiro commit de código: `361fa50`, `feat(T-008)`.
 
 ---
 
