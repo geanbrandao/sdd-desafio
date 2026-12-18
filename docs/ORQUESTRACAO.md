@@ -29,6 +29,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 13 | Implementação da Fase 5: suíte, arquivos e CLI | T-024..T-027 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) (prefixo do `tasks.md`) | Suíte preparada (entrada-base fora da política, IDs novos em `PENDENTES`, 2 testes-alvo), política e câmbio lidos e validados, CLI com `--politica`/`--cambio`. O usuário pediu os testes antes e depois da troca da entrada-base: nenhum teste antigo mudou de resultado. O efeito real só aparece na T-028, quando o código passa a ler a tabela. Duas lacunas de spec achadas no meio da implementação e decididas pelo usuário, na ordem spec → plan → tasks → código: nome repetido depois de normalizado na política ou no câmbio (D-033, spec 1.3, caso 80) e data repetida no câmbio (D-034, spec 1.4, caso 81), ambos tratados como arquivo fora do formato. Suíte com 191 testes verde no 3.9.6 e no 3.14 (2 falhas esperadas); conferência do Aceite: 195/196, e o nome que falta é o `test_rn012_..._472_10`, substituído de propósito pela T-024 | `e11f34d`..`d836ce4`, hashes `3ae6424`, export `951820c` |
 | 14 | Implementação da Fase 5: regras | T-028..T-031 | [P-14](#p-14--fase-5-regras) | RN-014 (tabela do colaborador), categoria por centro de custo e limite zero, campo `moeda` e conversão (RN-015). A comparação obrigatória da T-028 foi feita em duas rodadas: (1) a suíte do commit anterior × a da T-028, sem nenhum teste comum mudando de resultado; (2) os arquivos de teste antigos contra o código novo, com 4 mudanças, todas previstas em "Muda"/"Substitui" (D-019, D-022, D-028), e ~180 testes antigos passando, inclusive os 4 substituídos. A política padrão reproduz a v3. Suíte com 242 testes verde no 3.9.6 e no 3.14 (1 falha esperada: `test_exemplo` até a T-032); conferência do Aceite: 254/259, e os 5 nomes que faltam são os substituídos de propósito (T-024, T-028) | `456f721`..`07a14aa`, hashes `70c2887`, export `d47219f` |
 | 15 | Implementação da Fase 5: saída, exemplos e README | T-032..T-034 | [P-15](#p-15--fase-5-saída-exemplos-e-readme) | Saída com moeda, taxa, data da taxa e valor em reais; os três exemplos do §4.3 em teste; README da v4. As 34 tasks estão `[x]`. Suíte toda verde, sem falhas esperadas, no 3.9.6 e no 3.14; conferência do Aceite: 273/278, e os 5 que faltam são os substituídos. A orquestradora seguiu o README num clone limpo com `/usr/bin/python3` 3.9.6, a partir da raiz: os três exemplos gravam saídas iguais às do §4.3, valor a valor (238.10, 1143.26, 373.76), e `--politica` com arquivo inexistente termina com código 1 | `2fe1167`..`ee3ea05`, hashes `eef31fe`, export `4a87f8f` |
+| 16 | Export desta sessão orquestradora (parcial, até o prompt do relatório) | — | — | — | _pendente_ |
+| 17 | Relatório | — | [P-17](#p-17--relatório) | _pendente_ | _pendente_ |
 
 ## Envelope — Dia 2
 
@@ -96,6 +98,74 @@ A partir da 06, cada sessão executa um bloco de tasks do `tasks.md`.
 O gate entre as fases: a sessão seguinte só é despachada depois que a anterior foi
 commitada e exportada. A orquestradora confere `tasks.md` + `git log` antes de propor
 a próxima.
+
+## Evidências para o relatório
+
+Índice que a orquestradora montou nas conferências. São ponteiros, não texto
+pronto: o relatório confere cada um no arquivo citado antes de usar.
+
+**Delegação**
+- Fluxo: sessão orquestradora + 15 sessões executoras com prompts curtos (este
+  arquivo, seção Prompts). Nenhum subagente nem workflow; as executoras foram
+  abertas pelo usuário. Exports em `docs/sessions/00` a `15`.
+- O usuário propôs, na sessão 00, um arquivo de controle não versionado para
+  "parecer" que as sessões eram independentes. A orquestração foi declarada
+  aqui no lugar disso (`00-exploracao-e-fluxo.md`, trecho final).
+- Decisões que ficaram com o usuário: todas as AMB (001..040), D-033, D-034, a
+  opção A da suíte (sessão 12) e o item C fora de escopo.
+
+**Descrição (candidatas a "versão 1 → versão final")**
+- AMB-009 (período): `963a2eb` (justificativa falava em "mês todo") →
+  `6023e0a` (pontas inclusivas) → `b21e637` (início e fim dentro da
+  competência, tabela de casos). A contradição foi apontada pela orquestradora
+  depois da sessão 01.
+- AMB-014 → AMB-026 (casas decimais): `4583b7f` (contadas pelo valor) →
+  `10f687a` (contadas como escritas, 33.330 recusado), achada na revisão
+  adversarial (sessão 03).
+
+**Discernimento (erros do agente, com onde estão)**
+1. Plan dizia que "`python3` já vem no macOS" e exigia 3.10+, mas o
+   `/usr/bin/python3` é 3.9.6. Export `04-plan.md` (linhas ~170 e ~462).
+   Pego pela orquestradora, que conferiu a versão na máquina. Correção
+   `d512716`.
+2. Exemplos numéricos errados para provar que a conta aproximada falha em
+   R$ 100,00: o primeiro não quebrava nada e o segundo só quebrava uma forma
+   rara. `DECISIONS.md` D-010; export `03-revisao-spec.md`.
+3. Regra não decidida entrou na spec ("id comparado exatamente como veio") e
+   foi corrigida depois. `DECISIONS.md` D-004; export `03-revisao-spec.md`.
+4. `test_rastreabilidade` aceitava um teste por RN: a RN-001 saiu de
+   `PENDENTES` com 6 dos ~20 testes do Aceite. Achado pela orquestradora depois
+   da sessão 06; corrigido com a T-023 (`126abdd`..`6694732`).
+5. Da própria orquestradora: contou "14/14" quando eram 13/13 (conversa da
+   orquestração, depois da 06); e rodou o README da pasta errada na
+   conferência final.
+
+**Diligência**
+- Perguntas e conferências pedidas pelo usuário: sessão 08, linhas ~373–404
+  (T-010, normalização da categoria); sessão 13, linha ~399 (testes antes e
+  depois da troca da entrada-base) e linhas ~920–933 e ~1916 (D-033, D-034);
+  sessão 14, comparação obrigatória da T-028 (linhas ~828–870).
+- Feito pelo agente e conferido pelo usuário: testes forçados a falhar
+  (sessão 09, limite a R$ 90 para a RN-010); conferência à mão das saídas
+  (sessões 02 e 11).
+- Feito pela orquestradora: suíte rodada no 3.9.6 e no 3.14 a cada
+  conferência, script de conferência do Aceite, README seguido em clone limpo
+  (depois das sessões 10 e 15), três saídas recalculadas à mão (depois da 11).
+- Ponto honesto: na maioria das paradas a resposta foi "ok"/"pode commitar"
+  (sessões 06, 07, 10). O relatório diz o que de fato era conferido nelas.
+
+**Envelope**
+- Medição: seção "Envelope — Dia 2" acima (linha de base `cb1d094`).
+- Absorvido de graça: núcleo puro e um módulo por passo do §8 (DT-005); o
+  `test_rastreabilidade` e o `test_exemplo` apontaram o que faltava assim que a
+  spec mudou (sessão 11); a política padrão reproduz a v3 (comparação da
+  T-028).
+- Resistiu: o DT-006 (política em constantes) caiu; a entrada-base dos testes
+  usava `CC-ENG-PLATAFORMA` (~25 testes); o exemplo do §4.3 passou de 472.10 a
+  238.10; 5 testes substituídos com a sua entrada D.
+- Lacunas achadas durante o código, que entraram pela spec: D-033 e D-034.
+- Hora de chegada do envelope: o usuário informa (o commit dos arquivos é de
+  17/12 13:53).
 
 ## Prompts
 
@@ -369,6 +439,28 @@ escolher. Regra nova é bug de spec e vai para o DECISIONS.md primeiro.
 No fim: um commit docs(tasks) preenchendo os hashes das tasks da sessão. Me lembre
 do /export docs/sessions/15-impl-envelope-saida-readme.md e do commit
 docs(sessions).
+```
+
+### P-17 — Relatório
+
+```
+Leia DESAFIO.md (seção "O relatório"), RUBRICA.md (critério 4), docs/RELATORIO.md
+(template), docs/ORQUESTRACAO.md (em especial "Evidências para o relatório" e
+"Envelope — Dia 2") e, conforme precisar, docs/sessions/, specs/ e o git log.
+
+Objetivo: escrever o docs/RELATORIO.md. Você redige com evidência; o conteúdo é meu.
+
+1. Antes de escrever cada bloco, confira no arquivo, commit ou linha de export
+   cada evidência que vai usar. Se um ponteiro do índice estiver errado, me diga.
+2. Escreva um bloco por vez (Delegação, Descrição, Discernimento, Diligência,
+   Envelope, Fechamento) e pare em cada um para eu revisar. Na Descrição, me
+   deixe escolher a ambiguidade.
+3. Não escreva por mim o que só eu sei: o que eu conferia nas paradas, se toquei
+   algum arquivo à mão, a hora em que o envelope chegou, o que me deixou
+   desconfortável, o que eu faria diferente. Pergunte.
+4. Nada de "correu tudo bem". Cite hash, arquivo e linha de export.
+5. Um commit docs(relatorio) por bloco aprovado. Me lembre do /export
+   docs/sessions/17-relatorio.md e do commit docs(sessions).
 ```
 
 ### P-IMPL — Implementação (modelo reutilizado)
