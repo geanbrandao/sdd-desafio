@@ -357,6 +357,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     IDs novos em `PENDENTES`), `test_dt011_substituicao_aponta_teste_existente`,
     `test_secao7_entrada_base_fora_da_politica`; suíte verde com 2
     *expected failures*
+  - **Commit:** `e11f34d`
 
 - [x] **T-025** — Política: leitura e validação do arquivo (§4.4)
   - `numeros.py` (regras de número de `recusa_individual` extraídas, sem mudar
@@ -382,6 +383,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_secao44_politica_nome_repetido_normalizado`,
     `test_dt013_nomes_normalizados_e_como_no_arquivo`,
     `test_rn010_politica_sem_ampliacao`
+  - **Commit:** `5063796`
 
 - [x] **T-026** — Câmbio: leitura, validação e taxa vigente (§4.4)
   - `cambio.py`: `validar` → `Cambio | ProblemaArquivo`, `taxa_vigente`
@@ -398,6 +400,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_dt016_taxa_da_data_ou_anterior_mais_proxima`,
     `test_dt016_antes_da_primeira_taxa_none`, `test_dt016_moeda_normalizada`,
     `test_dt003_em_reais_meio_centavo_para_cima`
+  - **Commit:** `74d3c88`
 
 - [x] **T-027** — CLI: `--politica`, `--cambio`, caminhos padrão e falha de execução
   - A `cli` lê e valida os dois arquivos antes da entrada, mostra uma linha por
@@ -419,6 +422,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_secao44_cambio_data_repetida`,
     `test_dt010_politica_e_cambio_invalidos_mostra_os_dois`,
     `test_dt010_politica_e_cambio_informados_aceitos`
+  - **Commit:** `d836ce4`
 
 - [ ] **T-028** — RN-014: tabela do colaborador; limites, limiar e ordem da política; `tabela` e `origem_limite`
   - `politica.tabela_do_colaborador`; `motor.processar(documento, politica)`
