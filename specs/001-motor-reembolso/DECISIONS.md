@@ -10,6 +10,34 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-033 — Nome repetido depois de normalizado: arquivo fora do formato (AMB-030, complemento) · `2026-12-18`
+
+**Gatilho:** implementação da T-025 (sessão 13): o §4.4 não dizia o que
+fazer quando dois nomes do arquivo ficam iguais depois de normalizados
+(`"CC-ADM"` e `"cc-adm"` em `centros_custo`; `"alimentacao"` e
+`" Alimentacao "` na mesma tabela), cada um com valores próprios. O código
+ficava com o último sem aviso.
+
+**O que mudou na spec:** AMB-030 ganha complemento (de: indefinido → para:
+centro de custo, categoria na mesma tabela ou moeda na mesma data do câmbio
+repetidos depois de normalizados tornam o arquivo inválido, falha de
+execução). §4.4: frase de abertura e linhas `centros_custo`, categoria e
+`taxas`. §7: caso 80. Versão 1.3.
+
+**Por quê:** a spec sempre compara esses nomes normalizados (RN-014, AMB-013,
+RN-015); repetidos, são o mesmo nome com dois valores, e o sistema não tem
+como saber qual vale. Alternativas descartadas: vale o último (comportamento
+do código antes desta decisão); vale o primeiro.
+
+**O que isso invalidou:** nada já testado.
+
+**Tasks afetadas:** T-025 (política: nome repetido), T-026 (câmbio: moeda
+repetida na mesma data), T-027 (caso 80 pela CLI).
+
+**Custo:** 2 arquivos (spec.md, DECISIONS.md).
+
+---
+
 ## D-032 — Conferência à mão da spec 1.2: §8 e AMB-019 alinhados · `2026-12-17`
 
 **Gatilho:** conferência à mão das despesas dos três arquivos de exemplo contra
