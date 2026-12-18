@@ -560,6 +560,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso76_despesa_em_reais_na_saida`,
     `test_dt011_toda_rn_e_caso_tem_teste_ou_esta_pendente` com `PENDENTES`
     vazia
+  - **Commit:** `2fe1167`
 
 - [x] **T-033** — Os três exemplos do §4.3 e os invariantes do §9
   - `test_exemplo.py` com um teste por bloco JSON do §4.3; RN-012 com os dois
@@ -576,6 +577,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_criterio9_toda_despesa_aparece_uma_vez`,
     `test_criterio9_reembolsavel_entre_zero_e_limite`,
     `test_criterio9_mesma_entrada_mesmos_bytes`
+  - **Commit:** `ab8137a`
 
 - [x] **T-034** — README da v4 (`docs(T-034)`)
   - Comando com e sem `--politica`/`--cambio`, código 1 para política ou
@@ -585,6 +587,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `/usr/bin/python3`, gravam as saídas do §4.3 e deixam a suíte verde
     (`test_exemplo_saida_igual_secao_4_3`,
     `test_caso55_sem_argumentos_le_arquivos_do_repositorio`)
+  - **Commit:** `ee3ea05`
 
 ---
 
