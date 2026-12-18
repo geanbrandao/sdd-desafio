@@ -26,7 +26,8 @@ tabela registra **o que foi pedido a cada sessão** e o resultado.
 | 10 | Implementação: saída, CLI completa e README | T-017..T-022 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) | Saída (RN-011, RN-012, DT-007), CLI completa com códigos 0/1/2 e `PENDENTES` vazia, README. As 23 tasks estão `[x]`. Suíte com 158 testes verde no 3.9.6 e no 3.14; conferência do Aceite: 160/160 (nomes repetidos entre tasks contam duas vezes). A orquestradora seguiu o README num clone limpo com `/usr/bin/python3` 3.9.6: a saída do exemplo é igual à do §4.3 (comparada valor a valor, total 472.10), a suíte passa e o comando sem `--output` termina com código 2 | `d6aea9b`..`5a19f02`, hashes `698e925`, export `8dfb73f` |
 | 11 | Envelope: ambiguidades da v4 e spec 1.2; o usuário decide cada uma | — (pré-tasks da Fase 5) | [P-11](#p-11--envelope-ambiguidades-da-v4-e-spec) | Spec 1.2: 12 ambiguidades novas decididas pelo usuário (AMB-029..040), RN-014 (tabela do colaborador) e RN-015 (conversão), casos 55–79 no §7, item C fora de escopo (§3), 16 entradas no `DECISIONS.md` (D-017..D-032) e `CLAUDE.md` alinhado. O §4.3 tem as três saídas esperadas: exemplo original 238.10 (antes 472.10, o `CC-ENG-PLATAFORMA` não reembolsa hospedagem), envelope 1143.26, centro de custo desconhecido 373.76. A orquestradora recalculou as três à mão e elas batem. Suíte depois da 11: 158 testes, **2 falhas esperadas**: `test_exemplo` (compara com o novo §4.3) e `test_rastreabilidade` (aponta RN-014, RN-015 e os casos 55–79 sem teste). É o DT-011 funcionando: a spec mudou e a suíte apontou o que falta antes de qualquer código | `f582446`..`2ac5e08` (16 commits `docs(spec)`), export `9a6e305` |
 | 12 | Envelope: plan e tasks da Fase 5 | — | [P-12](#p-12--envelope-plan-e-tasks-da-fase-5) | Plan 1.2: o DT-006 cai, entram DT-013 a DT-016 (política em estrutura imutável lida de arquivo, leitura e validação dos dois arquivos, caminhos padrão relativos ao pacote, taxa vigente por busca nas datas); DT-011 passa a aceitar a substituição registrada de um teste. Fase 5 com T-024 a T-034. A sessão listou 2 testes que contradizem a 1.2 e 11 que **passam mas testam regra antiga**, cada um com a entrada D; mais ~25 testes do núcleo que só passam porque a entrada-base usa `CC-ENG-PLATAFORMA` com os limites fixos da v3. Correção: levar a entrada-base para um centro de custo fora da política, como manda o cabeçalho do §7 (D-022). Suíte: o usuário escolheu a opção A (IDs novos em `PENDENTES`, 2 testes-alvo com `expectedFailure` até a T-029/T-032), para a suíte seguir verde a cada commit | `25a8d66`, `e2bd4e7`, export `ee03fac` |
-| 13 | Implementação da Fase 5: suíte, arquivos e CLI | T-024..T-027 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) (prefixo do `tasks.md`) | _pendente_ | _pendente_ |
+| 13 | Implementação da Fase 5: suíte, arquivos e CLI | T-024..T-027 | [P-IMPL](#p-impl--implementação-modelo-reutilizado) (prefixo do `tasks.md`) | Suíte preparada (entrada-base fora da política, IDs novos em `PENDENTES`, 2 testes-alvo), política e câmbio lidos e validados, CLI com `--politica`/`--cambio`. O usuário pediu os testes antes e depois da troca da entrada-base: nenhum teste antigo mudou de resultado. O efeito real só aparece na T-028, quando o código passa a ler a tabela. Duas lacunas de spec achadas no meio da implementação e decididas pelo usuário, na ordem spec → plan → tasks → código: nome repetido depois de normalizado na política ou no câmbio (D-033, spec 1.3, caso 80) e data repetida no câmbio (D-034, spec 1.4, caso 81), ambos tratados como arquivo fora do formato. Suíte com 191 testes verde no 3.9.6 e no 3.14 (2 falhas esperadas); conferência do Aceite: 195/196, e o nome que falta é o `test_rn012_..._472_10`, substituído de propósito pela T-024 | `e11f34d`..`d836ce4`, hashes `3ae6424`, export `951820c` |
+| 14 | Implementação da Fase 5: regras | T-028..T-031 | [P-14](#p-14--fase-5-regras) | _pendente_ | _pendente_ |
 
 ## Envelope — Dia 2
 
@@ -283,6 +284,42 @@ Objetivo: levar a spec 1.2 para o plan e criar as tasks da Fase 5.
    Decisão minha.
 5. Commits docs(plan) e docs(tasks). Me lembre do /export
    docs/sessions/12-envelope-plan-tasks.md e do commit docs(sessions).
+```
+
+### P-14 — Fase 5: regras
+
+```
+Leia CLAUDE.md, specs/001-motor-reembolso/tasks.md e plan.md, e as seções da spec
+citadas em "Atende" das tasks T-028 a T-031. Não leia docs/sessions/ nem
+docs/ORQUESTRACAO.md.
+
+Objetivo: implementar as tasks T-028 a T-031, uma por vez, na ordem.
+
+Para cada task:
+1. Escreva primeiro os testes do "Aceite", com os nomes exatos, a partir da spec
+   (os números do Aceite das RN e do §7), não a partir do código. Aplique os itens
+   "Muda" e "Substitui" da task.
+2. Implemente o mínimo para passar. Tire os IDs da task de PENDENTES e o
+   expectedFailure que a task indicar.
+3. Rode /usr/bin/python3 -m unittest. A suíte inteira precisa estar verde (as
+   expected failures previstas no tasks.md são permitidas).
+4. Pare e me mostre: testes criados ou mudados, resultado da suíte e arquivos
+   tocados. Só commite com meu ok, com o prefixo que o tasks.md indica para a
+   task, junto com o [x] dela.
+
+Comparação obrigatória na T-028 (é quando o código passa a ler a tabela do
+colaborador): antes do commit, rode a suíte no commit anterior e na T-028 e me
+mostre, teste a teste, os que mudaram de resultado. Para cada teste antigo que
+mudou, diga se a mudança está prevista em algum item "Muda" ou "Substitui" da
+task. Mudança não prevista: pare, porque a política padrão não está
+reproduzindo a v3 nesse ponto.
+
+Se um teste do Aceite contradiz a spec, se a spec não basta para decidir um
+comportamento ou se o plan não funciona como descrito, pare e me diga antes de
+escolher. Regra nova é bug de spec e vai para o DECISIONS.md primeiro.
+
+No fim: um commit docs(tasks) preenchendo os hashes das tasks da sessão. Me lembre
+do /export docs/sessions/14-impl-envelope-regras.md e do commit docs(sessions).
 ```
 
 ### P-IMPL — Implementação (modelo reutilizado)
