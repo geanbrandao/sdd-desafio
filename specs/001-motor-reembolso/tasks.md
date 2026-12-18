@@ -577,7 +577,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_criterio9_reembolsavel_entre_zero_e_limite`,
     `test_criterio9_mesma_entrada_mesmos_bytes`
 
-- [ ] **T-034** — README da v4 (`docs(T-034)`)
+- [x] **T-034** — README da v4 (`docs(T-034)`)
   - Comando com e sem `--politica`/`--cambio`, código 1 para política ou
     câmbio inválido, mapa spec → plan → tasks na 1.2.
   - **Atende:** AMB-029, AMB-030 (término), rubrica, critério 5; D-017, D-018
