@@ -1,4 +1,5 @@
-"""§8, passos 2 a 7: recusa individual de cada despesa (RN-002 a RN-007).
+"""§8, passos 2 a 7: recusa individual de cada despesa (RN-002 a RN-007,
+cotação da RN-015).
 
 Núcleo puro. Os motivos são acumulados na ordem da RN-007.
 """
@@ -7,6 +8,13 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
 from reembolso import mensagens, numeros
+from reembolso.cambio import (
+    Cambio,
+    TaxaUsada,
+    em_reais,
+    normalizar_moeda,
+    taxa_vigente,
+)
 from reembolso.leitura import ObjetoLido
 from reembolso.modelo import AvaliacaoDespesa, DespesaValida, Motivo
 from reembolso.politica import TabelaColaborador
@@ -68,11 +76,6 @@ def _tem_nota_fiscal(despesa: ObjetoLido) -> List[Motivo]:
 
 
 MOEDA_AUSENTE = "BRL"  # AMB-034: moeda ausente ou nula vale BRL
-
-
-def normalizar_moeda(moeda: str) -> str:
-    """RN-015 (AMB-021, AMB-034): maiúsculas e sem espaços nas pontas."""
-    return moeda.strip().upper()
 
 
 def _moeda(despesa: ObjetoLido) -> List[Motivo]:
@@ -176,10 +179,39 @@ def _periodo(despesa: Any, periodo: Dict[str, str]) -> List[Motivo]:
                     inicio=periodo["inicio"], fim=periodo["fim"])]
 
 
-def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
-    """Campos convertidos de uma despesa sem erro de formato (RN-002)."""
+def _cotacao(
+    despesa: Any, cambio: Cambio,
+) -> Tuple[List[Motivo], Optional[TaxaUsada]]:
+    """§8, passo 5 (RN-015): só com data e moeda válidas (RN-007); BRL não
+    consulta o câmbio; sem taxa na data nem antes, `moeda_sem_cotacao`."""
+    if not isinstance(despesa, ObjetoLido) or _moeda(despesa):
+        return [], None
+    data = data_real(despesa.get("data"))
+    moeda = despesa.get("moeda")
+    if (data is None or moeda is None
+            or normalizar_moeda(moeda) == MOEDA_AUSENTE):
+        return [], None
+    taxa = taxa_vigente(cambio, moeda, data)  # AMB-035
+    if taxa is None:
+        return [_motivo(mensagens.MOEDA_SEM_COTACAO,
+                        moeda=moeda, data=despesa["data"])], None
+    return [], taxa
+
+
+def _despesa_valida(posicao: int, despesa: ObjetoLido,
+                    taxa: Optional[TaxaUsada]) -> DespesaValida:
+    """Campos convertidos de uma despesa sem erro de formato (RN-002), com o
+    valor em reais (RN-015)."""
     data = data_real(despesa["data"])
     assert data is not None  # garantido pela RN-002
+    valor = numeros.quantia(despesa["valor"])
+    moeda = normalizar_moeda(despesa.get("moeda") or MOEDA_AUSENTE)
+    if taxa is not None:
+        valor_em_reais: Optional[Decimal] = em_reais(valor, taxa.taxa)
+    elif moeda == MOEDA_AUSENTE:
+        valor_em_reais = valor  # BRL: sem conversão (DT-003)
+    else:
+        valor_em_reais = None  # sem cotação: recusada
     return DespesaValida(
         posicao=posicao,
         id=despesa["id"],
@@ -189,10 +221,12 @@ def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
         categoria=normalizar_categoria(despesa["categoria"]),
         descricao=despesa["descricao"],
         fornecedor=despesa["fornecedor"],
-        valor=numeros.quantia(despesa["valor"]),
+        valor=valor,
         valor_literal=despesa["valor"].literal,
         tem_nota_fiscal=despesa["tem_nota_fiscal"],
-        moeda=normalizar_moeda(despesa.get("moeda") or MOEDA_AUSENTE),
+        moeda=moeda,
+        taxa=taxa,
+        valor_em_reais=valor_em_reais,
     )
 
 
@@ -225,7 +259,7 @@ def _duplicatas(
 
 def avaliar(
     despesas: List[Any], periodo: Dict[str, str], tabela: TabelaColaborador,
-    centro_custo: str,
+    centro_custo: str, cambio: Cambio,
 ) -> List[AvaliacaoDespesa]:
     """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7).
 
@@ -235,8 +269,10 @@ def avaliar(
     """
     ids = [_id_saida(d) for d in despesas]
     formato = [_formato_ou_fora(d) for d in despesas]
+    cotacoes = [_cotacao(d, cambio) for d in despesas]
     validas = [
-        None if formato[i] else _despesa_valida(i + 1, despesas[i])
+        None if formato[i]
+        else _despesa_valida(i + 1, despesas[i], cotacoes[i][1])
         for i in range(len(despesas))
     ]
     passos = [
@@ -244,6 +280,7 @@ def avaliar(
         _ids_repetidos(ids),
         [_categoria(d, tabela, centro_custo) for d in despesas],
         [_periodo(d, periodo) for d in despesas],
+        [motivos for motivos, _ in cotacoes],
         _duplicatas(validas),
     ]
     return [

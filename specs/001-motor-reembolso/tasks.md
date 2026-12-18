@@ -510,7 +510,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_rn006_moeda_eur_brl_nao_duplicata_ausente_e_brl_duplicata`,
     `test_caso69_moeda_que_nao_e_texto`
 
-- [ ] **T-031** — RN-015: cotação e conversão; nota e limite em reais
+- [x] **T-031** — RN-015: cotação e conversão; nota e limite em reais
   - `motor.processar(documento, politica, cambio)`; passo de cotação em
     `recusa_individual`, entre período e duplicata (DT-005); `taxa` e
     `valor_em_reais` na `DespesaValida`; `calculo` e justificativas somam

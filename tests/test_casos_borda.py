@@ -548,6 +548,85 @@ class TestCasosBorda(unittest.TestCase):
             ("alimentacao", Decimal("50.00"), "integral", Decimal("50.00")),
         )
 
+    def test_caso66_moeda_sem_taxa(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, data="2026-07-21", moeda="GBP", valor=numero("55.00")),
+            despesa(2, data="2026-07-21", valor=numero("50.00"),
+                    tem_nota_fiscal=False),
+        ))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo("moeda_sem_cotacao",
+                                "sem taxa de câmbio para GBP em 2026-07-21")])])
+        # Fora das somas: R$ 50,00 na data, nota não exigida.
+        self.assertEqual(
+            [(g.valor_informado, g.situacao) for g in resultado.grupos],
+            [(Decimal("50.00"), "integral")],
+        )
+
+    def test_caso67_moeda_ausente_ou_nula(self) -> None:
+        for moeda in (AUSENTE, None):
+            with self.subTest(moeda=moeda):
+                [grupo] = grupos(despesa(
+                    1, data="2026-07-01", moeda=moeda,
+                    valor=numero("45.00"))).values()
+                [aceita] = grupo.despesas
+                self.assertEqual(
+                    (aceita.moeda, aceita.taxa, aceita.valor_em_reais),
+                    ("BRL", None, Decimal("45.00")),
+                )
+
+    def test_caso68_moeda_minuscula(self) -> None:
+        [grupo] = grupos(despesa(1, data="2026-07-14", moeda="eur",
+                                 valor=numero("10.00"))).values()
+        [aceita] = grupo.despesas
+        self.assertEqual(
+            (aceita.moeda, aceita.taxa.literal, aceita.valor_em_reais),
+            ("EUR", "5.93", Decimal("59.30")),
+        )
+
+    def test_caso70_estrangeira_fim_de_semana(self) -> None:
+        [grupo] = grupos(despesa(4, data="2026-07-18", moeda="EUR",
+                                 valor=numero("30.00"))).values()
+        [aceita] = grupo.despesas
+        self.assertEqual(
+            (aceita.taxa.literal, aceita.taxa.data.isoformat(),
+             aceita.valor_em_reais),
+            ("5.96", "2026-07-17", Decimal("178.80")),
+        )
+
+    def test_caso71_estrangeira_antes_da_primeira_taxa(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, data="2026-07-10", moeda="USD")))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo("moeda_sem_cotacao",
+                                "sem taxa de câmbio para USD em 2026-07-10")])])
+
+    def test_caso72_conversao_meio_centavo(self) -> None:
+        [grupo] = grupos(despesa(1, data="2026-07-13", moeda="USD",
+                                 valor=numero("10.75"))).values()
+        self.assertEqual(grupo.despesas[0].valor_em_reais, Decimal("58.27"))
+
+    def test_caso73_conversao_abaixo_do_meio(self) -> None:
+        [grupo] = grupos(despesa(1, data="2026-07-15", moeda="EUR",
+                                 valor=numero("14.55"))).values()
+        self.assertEqual(grupo.despesas[0].valor_em_reais, Decimal("85.55"))
+
+    def test_caso74_nota_com_despesa_estrangeira(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(5, data="2026-07-20", categoria="transporte_urbano",
+                    moeda="USD", valor=numero("40.00"), tem_nota_fiscal=False),
+            centro_custo="CC-COMERCIAL"))
+        [grupo] = resultado.grupos
+        self.assertEqual(
+            (grupo.situacao, grupo.valor_reembolsavel),
+            ("recusado", Decimal("0.00")),
+        )
+        self.assertEqual(
+            grupo.justificativa,
+            "nota fiscal obrigatória na data 2026-07-20 (soma da data "
+            "R$ 220,00 acima de R$ 100,00) e ausente em: d-005",
+        )
+
     def test_caso69_moeda_que_nao_e_texto(self) -> None:
         resultado = processar_entrada(entrada_com_despesas(
             despesa(1, moeda=numero("978"))))

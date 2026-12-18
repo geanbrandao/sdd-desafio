@@ -51,8 +51,10 @@ class TestRN006Duplicatas(unittest.TestCase):
 
     def test_rn006_moeda_eur_brl_nao_duplicata_ausente_e_brl_duplicata(
             self) -> None:
+        # 2026-07-14 tem taxa de EUR (RN-015): só a duplicata é conferida.
         self.assertEqual(
-            recusadas(almoco(1, moeda="EUR"), almoco(2, moeda="BRL")), [])
+            recusadas(almoco(1, data="2026-07-14", moeda="EUR"),
+                      almoco(2, data="2026-07-14", moeda="BRL")), [])
         self.assertEqual(
             recusadas(almoco(1, moeda=AUSENTE), almoco(2, moeda="brl")),
             [AvaliacaoDespesa(2, "d-002", [duplicata_de("d-001")])],

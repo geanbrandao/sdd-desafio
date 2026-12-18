@@ -34,9 +34,10 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _politica_e_problemas(
+def _arquivos_e_problemas(
     caminho_politica: str, caminho_cambio: str,
-) -> Tuple[Union[politica.Politica, ProblemaArquivo], List[str]]:
+) -> Tuple[Union[politica.Politica, ProblemaArquivo],
+           Union[cambio.Cambio, ProblemaArquivo], List[str]]:
     """§8, passo 0 (AMB-030): os dois arquivos, sempre; uma linha por
     arquivo com problema."""
     linhas = []
@@ -48,19 +49,20 @@ def _politica_e_problemas(
     if isinstance(lido, ProblemaArquivo):
         linhas.append(mensagens.CAMBIO_INVALIDO.format(
             caminho=caminho_cambio, problema=lido.problema))
-    return lida, linhas
+    return lida, lido, linhas
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     argumentos = _parser().parse_args(argv)  # erro: uso e término 2
-    lida, problemas = _politica_e_problemas(
+    lida, lido, problemas = _arquivos_e_problemas(
         argumentos.politica, argumentos.cambio)
-    if problemas or not isinstance(lida, politica.Politica):
+    if (problemas or not isinstance(lida, politica.Politica)
+            or not isinstance(lido, cambio.Cambio)):
         for linha in problemas:
             print(linha, file=sys.stderr)
         return FALHA
-    # O câmbio chega ao motor na T-031.
-    resultado = motor.processar(leitura.ler_arquivo(argumentos.input), lida)
+    resultado = motor.processar(
+        leitura.ler_arquivo(argumentos.input), lida, lido)
     try:
         escrita.gravar(resultado, argumentos.output)
     except OSError as erro:

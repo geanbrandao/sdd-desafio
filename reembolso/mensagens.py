@@ -56,6 +56,9 @@ CATEGORIA_FORA_DO_CENTRO_DE_CUSTO = (
 FORA_DO_PERIODO = (
     "fora_do_periodo", "data {data} fora do período {inicio} a {fim}"
 )
+MOEDA_SEM_COTACAO = (
+    "moeda_sem_cotacao", "sem taxa de câmbio para {moeda} em {data}"
+)
 DUPLICATA = ("duplicata", "duplicata de {id}")
 
 # RN-011: justificativa do grupo, conforme a situação. Valores já formatados

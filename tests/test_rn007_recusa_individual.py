@@ -45,7 +45,7 @@ class TestRN007RecusaIndividual(unittest.TestCase):
             ("representacao", "categoria_fora_do_centro_de_custo"),
         ):
             abril = {"categoria": categoria, "data": "2026-04-15",
-                     "descricao": "Almoco"}
+                     "descricao": "Almoco", "moeda": "GBP"}
             with self.subTest(codigo=codigo):
                 self.assertEqual(
                     [codigos(a) for a in recusadas(
@@ -55,12 +55,13 @@ class TestRN007RecusaIndividual(unittest.TestCase):
                         despesa(4, id="y", valor=numero("-45.00"), **abril),
                     )],
                     [
-                        [codigo, "fora_do_periodo"],
-                        [codigo, "fora_do_periodo", "duplicata"],
-                        ["id_repetido", codigo, "fora_do_periodo",
+                        [codigo, "fora_do_periodo", "moeda_sem_cotacao"],
+                        [codigo, "fora_do_periodo", "moeda_sem_cotacao",
                          "duplicata"],
+                        ["id_repetido", codigo, "fora_do_periodo",
+                         "moeda_sem_cotacao", "duplicata"],
                         ["valor_negativo", "id_repetido", codigo,
-                         "fora_do_periodo"],
+                         "fora_do_periodo", "moeda_sem_cotacao"],
                     ],
                 )
 
@@ -75,6 +76,7 @@ class TestRN007RecusaIndividual(unittest.TestCase):
             despesa(1, categoria="coworking", data="2026-04-15"),
             despesa(7, descricao="Almoco"),
             despesa(8, categoria="representacao"),
+            despesa(9, moeda="GBP"),
         ):
             for motivo in avaliacao.motivos:
                 mensagens[motivo.codigo] = motivo.mensagem
@@ -96,8 +98,27 @@ class TestRN007RecusaIndividual(unittest.TestCase):
                 "custo CC-FORA-DA-POLITICA",
             "fora_do_periodo":
                 "data 2026-04-15 fora do período 2026-07-01 a 2026-07-31",
+            "moeda_sem_cotacao": "sem taxa de câmbio para GBP em 2026-07-03",
             "duplicata": "duplicata de d-001",
         })
+
+    def test_rn007_sem_cotacao_so_com_data_e_moeda_validas(self) -> None:
+        self.assertEqual(
+            [codigos(a) for a in recusadas(
+                despesa(1, moeda="GBP", data="2026-07-32"),
+                despesa(2, moeda=numero("978")),
+                despesa(3, moeda="  "),
+                despesa(4, moeda="GBP", valor=numero("-45.00")),
+                despesa(5, moeda="GBP"),
+            )],
+            [
+                ["data_invalida"],
+                ["tipo_invalido"],
+                ["campo_vazio"],
+                ["valor_negativo", "moeda_sem_cotacao"],
+                ["moeda_sem_cotacao"],
+            ],
+        )
 
     def test_rn007_coworking_fora_da_soma_almoco_60(self) -> None:
         almoco = despesa(1, valor=numero("60.00"), tem_nota_fiscal=True)

@@ -78,6 +78,29 @@ class TestRN008NotaFiscal(unittest.TestCase):
             {("2026-07-03", "alimentacao"): ("parcial", Decimal("75.00"))},
         )
 
+    def test_rn008_e005_usd_sem_nota_recusado(self) -> None:
+        # USD 40,00 × 5,50 = R$ 220,00 > R$ 100,00 (AMB-037).
+        grupo = grupos(
+            despesa(5, data="2026-07-20", categoria="transporte_urbano",
+                    moeda="USD", valor=numero("40.00"), tem_nota_fiscal=False),
+            centro_custo="CC-COMERCIAL",
+        )[("2026-07-20", "transporte_urbano")]
+        self.assertEqual(
+            (grupo.valor_informado, grupo.situacao, grupo.valor_reembolsavel),
+            (Decimal("220.00"), "recusado", Decimal("0.00")),
+        )
+
+    def test_rn008_e003_eur_sozinha_nota_nao_exigida(self) -> None:
+        # EUR 14,50 × 5,88 = R$ 85,26, sozinha na data: até R$ 100,00.
+        self.assertEqual(
+            situacoes(
+                despesa(3, data="2026-07-15", moeda="EUR",
+                        valor=numero("14.50"), tem_nota_fiscal=False),
+                centro_custo="CC-COMERCIAL",
+            ),
+            {("2026-07-15", "alimentacao"): ("integral", Decimal("85.26"))},
+        )
+
     def test_rn008_limiar_vem_da_politica(self) -> None:
         """§4.4 `nota_fiscal_obrigatoria_acima_de`: o limiar é o do arquivo
         de política, também na justificativa (RN-011)."""

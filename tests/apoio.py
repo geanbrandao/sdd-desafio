@@ -12,8 +12,15 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from reembolso import escrita, motor, politica, recusa_individual, validacao_entrada
-from reembolso.cli import POLITICA_PADRAO
+from reembolso import (
+    cambio,
+    escrita,
+    motor,
+    politica,
+    recusa_individual,
+    validacao_entrada,
+)
+from reembolso.cli import CAMBIO_PADRAO, POLITICA_PADRAO
 from reembolso.leitura import Ilegivel, ObjetoLido, ler_arquivo, ler_texto
 from reembolso.modelo import (
     AvaliacaoDespesa,
@@ -32,7 +39,15 @@ def _politica_padrao() -> politica.Politica:
     return lida
 
 
+def _cambio_padrao() -> cambio.Cambio:
+    """Câmbio padrão, lido uma vez para os testes de regra (DT-015)."""
+    lido = cambio.validar(ler_arquivo(str(CAMBIO_PADRAO)))
+    assert isinstance(lido, cambio.Cambio), lido
+    return lido
+
+
 POLITICA = _politica_padrao()
+CAMBIO = _cambio_padrao()
 
 
 def processar_texto(
@@ -43,7 +58,8 @@ def processar_texto(
     `politica_usada`: política montada em texto quando o Aceite pede outra;
     sem ela, a padrão.
     """
-    return motor.processar(ler_texto(texto), politica_usada or POLITICA)
+    return motor.processar(
+        ler_texto(texto), politica_usada or POLITICA, CAMBIO)
 
 
 # Entrada válida pela RN-001 (formato do §4.1), base para os testes mudarem um
@@ -221,4 +237,4 @@ def avaliar_entrada(entrada: Dict[str, Any]) -> List[AvaliacaoDespesa]:
     centro_custo = valida.colaborador["centro_custo"]
     tabela = politica.tabela_do_colaborador(POLITICA, centro_custo)  # RN-014
     return recusa_individual.avaliar(
-        valida.despesas, valida.periodo, tabela, centro_custo)
+        valida.despesas, valida.periodo, tabela, centro_custo, CAMBIO)

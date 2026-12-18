@@ -8,6 +8,7 @@ from reembolso import motor
 from reembolso.leitura import ler_arquivo
 from reembolso.modelo import Processado
 from tests.apoio import (
+    CAMBIO,
     POLITICA,
     RAIZ,
     despesa,
@@ -29,7 +30,7 @@ def _processado(*despesas: object) -> Processado:
 
 class TestRN012TotalCompletude(unittest.TestCase):
     def test_rn012_exemplo_total_238_10_e_completude(self) -> None:
-        resultado = motor.processar(ler_arquivo(str(EXEMPLO)), POLITICA)
+        resultado = motor.processar(ler_arquivo(str(EXEMPLO)), POLITICA, CAMBIO)
         assert isinstance(resultado, Processado), resultado
         self.assertEqual(resultado.total_reembolsavel, Decimal("238.10"))
         em_grupos = [d.posicao for g in resultado.grupos for d in g.despesas]

@@ -18,17 +18,23 @@ _RECUSADO = "recusado"
 _SEM_REEMBOLSO = Decimal("0.00")  # RN-008: grupo recusado reembolsa R$ 0,00
 
 
+def _em_reais(despesa: DespesaValida) -> Decimal:
+    """RN-015: valor em reais, usado na nota (AMB-037) e no limite."""
+    assert despesa.valor_em_reais is not None  # sem cotação é recusada
+    return despesa.valor_em_reais
+
+
 def _datas_sem_nota_obrigatoria(
     despesas: List[DespesaValida], limiar: Decimal,
 ) -> Set[date]:
-    """RN-008: datas cuja soma (todas as categorias, valor informado) passa do
+    """RN-008: datas cuja soma (todas as categorias, valor em reais) passa do
     limiar da política (AMB-004, AMB-005) e que têm ao menos uma despesa sem
     nota."""
     soma: Dict[date, Decimal] = {}
     sem_nota: Set[date] = set()
     for despesa in despesas:
         anterior = soma.get(despesa.data, Decimal("0"))
-        soma[despesa.data] = anterior + despesa.valor
+        soma[despesa.data] = anterior + _em_reais(despesa)
         if not despesa.tem_nota_fiscal:
             sem_nota.add(despesa.data)
     return {
@@ -59,7 +65,7 @@ def calcular(
         despesas, tabela.limiar_nota_fiscal)
     grupos = []
     for (data, categoria), do_grupo in por_chave.items():
-        soma = sum((d.valor for d in do_grupo), Decimal("0"))
+        soma = sum((_em_reais(d) for d in do_grupo), Decimal("0"))
         limite = tabela.limites[categoria]
         if data in recusadas:
             situacao, reembolsavel = _RECUSADO, _SEM_REEMBOLSO

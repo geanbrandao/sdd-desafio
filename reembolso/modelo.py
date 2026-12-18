@@ -3,7 +3,10 @@
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+if TYPE_CHECKING:  # cambio importa modelo (ProblemaArquivo)
+    from reembolso.cambio import TaxaUsada
 
 
 @dataclass(frozen=True)
@@ -54,6 +57,10 @@ class DespesaValida:
     valor_literal: str    # como veio (DT-002)
     tem_nota_fiscal: bool
     moeda: str            # normalizada; BRL quando ausente (AMB-034)
+    taxa: Optional["TaxaUsada"]  # None em BRL ou sem cotação (RN-015)
+    # RN-015: `valor` em BRL; convertido (AMB-036) nas outras moedas; None só
+    # sem cotação, e aí a despesa é recusada
+    valor_em_reais: Optional[Decimal]
 
 
 @dataclass(frozen=True)
@@ -75,7 +82,7 @@ class Grupo:
     data: date
     categoria: str                      # normalizada (RN-004)
     despesas: List[DespesaValida]       # na ordem da entrada
-    valor_informado: Decimal            # soma dos valores do grupo
+    valor_informado: Decimal            # soma de valor_em_reais (RN-015)
     limite: Decimal                     # RN-009, tabela do colaborador
     origem_limite: str                  # AMB-039
     situacao: str                       # "integral" | "parcial" | "recusado"

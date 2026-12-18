@@ -10,7 +10,7 @@ from typing import List, Tuple
 from reembolso import motor
 from reembolso.leitura import ler_arquivo
 from reembolso.modelo import Processado
-from tests.apoio import POLITICA, RAIZ, rodar_cli
+from tests.apoio import CAMBIO, POLITICA, RAIZ, rodar_cli
 
 ENTRADAS: List[Path] = (
     [RAIZ / "exemplos" / "despesas-exemplo.json"]
@@ -35,7 +35,7 @@ LIMITE_DA_SPEC = {
 
 def processados() -> List[Tuple[Path, Processado]]:
     """(entrada, resultado) das entradas válidas; §9 fala de entrada válida."""
-    pares = [(e, motor.processar(ler_arquivo(str(e)), POLITICA))
+    pares = [(e, motor.processar(ler_arquivo(str(e)), POLITICA, CAMBIO))
              for e in ENTRADAS]
     return [(e, r) for e, r in pares if isinstance(r, Processado)]
 
