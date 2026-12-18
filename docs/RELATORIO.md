@@ -451,10 +451,23 @@ antes do código. Em número: 0 arquivos editados à mão; 8 commits `feat`,
 
 ## Fechamento
 
-**Para qual tamanho de projeto isto valeu a pena?**
+**Para qual tamanho de projeto isto valeu a pena?** Para este, não. Achei
+muito trabalho, e chato, para o tamanho do problema.
 
-**Para qual não valeria?**
+**Para qual não valeria?** Para um projeto do tamanho deste: uma CLI que lê
+um JSON e aplica um punhado de regras. 17 sessões, cerca de 170 commits e mais de
+35 mil linhas de export para esse escopo foi desproporcional para mim.
 
-**O que eu faria diferente:**
+**O que eu faria diferente:** dividir o trabalho desde o início. A sessão 01,
+com as 15 ambiguidades numa conversa só, foi a mais confusa (Delegação e
+Discernimento, Caso 1). E automatizar a abertura das sessões pela
+orquestradora, com subagentes (Delegação).
 
-**A coisa mais desconfortável que aprendi sobre como eu trabalho com IA:**
+**A coisa mais desconfortável que aprendi sobre como eu trabalho com IA:** eu
+já trabalho com IA todos os dias, no profissional e no pessoal, delegando e
+analisando. Por isso achei o desafio maçante e não tive muito interesse. O
+desconforto é que isso aparece no próprio trabalho: 40 de 46 paradas de
+implementação respondidas com "ok", nenhum diff de código lido, e os dois erros
+que aceitei sem verificar pegos pela orquestradora, não por mim (Diligência).
+Quando o assunto não me interessa, a minha verificação passa a depender da
+estrutura que montei, e não da minha atenção.
