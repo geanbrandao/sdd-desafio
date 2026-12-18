@@ -1,7 +1,7 @@
 # Tasks — Motor de Cálculo de Reembolso
 
-**Baseado em:** spec 1.2 (até D-032) · plan 1.2 (Fases 1 a 4 escritas sobre a
-spec 1.1 e o plan 1.1; a Fase 5 leva o código à 1.2)
+**Baseado em:** spec 1.3 (até D-033) · plan 1.3 (Fases 1 a 4 escritas sobre a
+spec 1.1 e o plan 1.1; a Fase 5 leva o código à 1.2, e a D-033 à 1.3)
 
 > Cada task é pequena o bastante para virar **um commit**. Se você não consegue
 > descrever o critério de aceite como "o teste X passa", a task está grande demais.
@@ -365,7 +365,8 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     ainda usadas pelas regras.
   - **Atende:** §4.4 (política), AMB-030 (forma), AMB-033 (limite zero
     válido), AMB-040 (vigência não lida), RN-010 (acréscimo não lido), plan
-    DT-002, DT-013, DT-014; D-017, D-018, D-021, D-029
+    DT-002, DT-013, DT-014; D-017, D-018, D-021, D-029; AMB-030 (complemento:
+    nome repetido depois de normalizado), D-033
   - **Muda:** `test_rn010_politica_sem_ampliacao` (D-017, D-022): deixa de
     conferir as constantes 60/80/250; confere que a `Politica` não tem campo de
     ampliação e que a política v4 com `acrescimo_em_viagem_percentual` 50 e
@@ -378,19 +379,22 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_secao44_politica_limite_zero_valido`,
     `test_secao44_politica_limiar_invalido`,
     `test_secao44_politica_campos_ignorados`,
+    `test_secao44_politica_nome_repetido_normalizado`,
     `test_dt013_nomes_normalizados_e_como_no_arquivo`,
     `test_rn010_politica_sem_ampliacao`
 
 - [ ] **T-026** — Câmbio: leitura, validação e taxa vigente (§4.4)
   - `cambio.py`: `validar` → `Cambio | ProblemaArquivo`, `taxa_vigente`
     (DT-016) e `em_reais` (DT-003, único arredondamento).
-  - **Atende:** §4.4 (câmbio), AMB-030, AMB-035, AMB-036, plan DT-003, DT-009,
-    DT-014, DT-016; D-018, D-024, D-025
+  - **Atende:** §4.4 (câmbio), AMB-030 (com o complemento: moeda repetida na
+    mesma data), AMB-035, AMB-036, plan DT-003, DT-009, DT-014, DT-016; D-018,
+    D-024, D-025, D-033
   - **Aceite:** `test_secao44_cambio_valido`, `test_secao44_cambio_ilegivel`,
     `test_secao44_cambio_raiz_ou_taxas_invalidas`,
     `test_secao44_cambio_data_nao_real`, `test_secao44_cambio_moeda_vazia`,
     `test_secao44_cambio_taxa_zero_negativa_texto_expoente`,
     `test_secao44_cambio_campos_ignorados`,
+    `test_secao44_cambio_moeda_repetida_normalizada`,
     `test_dt016_taxa_da_data_ou_anterior_mais_proxima`,
     `test_dt016_antes_da_primeira_taxa_none`, `test_dt016_moeda_normalizada`,
     `test_dt003_em_reais_meio_centavo_para_cima`
@@ -400,7 +404,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     arquivo com problema e termina com 1 (DT-010); caminhos padrão relativos ao
     pacote (DT-015). O motor ainda não recebe a política (T-028).
   - **Atende:** §4, AMB-028 (complemento 2), AMB-029, AMB-030; plan DT-010,
-    DT-015; D-017, D-018; casos 54, 55, 56, 57, 58
+    DT-015; D-017, D-018, D-033; casos 54, 55, 56, 57, 58, 80
   - **Muda:** `test_caso54_comando_fora_da_interface_mostra_uso_falha` (D-017):
     ganha `--politica` sem caminho, `--cambio` sem caminho e `--pol` abreviado.
   - **Aceite:** `test_caso54_comando_fora_da_interface_mostra_uso_falha`,
@@ -408,6 +412,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso56_politica_ilegivel_falha_sem_arquivo`,
     `test_caso57_cambio_invalido_sem_despesa_estrangeira_falha`,
     `test_caso58_politica_invalida_antes_da_entrada`,
+    `test_caso80_nome_repetido_normalizado_falha`,
     `test_dt010_politica_e_cambio_invalidos_mostra_os_dois`,
     `test_dt010_politica_e_cambio_informados_aceitos`
 
@@ -575,7 +580,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
 
 Planejada na escrita deste arquivo e conferida ao fechar cada fase. Atualizada
 para a spec 1.2 na criação da Fase 5 (linhas novas: RN-014, RN-015, AMB-029 a
-AMB-040, casos 55 a 79). Quando uma
+AMB-040, casos 55 a 79) e para a 1.3 com a D-033 (caso 80). Quando uma
 regra tem muitos testes, a coluna Teste lista os principais. A lista completa é
 o Aceite da task, e `grep -rn "rnNNN\|casoNN" tests/` a encontra.
 
@@ -632,7 +637,7 @@ o Aceite da task, e `grep -rn "rnNNN\|casoNN" tests/` a encontra.
 | AMB-027 | T-012 | `test_rn006_x_y_x_id_repetido_e_duplicata`, `test_caso51_id_repetido_e_duplicata` |
 | AMB-028 | T-002, T-004, T-021, T-027 | `test_caso52_entrada_inexistente_grava_ilegivel_sucesso`, `test_caso53_saida_nao_gravavel_falha_sem_arquivo`, `test_caso54_comando_fora_da_interface_mostra_uso_falha` |
 | AMB-029 | T-027, T-034 | `test_caso55_sem_argumentos_le_arquivos_do_repositorio`, `test_dt010_politica_e_cambio_informados_aceitos` |
-| AMB-030 | T-025, T-026, T-027 | `test_caso56_politica_ilegivel_falha_sem_arquivo`, `test_caso57_cambio_invalido_sem_despesa_estrangeira_falha`, `test_caso58_politica_invalida_antes_da_entrada`, `test_secao44_*` |
+| AMB-030 | T-025, T-026, T-027 | `test_caso56_politica_ilegivel_falha_sem_arquivo`, `test_caso57_cambio_invalido_sem_despesa_estrangeira_falha`, `test_caso58_politica_invalida_antes_da_entrada`, `test_caso80_nome_repetido_normalizado_falha`, `test_secao44_*` |
 | AMB-031 | T-028 | `test_rn014_cc_adm_hospedagem_da_padrao`, `test_caso60_centro_custo_caixa_e_espaco`, `test_caso61_centro_custo_fora_da_politica` |
 | AMB-032 | T-029 | `test_rn004_f003_representacao_suporte_fora_do_cc`, `test_rn004_e009_coworking_cc_comercial`, `test_caso62_categoria_de_outro_centro_de_custo` |
 | AMB-033 | T-025, T-029 | `test_secao44_politica_limite_zero_valido`, `test_rn014_eng_plataforma_hospedagem_nao_reembolsavel`, `test_caso64_categoria_com_limite_zero`, `test_caso65_limite_zero_fora_da_soma_da_nota` |
@@ -727,3 +732,4 @@ o Aceite da task, e `grep -rn "rnNNN\|casoNN" tests/` a encontra.
 | 77 | T-028 | `test_caso77_tabela_padrao_na_saida` |
 | 78 | T-028 | `test_caso78_tabela_mista` |
 | 79 | T-028 | `test_caso79_competencia_anterior_a_vigencia` |
+| 80 | T-027 | `test_caso80_nome_repetido_normalizado_falha` |
