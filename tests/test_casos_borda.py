@@ -548,6 +548,13 @@ class TestCasosBorda(unittest.TestCase):
             ("alimentacao", Decimal("50.00"), "integral", Decimal("50.00")),
         )
 
+    def test_caso69_moeda_que_nao_e_texto(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, moeda=numero("978"))))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo("tipo_invalido",
+                                "campo 'moeda' com tipo inválido")])])
+
     def test_caso77_tabela_padrao_na_saida(self) -> None:
         resultado = processar_entrada(entrada_com_despesas(
             despesa(1),

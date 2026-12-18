@@ -91,7 +91,7 @@ def despesa(n: int, **campos: Any) -> Dict[str, Any]:
     item["descricao"] = "Despesa {}".format(n)
     for campo, valor in campos.items():
         if valor is AUSENTE:
-            del item[campo]
+            item.pop(campo, None)  # ex.: `moeda`, que a base não traz
         else:
             item[campo] = valor
     return item

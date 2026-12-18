@@ -53,6 +53,7 @@ class DespesaValida:
     valor: Decimal        # Decimal(valor_literal), DT-003
     valor_literal: str    # como veio (DT-002)
     tem_nota_fiscal: bool
+    moeda: str            # normalizada; BRL quando ausente (AMB-034)
 
 
 @dataclass(frozen=True)

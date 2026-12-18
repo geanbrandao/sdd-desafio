@@ -499,7 +499,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso64_categoria_com_limite_zero`,
     `test_caso65_limite_zero_fora_da_soma_da_nota`
 
-- [ ] **T-030** — RN-002 e RN-006: campo `moeda` (formato e duplicata)
+- [x] **T-030** — RN-002 e RN-006: campo `moeda` (formato e duplicata)
   - `moeda` na RN-002 (ausente ou nula = `BRL`); `DespesaValida.moeda`
     normalizada; chave da duplicata com a moeda (DT-012). Até a T-031, nenhuma
     conversão: as regras seguintes ainda usam `valor`.

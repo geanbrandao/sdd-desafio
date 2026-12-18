@@ -7,6 +7,7 @@ from typing import Any, List
 from reembolso.modelo import AvaliacaoDespesa, Motivo
 from tests.apoio import (
     AUSENTE,
+    avaliar_entrada,
     despesa,
     entrada_com_despesas,
     ids,
@@ -99,6 +100,30 @@ class TestRN002FormatoTextoDataNota(unittest.TestCase):
             recusadas(despesa(1, id="  "), despesa(2, id="  ")),
             [AvaliacaoDespesa(1, None, vazio), AvaliacaoDespesa(2, None, vazio)],
         )
+
+
+class TestRN002Moeda(unittest.TestCase):
+    """RN-002: `moeda` (AMB-020, AMB-021, AMB-034)."""
+
+    def test_rn002_moeda_ausente_ou_nula_brl(self) -> None:
+        for moeda in (AUSENTE, None):
+            with self.subTest(moeda=moeda):
+                [avaliacao] = avaliar_entrada(
+                    entrada_com_despesas(despesa(1, moeda=moeda)))
+                self.assertEqual(avaliacao.motivos, [])
+                self.assertEqual(avaliacao.despesa.moeda, "BRL")
+
+    def test_rn002_moeda_numero_tipo_invalido_espacos_vazio(self) -> None:
+        for moeda, motivo in (
+            (numero("978"), Motivo("tipo_invalido",
+                                   "campo 'moeda' com tipo inválido")),
+            ("  ", Motivo("campo_vazio", "campo 'moeda' vazio")),
+        ):
+            with self.subTest(moeda=moeda):
+                self.assertEqual(
+                    recusadas(despesa(1, moeda=moeda)),
+                    [AvaliacaoDespesa(1, "d-001", [motivo])],
+                )
 
 
 class TestRN002Valor(unittest.TestCase):

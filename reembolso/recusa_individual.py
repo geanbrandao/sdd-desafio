@@ -67,6 +67,21 @@ def _tem_nota_fiscal(despesa: ObjetoLido) -> List[Motivo]:
     return []
 
 
+MOEDA_AUSENTE = "BRL"  # AMB-034: moeda ausente ou nula vale BRL
+
+
+def normalizar_moeda(moeda: str) -> str:
+    """RN-015 (AMB-021, AMB-034): maiúsculas e sem espaços nas pontas."""
+    return moeda.strip().upper()
+
+
+def _moeda(despesa: ObjetoLido) -> List[Motivo]:
+    """RN-002: `moeda` ausente (vale BRL) ou texto não vazio (AMB-034)."""
+    if despesa.get("moeda") is None:  # AMB-020
+        return []
+    return _texto(despesa, "moeda", nao_vazio=True)
+
+
 def _formato(despesa: ObjetoLido) -> List[Motivo]:
     """RN-002: todos os erros de formato, na ordem dos campos da tabela."""
     return (
@@ -77,6 +92,7 @@ def _formato(despesa: ObjetoLido) -> List[Motivo]:
         + _texto(despesa, "fornecedor", nao_vazio=True)
         + _valor(despesa)
         + _tem_nota_fiscal(despesa)
+        + _moeda(despesa)
     )
 
 
@@ -176,13 +192,15 @@ def _despesa_valida(posicao: int, despesa: ObjetoLido) -> DespesaValida:
         valor=numeros.quantia(despesa["valor"]),
         valor_literal=despesa["valor"].literal,
         tem_nota_fiscal=despesa["tem_nota_fiscal"],
+        moeda=normalizar_moeda(despesa.get("moeda") or MOEDA_AUSENTE),
     )
 
 
 def _duplicatas(
     validas: List[Optional[DespesaValida]],
 ) -> List[List[Motivo]]:
-    """§8, passo 6 (RN-006, plan DT-012): só despesas sem erro de formato.
+    """§8, passo 6 (RN-006, plan DT-012): só despesas sem erro de formato;
+    a moeda entra normalizada, ausente = BRL (AMB-011, complemento v4).
 
     Duplicata quando alguma anterior com o mesmo conteúdo tem id diferente
     (AMB-022); a mensagem cita a primeira do conjunto (AMB-027).
@@ -194,7 +212,8 @@ def _duplicatas(
             motivos.append([])
             continue
         chave = (despesa.data, despesa.categoria, despesa.descricao,
-                 despesa.fornecedor, despesa.valor, despesa.tem_nota_fiscal)
+                 despesa.fornecedor, despesa.valor, despesa.tem_nota_fiscal,
+                 despesa.moeda)
         anteriores = conjuntos.setdefault(chave, [])
         if any(a.id_comparacao != despesa.id_comparacao for a in anteriores):
             motivos.append([_motivo(mensagens.DUPLICATA, id=anteriores[0].id)])

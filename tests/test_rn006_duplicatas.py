@@ -6,6 +6,7 @@ from typing import Any, List
 
 from reembolso.modelo import AvaliacaoDespesa, Motivo
 from tests.apoio import (
+    AUSENTE,
     despesa,
     entrada_com_despesas,
     ids,
@@ -45,6 +46,15 @@ class TestRN006Duplicatas(unittest.TestCase):
         self.assertEqual(
             recusadas(almoco(1, categoria="alimentacao"),
                       almoco(2, categoria="ALIMENTACAO ")),
+            [AvaliacaoDespesa(2, "d-002", [duplicata_de("d-001")])],
+        )
+
+    def test_rn006_moeda_eur_brl_nao_duplicata_ausente_e_brl_duplicata(
+            self) -> None:
+        self.assertEqual(
+            recusadas(almoco(1, moeda="EUR"), almoco(2, moeda="BRL")), [])
+        self.assertEqual(
+            recusadas(almoco(1, moeda=AUSENTE), almoco(2, moeda="brl")),
             [AvaliacaoDespesa(2, "d-002", [duplicata_de("d-001")])],
         )
 
