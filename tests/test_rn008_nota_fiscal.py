@@ -1,9 +1,22 @@
-"""RN-008 — Nota fiscal obrigatória na data (AMB-004, AMB-005, AMB-006)."""
+"""RN-008 — Nota fiscal obrigatória na data (AMB-004, AMB-005, AMB-006),
+com o limiar do arquivo de política."""
 
 import unittest
 from decimal import Decimal
 
-from tests.apoio import despesa, grupos, ids, numero, situacoes
+from tests.apoio import (
+    RAIZ,
+    despesa,
+    entrada_com_despesas,
+    grupos,
+    ids,
+    numero,
+    politica_de,
+    processar_entrada,
+    situacoes,
+)
+
+POLITICA_V4 = RAIZ / "exemplos" / "envelope" / "politica-v4.json"
 
 
 class TestRN008NotaFiscal(unittest.TestCase):
@@ -46,22 +59,54 @@ class TestRN008NotaFiscal(unittest.TestCase):
             },
         )
 
-    def test_rn008_d013_hospedagem_sem_nota_recusado(self) -> None:
+    def test_rn008_hospedagem_690_sem_nota_recusado(self) -> None:
         grupo = grupos(
-            despesa(13, data="2026-07-22", categoria="hospedagem",
+            despesa(1, data="2026-07-22", categoria="hospedagem",
                     valor=numero("690.00"), tem_nota_fiscal=False),
         )[("2026-07-22", "hospedagem")]
-        self.assertEqual(ids(grupo), ["d-013"])
+        self.assertEqual(ids(grupo), ["d-001"])
         self.assertEqual(grupo.situacao, "recusado")
         self.assertEqual(grupo.valor_reembolsavel, Decimal("0.00"))
 
-    def test_rn008_0307_nota_exigida_e_presente_reembolsa_60(self) -> None:
+    def test_rn008_0307_eng_plataforma_reembolsa_75(self) -> None:
         self.assertEqual(
             situacoes(
                 despesa(1, valor=numero("72.50"), tem_nota_fiscal=True),
                 despesa(2, valor=numero("38.00"), tem_nota_fiscal=True),
+                centro_custo="CC-ENG-PLATAFORMA",
             ),
-            {("2026-07-03", "alimentacao"): ("parcial", Decimal("60.00"))},
+            {("2026-07-03", "alimentacao"): ("parcial", Decimal("75.00"))},
+        )
+
+    def test_rn008_limiar_vem_da_politica(self) -> None:
+        """§4.4 `nota_fiscal_obrigatoria_acima_de`: o limiar é o do arquivo
+        de política, também na justificativa (RN-011)."""
+        texto = POLITICA_V4.read_text(encoding="utf-8")
+        limiar_v4 = '"nota_fiscal_obrigatoria_acima_de": 100.00'
+        self.assertIn(limiar_v4, texto)
+        transporte_120 = entrada_com_despesas(despesa(
+            1, categoria="transporte_urbano", valor=numero("120.00"),
+            tem_nota_fiscal=False))
+        for limiar, esperado in (
+            ("100.00", ("recusado", Decimal("0.00"))),
+            ("150.00", ("parcial", Decimal("80.00"))),
+            ("119.99", ("recusado", Decimal("0.00"))),
+            ("120.00", ("parcial", Decimal("80.00"))),
+        ):
+            with self.subTest(limiar=limiar):
+                outra = politica_de(texto.replace(
+                    limiar_v4,
+                    '"nota_fiscal_obrigatoria_acima_de": ' + limiar))
+                [grupo] = processar_entrada(transporte_120, outra).grupos
+                self.assertEqual((grupo.situacao, grupo.valor_reembolsavel),
+                                 esperado)
+        outra = politica_de(texto.replace(
+            limiar_v4, '"nota_fiscal_obrigatoria_acima_de": 50.00'))
+        [grupo] = processar_entrada(transporte_120, outra).grupos
+        self.assertEqual(
+            grupo.justificativa,
+            "nota fiscal obrigatória na data 2026-07-03 (soma da data "
+            "R$ 120,00 acima de R$ 50,00) e ausente em: d-001",
         )
 
     def test_rn008_transporte_100_sem_nota_parcial_80(self) -> None:

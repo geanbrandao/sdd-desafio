@@ -1,5 +1,5 @@
 """§9 — invariantes para todas as entradas de exemplo e de tests/fixtures/:
-completude (RN-012), limites do reembolso (RN-009) e determinismo."""
+completude (RN-012), limites do reembolso (RN-009, RN-014) e determinismo."""
 
 import tempfile
 import unittest
@@ -10,24 +10,33 @@ from typing import List, Tuple
 from reembolso import motor
 from reembolso.leitura import ler_arquivo
 from reembolso.modelo import Processado
-from tests.apoio import RAIZ, rodar_cli
+from tests.apoio import POLITICA, RAIZ, rodar_cli
 
 ENTRADAS: List[Path] = (
     [RAIZ / "exemplos" / "despesas-exemplo.json"]
     + sorted((RAIZ / "tests" / "fixtures").glob("entrada-*.json"))
 )
 
-# §9: limite da categoria (R$ 60,00, R$ 80,00, R$ 250,00).
+# §9: limite da categoria na tabela do colaborador (RN-014, Aceite), por
+# `tabela` da saída.
 LIMITE_DA_SPEC = {
-    "alimentacao": Decimal("60.00"),
-    "transporte_urbano": Decimal("80.00"),
-    "hospedagem": Decimal("250.00"),
+    "padrao": {
+        "alimentacao": Decimal("60.00"),
+        "transporte_urbano": Decimal("80.00"),
+        "hospedagem": Decimal("250.00"),
+    },
+    "CC-ENG-PLATAFORMA": {
+        "alimentacao": Decimal("75.00"),
+        "transporte_urbano": Decimal("80.00"),
+        "hospedagem": Decimal("0.00"),
+    },
 }
 
 
 def processados() -> List[Tuple[Path, Processado]]:
     """(entrada, resultado) das entradas válidas; §9 fala de entrada válida."""
-    pares = [(e, motor.processar(ler_arquivo(str(e)))) for e in ENTRADAS]
+    pares = [(e, motor.processar(ler_arquivo(str(e)), POLITICA))
+             for e in ENTRADAS]
     return [(e, r) for e, r in pares if isinstance(r, Processado)]
 
 
@@ -51,11 +60,13 @@ class TestInvariantes(unittest.TestCase):
                 self.assertEqual(despesas_na_entrada(resultado), quantidade)
 
     def test_criterio9_reembolsavel_entre_zero_e_limite(self) -> None:
-        for _, resultado in processados():
+        for entrada, resultado in processados():
             for grupo in resultado.grupos:
-                with self.subTest(data=grupo.data, categoria=grupo.categoria):
-                    self.assertEqual(grupo.limite,
-                                     LIMITE_DA_SPEC[grupo.categoria])
+                with self.subTest(entrada=entrada.name, data=grupo.data,
+                                  categoria=grupo.categoria):
+                    self.assertEqual(
+                        grupo.limite,
+                        LIMITE_DA_SPEC[resultado.tabela][grupo.categoria])
                     self.assertGreaterEqual(grupo.valor_reembolsavel,
                                             Decimal("0"))
                     self.assertLessEqual(grupo.valor_reembolsavel,

@@ -42,7 +42,8 @@ VALOR_CASAS_DECIMAIS = (
     "valor_casas_decimais", "valor com mais de duas casas decimais"
 )
 ID_REPETIDO = ("id_repetido", "id repetido: {id}")
-# {aceitas}: politica.CATEGORIAS_ACEITAS separadas por ", "
+# {aceitas}: categorias da tabela do colaborador (RN-014), nomes como no
+# arquivo de política, separadas por ", "
 CATEGORIA_NAO_RECONHECIDA = (
     "categoria_nao_reconhecida",
     "categoria '{categoria}' não reconhecida; categorias aceitas: {aceitas}",
@@ -53,7 +54,7 @@ FORA_DO_PERIODO = (
 DUPLICATA = ("duplicata", "duplicata de {id}")
 
 # RN-011: justificativa do grupo, conforme a situação. Valores já formatados
-# por formatacao.reais (AMB-023); {limiar} é politica.LIMIAR_NOTA_FISCAL.
+# por formatacao.reais (AMB-023); {limiar} é o limiar de nota da política.
 JUSTIFICATIVA_INTEGRAL = "soma {soma} dentro do limite de {limite}"
 JUSTIFICATIVA_PARCIAL = (
     "soma {soma} acima do limite de {limite}; reembolsado o limite"

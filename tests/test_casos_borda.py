@@ -1,10 +1,15 @@
-"""§7 da spec — um teste por caso de borda (casos 1 a 51)."""
+"""§7 da spec — um teste por caso de borda (casos 1 a 51 e 59 a 79)."""
 
 import unittest
 from decimal import Decimal
 
 from reembolso.leitura import ler_arquivo
-from reembolso.modelo import AvaliacaoDespesa, EntradaInvalida, Motivo
+from reembolso.modelo import (
+    AvaliacaoDespesa,
+    EntradaInvalida,
+    Motivo,
+    Processado,
+)
 from tests.apoio import (
     AUSENTE,
     RAIZ,
@@ -471,6 +476,72 @@ class TestCasosBorda(unittest.TestCase):
             g[("2026-07-03", "hospedagem")].justificativa,
             "soma R$ 1.480,00 acima do limite de R$ 250,00; "
             "reembolsado o limite",
+        )
+
+    def test_caso59_cc_adm_hospedagem_da_padrao(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(1, categoria="hospedagem",
+                              valor=numero("300.00")),
+                      centro_custo="CC-ADM"),
+            {("2026-07-03", "hospedagem"): ("parcial", Decimal("250.00"))},
+        )
+
+    def test_caso60_centro_custo_caixa_e_espaco(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, valor=numero("95.00")), centro_custo=" cc-comercial "))
+        assert isinstance(resultado, Processado), resultado
+        [grupo] = resultado.grupos
+        self.assertEqual((grupo.situacao, grupo.valor_reembolsavel),
+                         ("parcial", Decimal("90.00")))
+        self.assertEqual(resultado.colaborador["centro_custo"],
+                         " cc-comercial ")
+
+    def test_caso61_centro_custo_fora_da_politica(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(1, valor=numero("58.00")),
+                      centro_custo="CC-SUPORTE-N2"),
+            {("2026-07-03", "alimentacao"): ("integral", Decimal("58.00"))},
+        )
+
+    def test_caso77_tabela_padrao_na_saida(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1),
+            despesa(2, data="2026-07-04", categoria="transporte_urbano"),
+            despesa(3, data="2026-07-05", categoria="hospedagem"),
+            centro_custo="CC-SUPORTE-N2"))
+        assert isinstance(resultado, Processado), resultado
+        self.assertEqual(resultado.tabela, "padrao")
+        self.assertEqual([g.origem_limite for g in resultado.grupos],
+                         ["padrao", "padrao", "padrao"])
+
+    def test_caso78_tabela_mista(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, valor=numero("40.00")),
+            despesa(2, data="2026-07-04", categoria="hospedagem",
+                    valor=numero("300.00")),
+            centro_custo="CC-ADM"))
+        assert isinstance(resultado, Processado), resultado
+        self.assertEqual(resultado.tabela, "CC-ADM")
+        self.assertEqual(
+            [(g.categoria, g.origem_limite, g.limite)
+             for g in resultado.grupos],
+            [("alimentacao", "centro_custo", Decimal("45.00")),
+             ("hospedagem", "padrao", Decimal("250.00"))],
+        )
+
+    def test_caso79_competencia_anterior_a_vigencia(self) -> None:
+        self.assertIn('"vigencia": "2026-07-01"',
+                      POLITICA_V4.read_text(encoding="utf-8"))
+        entrada = entrada_com_despesas(despesa(1, data="2026-06-10"))
+        entrada["periodo"] = {"competencia": "2026-06",
+                              "inicio": "2026-06-01", "fim": "2026-06-30"}
+        resultado = processar_entrada(entrada)
+        assert isinstance(resultado, Processado), resultado
+        self.assertEqual(resultado.recusadas, [])
+        self.assertEqual(
+            [(g.data.isoformat(), g.situacao, g.valor_reembolsavel)
+             for g in resultado.grupos],
+            [("2026-06-10", "integral", Decimal("45.00"))],
         )
 
 

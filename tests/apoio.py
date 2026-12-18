@@ -12,8 +12,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from reembolso import escrita, motor, recusa_individual, validacao_entrada
-from reembolso.leitura import Ilegivel, ObjetoLido, ler_texto
+from reembolso import escrita, motor, politica, recusa_individual, validacao_entrada
+from reembolso.cli import POLITICA_PADRAO
+from reembolso.leitura import Ilegivel, ObjetoLido, ler_arquivo, ler_texto
 from reembolso.modelo import (
     AvaliacaoDespesa,
     EntradaInvalida,
@@ -23,9 +24,26 @@ from reembolso.modelo import (
 )
 
 
-def processar_texto(texto: str) -> Union[EntradaInvalida, Processado]:
-    """Lê o texto como o arquivo seria lido e chama o motor, sem disco."""
-    return motor.processar(ler_texto(texto))
+def _politica_padrao() -> politica.Politica:
+    """Política padrão, lida uma vez para os testes de regra (plan DT-005,
+    DT-015; §7, cabeçalho)."""
+    lida = politica.validar(ler_arquivo(str(POLITICA_PADRAO)))
+    assert isinstance(lida, politica.Politica), lida
+    return lida
+
+
+POLITICA = _politica_padrao()
+
+
+def processar_texto(
+    texto: str, politica_usada: Optional[politica.Politica] = None,
+) -> Union[EntradaInvalida, Processado]:
+    """Lê o texto como o arquivo seria lido e chama o motor, sem disco.
+
+    `politica_usada`: política montada em texto quando o Aceite pede outra;
+    sem ela, a padrão.
+    """
+    return motor.processar(ler_texto(texto), politica_usada or POLITICA)
 
 
 # Entrada válida pela RN-001 (formato do §4.1), base para os testes mudarem um
@@ -115,14 +133,23 @@ def ler_json(dados: Dict[str, Any]) -> Union[ObjetoLido, Ilegivel]:
 
 def processar_entrada(
     entrada: Dict[str, Any],
+    politica_usada: Optional[politica.Politica] = None,
 ) -> Union[EntradaInvalida, Processado]:
     """Entrada montada em dicionário (sem float) → texto JSON → motor."""
-    return processar_texto(_texto_json(entrada))
+    return processar_texto(_texto_json(entrada), politica_usada)
 
 
-def gravado(*despesas: Any) -> bytes:
+def politica_de(texto: str) -> politica.Politica:
+    """Política montada em texto JSON (plan §6), já validada."""
+    lida = politica.validar(ler_texto(texto))
+    assert isinstance(lida, politica.Politica), lida
+    return lida
+
+
+def gravado(*despesas: Any, centro_custo: Optional[str] = None) -> bytes:
     """Bytes do arquivo que a escrita grava para estas despesas (DT-007)."""
-    resultado = processar_entrada(entrada_com_despesas(*despesas))
+    resultado = processar_entrada(
+        entrada_com_despesas(*despesas, centro_custo=centro_custo))
     with tempfile.TemporaryDirectory() as pasta:
         caminho = Path(pasta) / "resultado.json"
         escrita.gravar(resultado, str(caminho))
@@ -135,21 +162,26 @@ def lido(conteudo: bytes) -> Any:
                       object_pairs_hook=OrderedDict)
 
 
-def grupos(*despesas: Any) -> Dict[Tuple[str, str], Grupo]:
+def grupos(
+    *despesas: Any, centro_custo: Optional[str] = None,
+) -> Dict[Tuple[str, str], Grupo]:
     """Grupos da saída para estas despesas, por (data AAAA-MM-DD, categoria).
 
     Por chave, para o teste não depender da ordem dos grupos (§4.3, T-018).
     """
-    resultado = processar_entrada(entrada_com_despesas(*despesas))
+    resultado = processar_entrada(
+        entrada_com_despesas(*despesas, centro_custo=centro_custo))
     assert isinstance(resultado, Processado), resultado
     return {(g.data.isoformat(), g.categoria): g for g in resultado.grupos}
 
 
-def situacoes(*despesas: Any) -> Dict[Tuple[str, str], Tuple[str, Decimal]]:
+def situacoes(
+    *despesas: Any, centro_custo: Optional[str] = None,
+) -> Dict[Tuple[str, str], Tuple[str, Decimal]]:
     """(data, categoria) → (situacao, valor_reembolsavel) de cada grupo."""
     return {
         chave: (g.situacao, g.valor_reembolsavel)
-        for chave, g in grupos(*despesas).items()
+        for chave, g in grupos(*despesas, centro_custo=centro_custo).items()
     }
 
 
@@ -186,4 +218,6 @@ def avaliar_entrada(entrada: Dict[str, Any]) -> List[AvaliacaoDespesa]:
     """
     valida = validacao_entrada.validar(ler_texto(_texto_json(entrada)))
     assert isinstance(valida, EntradaValida), valida
-    return recusa_individual.avaliar(valida.despesas, valida.periodo)
+    tabela = politica.tabela_do_colaborador(
+        POLITICA, valida.colaborador["centro_custo"])  # RN-014
+    return recusa_individual.avaliar(valida.despesas, valida.periodo, tabela)

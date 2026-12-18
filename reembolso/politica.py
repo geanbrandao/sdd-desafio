@@ -1,8 +1,6 @@
-"""Política: forma do arquivo (§4.4) e estrutura imutável (plan §3, §4,
-DT-013, DT-014). Núcleo puro: recebe o documento já lido.
-
-As constantes do fim do módulo (DT-006) ficam até a T-028, ainda usadas
-pelas regras.
+"""Política: forma do arquivo (§4.4), estrutura imutável e tabela do
+colaborador (plan §3, §4, DT-013, DT-014; RN-014). Núcleo puro: recebe o
+documento já lido.
 """
 
 from dataclasses import dataclass
@@ -34,6 +32,29 @@ class Politica:
 
     padrao: Dict[str, CategoriaPolitica]
     centros_custo: Dict[str, TabelaCentroCusto]  # chave normalizada (AMB-031)
+    limiar_nota_fiscal: Decimal  # RN-008
+
+
+# §4.3, AMB-039: valores de `tabela` e `origem_limite` na saída
+TABELA_PADRAO = "padrao"
+ORIGEM_CENTRO_CUSTO = "centro_custo"
+ORIGEM_PADRAO = "padrao"
+
+
+@dataclass(frozen=True)
+class LimiteColaborador:
+    nome: str  # como no arquivo (RN-004, lista de aceitas)
+    limite: Decimal
+    origem: str  # ORIGEM_CENTRO_CUSTO | ORIGEM_PADRAO (AMB-039)
+
+
+@dataclass(frozen=True)
+class TabelaColaborador:
+    """RN-014: limites do colaborador por categoria normalizada, na ordem da
+    RN-004 (`padrao` e depois as só do centro de custo)."""
+
+    nome: str  # `tabela` da saída (AMB-039)
+    limites: Dict[str, LimiteColaborador]
     limiar_nota_fiscal: Decimal  # RN-008
 
 
@@ -131,12 +152,26 @@ def validar(documento: Any) -> Union[Politica, ProblemaArquivo]:
         return ProblemaArquivo(problema.texto)
 
 
-# DT-006 (cai na 1.2): até a T-028, usadas pelas regras.
-# RN-009; a ordem do dict é a ordem dos grupos na saída (§4.3)
-LIMITE_DIARIO = {
-    "alimentacao": Decimal("60.00"),
-    "transporte_urbano": Decimal("80.00"),
-    "hospedagem": Decimal("250.00"),
-}
-CATEGORIAS_ACEITAS = tuple(LIMITE_DIARIO)  # RN-004
-LIMIAR_NOTA_FISCAL = Decimal("100.00")  # RN-008: exige nota quando soma da data > limiar
+
+def tabela_do_colaborador(
+    politica: Politica, centro_custo: str,
+) -> TabelaColaborador:
+    """RN-014: centro de custo comparado normalizado (AMB-031, decisão 2);
+    por categoria, o limite do centro de custo, senão o da `padrao` (decisão
+    1); limite zero fica na tabela (AMB-033); ordem da RN-004."""
+    centro = politica.centros_custo.get(normalizar_nome(centro_custo))
+    proprias = centro.categorias if centro is not None else {}
+    limites = {}
+    for chave, categoria in politica.padrao.items():
+        if chave in proprias:
+            limites[chave] = LimiteColaborador(
+                categoria.nome, proprias[chave].limite, ORIGEM_CENTRO_CUSTO)
+        else:
+            limites[chave] = LimiteColaborador(
+                categoria.nome, categoria.limite, ORIGEM_PADRAO)
+    for chave, categoria in proprias.items():
+        if chave not in limites:
+            limites[chave] = LimiteColaborador(
+                categoria.nome, categoria.limite, ORIGEM_CENTRO_CUSTO)
+    nome = centro.nome if centro is not None else TABELA_PADRAO
+    return TabelaColaborador(nome, limites, politica.limiar_nota_fiscal)

@@ -6,9 +6,10 @@ Núcleo puro. Os motivos são acumulados na ordem da RN-007.
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from reembolso import mensagens, numeros, politica
+from reembolso import mensagens, numeros
 from reembolso.leitura import ObjetoLido
 from reembolso.modelo import AvaliacaoDespesa, DespesaValida, Motivo
+from reembolso.politica import TabelaColaborador
 from reembolso.validacao_entrada import data_real, texto_nao_vazio
 
 
@@ -122,18 +123,19 @@ def normalizar_categoria(categoria: str) -> str:
     return categoria.strip().lower()
 
 
-def _categoria(despesa: Any) -> List[Motivo]:
-    """§8, passo 4 (RN-004): toda despesa com `categoria` texto."""
+def _categoria(despesa: Any, tabela: TabelaColaborador) -> List[Motivo]:
+    """§8, passo 4 (RN-004): toda despesa com `categoria` texto, contra a
+    tabela do colaborador (RN-014)."""
     if not isinstance(despesa, ObjetoLido):
         return []
     categoria = despesa.get("categoria")
     if (not isinstance(categoria, str)
-            or normalizar_categoria(categoria) in politica.CATEGORIAS_ACEITAS):
+            or normalizar_categoria(categoria) in tabela.limites):
         return []
     return [_motivo(
         mensagens.CATEGORIA_NAO_RECONHECIDA,
         categoria=categoria,
-        aceitas=", ".join(politica.CATEGORIAS_ACEITAS),
+        aceitas=", ".join(l.nome for l in tabela.limites.values()),
     )]
 
 
@@ -195,7 +197,7 @@ def _duplicatas(
 
 
 def avaliar(
-    despesas: List[Any], periodo: Dict[str, str],
+    despesas: List[Any], periodo: Dict[str, str], tabela: TabelaColaborador,
 ) -> List[AvaliacaoDespesa]:
     """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7).
 
@@ -211,7 +213,7 @@ def avaliar(
     passos = [
         formato,
         _ids_repetidos(ids),
-        [_categoria(d) for d in despesas],
+        [_categoria(d, tabela) for d in despesas],
         [_periodo(d, periodo) for d in despesas],
         _duplicatas(validas),
     ]

@@ -11,24 +11,29 @@ from reembolso import (
 )
 from reembolso.leitura import Ilegivel, ObjetoLido
 from reembolso.modelo import EntradaInvalida, Processado
+from reembolso.politica import Politica, tabela_do_colaborador
 
 
 def processar(
-    documento: Union[ObjetoLido, Ilegivel],
+    documento: Union[ObjetoLido, Ilegivel], politica: Politica,
 ) -> Union[EntradaInvalida, Processado]:
-    """§8: passos 1 (RN-001), 2 a 7 (RN-002 a RN-007), 8 e 9 (RN-008 a
-    RN-010) e 10 (RN-011, RN-012)."""
+    """§8: passos 1 (RN-001, com a tabela do colaborador da RN-014), 2 a 7
+    (RN-002 a RN-007), 8 e 9 (RN-008 a RN-010) e 10 (RN-011, RN-012).
+    `politica` chega já validada (passo 0, plan DT-005)."""
     if isinstance(documento, Ilegivel):
         return EntradaInvalida(erro=mensagens.ARQUIVO_ILEGIVEL)  # RN-001, item 1
     entrada = validacao_entrada.validar(documento)
     if isinstance(entrada, EntradaInvalida):
         return entrada
+    tabela = tabela_do_colaborador(
+        politica, entrada.colaborador["centro_custo"])  # RN-014
     avaliacoes = recusa_individual.avaliar(
-        entrada.despesas, entrada.periodo)
+        entrada.despesas, entrada.periodo, tabela)
     aceitas = [a.despesa for a in avaliacoes
                if not a.motivos and a.despesa is not None]  # RN-007
     return resultado.montar(
         entrada,
-        calculo.calcular(aceitas),
+        tabela,
+        calculo.calcular(aceitas, tabela),
         [a for a in avaliacoes if a.motivos],  # RN-007
     )

@@ -1,4 +1,5 @@
-"""RN-009 — Limite diário por data e categoria (AMB-001, AMB-002, AMB-007)."""
+"""RN-009 — Limite diário por data e categoria (AMB-001, AMB-002, AMB-007),
+com o limite da tabela do colaborador (RN-014)."""
 
 import unittest
 from decimal import Decimal
@@ -20,12 +21,28 @@ class TestRN009LimiteDiario(unittest.TestCase):
             {("2026-07-03", "alimentacao"): ("integral", Decimal("60.00"))},
         )
 
-    def test_rn009_d010_hospedagem_480_parcial_250(self) -> None:
+    def test_rn009_hospedagem_480_parcial_250(self) -> None:
         self.assertEqual(
             situacoes(despesa(
-                10, data="2026-07-14", categoria="hospedagem",
+                1, data="2026-07-14", categoria="hospedagem",
                 descricao="Hotel Rio - 2 diarias", valor=numero("480.00"))),
             {("2026-07-14", "hospedagem"): ("parcial", Decimal("250.00"))},
+        )
+
+    def test_rn009_d014_eng_plataforma_integral_61(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(14, data="2026-07-31", categoria="ALIMENTACAO",
+                              valor=numero("61.00")),
+                      centro_custo="CC-ENG-PLATAFORMA"),
+            {("2026-07-31", "alimentacao"): ("integral", Decimal("61.00"))},
+        )
+
+    def test_rn009_representacao_cc_comercial_parcial_300(self) -> None:
+        self.assertEqual(
+            situacoes(despesa(1, categoria="representacao",
+                              valor=numero("340.00")),
+                      centro_custo="CC-COMERCIAL"),
+            {("2026-07-03", "representacao"): ("parcial", Decimal("300.00"))},
         )
 
     def test_rn009_duas_hospedagens_mesma_data_um_grupo(self) -> None:

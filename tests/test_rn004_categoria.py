@@ -1,16 +1,13 @@
 """RN-004 — Categoria reconhecida (AMB-013, AMB-021)."""
 
 import unittest
-from decimal import Decimal
 
 from reembolso.modelo import AvaliacaoDespesa, Motivo
 from tests.apoio import (
     avaliar_entrada,
     despesa,
     entrada_com_despesas,
-    numero,
     processar_entrada,
-    situacoes,
 )
 
 
@@ -55,13 +52,6 @@ class TestRN004Categoria(unittest.TestCase):
                 despesa(1), despesa(2), despesa(3), despesa(4),
                 despesa(5, categoria="coworking"))).recusadas,
             [AvaliacaoDespesa(5, "d-005", [nao_reconhecida("coworking")])],
-        )
-
-    def test_rn004_d014_maiusculas_grupo_alimentacao_60(self) -> None:
-        self.assertEqual(
-            situacoes(despesa(14, data="2026-07-31", categoria="ALIMENTACAO",
-                              valor=numero("61.00"))),
-            {("2026-07-31", "alimentacao"): ("parcial", Decimal("60.00"))},
         )
 
 

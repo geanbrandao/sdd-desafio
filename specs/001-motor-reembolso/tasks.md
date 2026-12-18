@@ -424,7 +424,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_dt010_politica_e_cambio_informados_aceitos`
   - **Commit:** `d836ce4`
 
-- [ ] **T-028** — RN-014: tabela do colaborador; limites, limiar e ordem da política; `tabela` e `origem_limite`
+- [x] **T-028** — RN-014: tabela do colaborador; limites, limiar e ordem da política; `tabela` e `origem_limite`
   - `politica.tabela_do_colaborador`; `motor.processar(documento, politica)`
     (DT-005); `calculo`, `resultado` e `recusa_individual` usam a
     `TabelaColaborador`; constantes removidas de `politica.py`; `escrita` com

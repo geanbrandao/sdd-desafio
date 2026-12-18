@@ -16,7 +16,7 @@ TESTES = RAIZ / "tests"
 # IDs da spec ainda sem teste. Só encolhe: cada task tira os IDs que passou a
 # testar, no mesmo commit (tasks.md, "Regras deste arquivo").
 PENDENTES: List[str] = (
-    ["RN-014", "RN-015"] + ["caso {}".format(n) for n in range(59, 80)]
+    ["RN-015"] + ["caso {}".format(n) for n in range(62, 77)]
 )
 
 

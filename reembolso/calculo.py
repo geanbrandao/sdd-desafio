@@ -9,8 +9,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Dict, List, Set, Tuple
 
-from reembolso import politica
 from reembolso.modelo import DespesaValida, Grupo
+from reembolso.politica import TabelaColaborador
 
 _INTEGRAL = "integral"
 _PARCIAL = "parcial"
@@ -18,9 +18,12 @@ _RECUSADO = "recusado"
 _SEM_REEMBOLSO = Decimal("0.00")  # RN-008: grupo recusado reembolsa R$ 0,00
 
 
-def _datas_sem_nota_obrigatoria(despesas: List[DespesaValida]) -> Set[date]:
+def _datas_sem_nota_obrigatoria(
+    despesas: List[DespesaValida], limiar: Decimal,
+) -> Set[date]:
     """RN-008: datas cuja soma (todas as categorias, valor informado) passa do
-    limiar (AMB-004, AMB-005) e que têm ao menos uma despesa sem nota."""
+    limiar da política (AMB-004, AMB-005) e que têm ao menos uma despesa sem
+    nota."""
     soma: Dict[date, Decimal] = {}
     sem_nota: Set[date] = set()
     for despesa in despesas:
@@ -30,7 +33,7 @@ def _datas_sem_nota_obrigatoria(despesas: List[DespesaValida]) -> Set[date]:
             sem_nota.add(despesa.data)
     return {
         data for data in sem_nota
-        if soma[data] > politica.LIMIAR_NOTA_FISCAL
+        if soma[data] > limiar
     }
 
 
@@ -42,28 +45,33 @@ def _situacao(soma: Decimal, limite: Decimal) -> Tuple[str, Decimal]:
     return _PARCIAL, limite
 
 
-def calcular(despesas: List[DespesaValida]) -> List[Grupo]:
+def calcular(
+    despesas: List[DespesaValida], tabela: TabelaColaborador,
+) -> List[Grupo]:
     """Um grupo por data e categoria (RN-009, AMB-001, AMB-007); recusados pela
-    RN-008 (AMB-006); os demais, limitados (RN-009)."""
+    RN-008 (AMB-006); os demais, limitados pela tabela do colaborador (RN-009,
+    RN-014)."""
     por_chave: Dict[Tuple[date, str], List[DespesaValida]] = {}
     for despesa in despesas:
         por_chave.setdefault((despesa.data, despesa.categoria), []).append(
             despesa)
-    recusadas = _datas_sem_nota_obrigatoria(despesas)
+    recusadas = _datas_sem_nota_obrigatoria(
+        despesas, tabela.limiar_nota_fiscal)
     grupos = []
     for (data, categoria), do_grupo in por_chave.items():
         soma = sum((d.valor for d in do_grupo), Decimal("0"))
-        limite = politica.LIMITE_DIARIO[categoria]
+        limite = tabela.limites[categoria]
         if data in recusadas:
             situacao, reembolsavel = _RECUSADO, _SEM_REEMBOLSO
         else:
-            situacao, reembolsavel = _situacao(soma, limite)
+            situacao, reembolsavel = _situacao(soma, limite.limite)
         grupos.append(Grupo(
             data=data,
             categoria=categoria,
             despesas=do_grupo,
             valor_informado=soma,
-            limite=limite,
+            limite=limite.limite,
+            origem_limite=limite.origem,
             situacao=situacao,
             valor_reembolsavel=reembolsavel,
         ))

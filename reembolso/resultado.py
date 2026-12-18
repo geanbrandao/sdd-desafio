@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Dict, List, Tuple
 
-from reembolso import mensagens, politica
+from reembolso import mensagens
 from reembolso.formatacao import reais
 from reembolso.modelo import (
     AvaliacaoDespesa,
@@ -14,16 +14,17 @@ from reembolso.modelo import (
     Grupo,
     Processado,
 )
+from reembolso.politica import TabelaColaborador
 
 
 def _frase(grupo: Grupo, soma_data: Dict[date, Decimal],
-           sem_nota: Dict[date, List[DespesaValida]]) -> str:
+           sem_nota: Dict[date, List[DespesaValida]], limiar: Decimal) -> str:
     """RN-011: frase da situação do grupo."""
     if grupo.situacao == "recusado":
         return mensagens.JUSTIFICATIVA_RECUSADO.format(
             data=grupo.data.isoformat(),
             soma_data=reais(soma_data[grupo.data]),
-            limiar=reais(politica.LIMIAR_NOTA_FISCAL),
+            limiar=reais(limiar),
             ids=", ".join(d.id for d in sem_nota[grupo.data]),
         )
     modelo = (mensagens.JUSTIFICATIVA_INTEGRAL
@@ -33,9 +34,10 @@ def _frase(grupo: Grupo, soma_data: Dict[date, Decimal],
                          limite=reais(grupo.limite))
 
 
-def justificar(grupos: List[Grupo]) -> List[Grupo]:
+def justificar(grupos: List[Grupo], limiar: Decimal) -> List[Grupo]:
     """RN-011: justificativa de cada grupo. No `recusado`, soma da data e ids
-    sem nota da data são de todas as categorias, ids na ordem da entrada."""
+    sem nota da data são de todas as categorias, ids na ordem da entrada;
+    `limiar` é o de nota da política (RN-008)."""
     soma_data: Dict[date, Decimal] = {}
     sem_nota: Dict[date, List[DespesaValida]] = {}
     for grupo in grupos:
@@ -47,25 +49,30 @@ def justificar(grupos: List[Grupo]) -> List[Grupo]:
         despesas.sort(key=lambda d: d.posicao)
     return [
         dataclasses.replace(
-            grupo, justificativa=_frase(grupo, soma_data, sem_nota))
+            grupo, justificativa=_frase(grupo, soma_data, sem_nota, limiar))
         for grupo in grupos
     ]
 
 
-def _ordem(grupo: Grupo) -> Tuple[date, int]:
-    """§4.3: data crescente; na mesma data, a ordem das categorias da
-    política."""
-    return grupo.data, politica.CATEGORIAS_ACEITAS.index(grupo.categoria)
-
-
-def montar(entrada: EntradaValida, grupos: List[Grupo],
+def montar(entrada: EntradaValida, tabela: TabelaColaborador,
+           grupos: List[Grupo],
            recusadas: List[AvaliacaoDespesa]) -> Processado:
-    """§8, passo 10: justificativas (RN-011), grupos na ordem do §4.3 e total
-    (RN-012). As despesas de cada grupo já vêm na ordem da entrada."""
-    ordenados = sorted(justificar(grupos), key=_ordem)
+    """§8, passo 10: justificativas (RN-011), grupos na ordem do §4.3, `tabela`
+    (AMB-039) e total (RN-012). As despesas de cada grupo já vêm na ordem da
+    entrada."""
+    categorias = list(tabela.limites)
+
+    def ordem(grupo: Grupo) -> Tuple[date, int]:
+        """§4.3: data crescente; na mesma data, a ordem das categorias da
+        tabela do colaborador (RN-004)."""
+        return grupo.data, categorias.index(grupo.categoria)
+
+    ordenados = sorted(
+        justificar(grupos, tabela.limiar_nota_fiscal), key=ordem)
     return Processado(
         colaborador=entrada.colaborador,
         periodo=entrada.periodo,
+        tabela=tabela.nome,
         grupos=ordenados,
         recusadas=recusadas,
         total_reembolsavel=sum(

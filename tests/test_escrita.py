@@ -55,10 +55,11 @@ class TestDT007Escrita(unittest.TestCase):
         saida = lido(conteudo)
         self.assertEqual(
             list(saida),
-            ["status", "colaborador", "periodo", "total_reembolsavel",
-             "grupos", "despesas_recusadas"],
+            ["status", "colaborador", "periodo", "tabela",
+             "total_reembolsavel", "grupos", "despesas_recusadas"],
         )
         self.assertEqual(saida["status"], "processado")
+        self.assertEqual(saida["tabela"], "padrao")
         self.assertEqual(list(saida["colaborador"]),
                          ["id", "nome", "centro_custo"])
         self.assertEqual(list(saida["periodo"]),
@@ -67,8 +68,10 @@ class TestDT007Escrita(unittest.TestCase):
         self.assertEqual(
             list(grupo),
             ["data", "categoria", "despesas", "valor_informado", "limite",
-             "valor_reembolsavel", "situacao", "justificativa"],
+             "origem_limite", "valor_reembolsavel", "situacao",
+             "justificativa"],
         )
+        self.assertEqual(grupo["origem_limite"], "padrao")
         [recusada] = saida["despesas_recusadas"]
         self.assertEqual(list(recusada), ["posicao", "id", "motivos"])
         self.assertEqual(list(recusada["motivos"][0]), ["codigo", "mensagem"])

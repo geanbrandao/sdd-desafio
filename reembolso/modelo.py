@@ -75,7 +75,8 @@ class Grupo:
     categoria: str                      # normalizada (RN-004)
     despesas: List[DespesaValida]       # na ordem da entrada
     valor_informado: Decimal            # soma dos valores do grupo
-    limite: Decimal                     # RN-009
+    limite: Decimal                     # RN-009, tabela do colaborador
+    origem_limite: str                  # AMB-039
     situacao: str                       # "integral" | "parcial" | "recusado"
     valor_reembolsavel: Decimal
     justificativa: str = ""             # RN-011, preenchida no passo 10
@@ -87,6 +88,7 @@ class Processado:
 
     colaborador: Dict[str, str]
     periodo: Dict[str, str]
+    tabela: str                        # RN-014, AMB-039
     grupos: List[Grupo]
     recusadas: List[AvaliacaoDespesa]  # despesas_recusadas, ordem da entrada
     total_reembolsavel: Decimal        # RN-012

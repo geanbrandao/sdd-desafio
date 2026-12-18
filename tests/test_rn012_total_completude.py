@@ -8,11 +8,13 @@ from reembolso import motor
 from reembolso.leitura import ler_arquivo
 from reembolso.modelo import Processado
 from tests.apoio import (
+    POLITICA,
     RAIZ,
     despesa,
     entrada_com_despesas,
     ids,
     numero,
+    politica_de,
     processar_entrada,
 )
 
@@ -28,7 +30,7 @@ def _processado(*despesas: object) -> Processado:
 class TestRN012TotalCompletude(unittest.TestCase):
     @unittest.expectedFailure  # spec 1.2 (D-021, D-022, D-031); passa na T-029
     def test_rn012_exemplo_total_238_10_e_completude(self) -> None:
-        resultado = motor.processar(ler_arquivo(str(EXEMPLO)))
+        resultado = motor.processar(ler_arquivo(str(EXEMPLO)), POLITICA)
         assert isinstance(resultado, Processado), resultado
         self.assertEqual(resultado.total_reembolsavel, Decimal("238.10"))
         em_grupos = [d.posicao for g in resultado.grupos for d in g.despesas]
@@ -56,6 +58,37 @@ class TestRN012TotalCompletude(unittest.TestCase):
                 ("2026-07-05", "transporte_urbano"),
                 ("2026-07-05", "hospedagem"),
             ],
+        )
+
+    def test_secao43_ordem_das_categorias_da_tabela_do_colaborador(
+            self) -> None:
+        mesma_data = [
+            despesa(1, categoria="representacao"),
+            despesa(2, categoria="hospedagem"),
+            despesa(3, categoria="transporte_urbano"),
+            despesa(4, categoria="alimentacao"),
+        ]
+        resultado = processar_entrada(entrada_com_despesas(
+            *mesma_data, centro_custo="CC-COMERCIAL"))
+        self.assertEqual(
+            [g.categoria for g in resultado.grupos],
+            ["alimentacao", "transporte_urbano", "hospedagem",
+             "representacao"],
+        )
+        # `padrao` primeiro, na ordem do arquivo; depois as só do centro de
+        # custo, na ordem do arquivo (RN-004).
+        outra = politica_de(
+            '{"padrao": {"transporte_urbano": {"limite": 80.00}, '
+            '"alimentacao": {"limite": 60.00}}, '
+            '"centros_custo": {"CC-X": {"representacao": {"limite": 300.00}, '
+            '"alimentacao": {"limite": 90.00}}}, '
+            '"nota_fiscal_obrigatoria_acima_de": 100.00}')
+        resultado = processar_entrada(entrada_com_despesas(
+            *[d for d in mesma_data if d["categoria"] != "hospedagem"],
+            centro_custo="CC-X"), outra)
+        self.assertEqual(
+            [g.categoria for g in resultado.grupos],
+            ["transporte_urbano", "alimentacao", "representacao"],
         )
 
     def test_secao43_despesas_do_grupo_na_ordem_da_entrada(self) -> None:
