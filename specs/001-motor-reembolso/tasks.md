@@ -469,6 +469,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso61_centro_custo_fora_da_politica`,
     `test_caso77_tabela_padrao_na_saida`, `test_caso78_tabela_mista`,
     `test_caso79_competencia_anterior_a_vigencia`
+  - **Commit:** `456f721`
 
 - [x] **T-029** — RN-004: categoria contra a tabela do colaborador; outro centro de custo e limite zero
   - Dois motivos (`categoria_nao_reconhecida`,
@@ -498,6 +499,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso63_categoria_inexistente_lista_com_representacao`,
     `test_caso64_categoria_com_limite_zero`,
     `test_caso65_limite_zero_fora_da_soma_da_nota`
+  - **Commit:** `a8d3154`
 
 - [x] **T-030** — RN-002 e RN-006: campo `moeda` (formato e duplicata)
   - `moeda` na RN-002 (ausente ou nula = `BRL`); `DespesaValida.moeda`
@@ -509,6 +511,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_rn002_moeda_numero_tipo_invalido_espacos_vazio`,
     `test_rn006_moeda_eur_brl_nao_duplicata_ausente_e_brl_duplicata`,
     `test_caso69_moeda_que_nao_e_texto`
+  - **Commit:** `46ebde9`
 
 - [x] **T-031** — RN-015: cotação e conversão; nota e limite em reais
   - `motor.processar(documento, politica, cambio)`; passo de cotação em
@@ -539,6 +542,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso72_conversao_meio_centavo`,
     `test_caso73_conversao_abaixo_do_meio`,
     `test_caso74_nota_com_despesa_estrangeira`
+  - **Commit:** `07a14aa`
 
 - [ ] **T-032** — RN-011: despesa do grupo com moeda, taxa, data da taxa e valor em reais
   - `escrita` com os campos da AMB-038, `taxa` como no arquivo (DT-007).
