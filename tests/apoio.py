@@ -52,14 +52,15 @@ CAMBIO = _cambio_padrao()
 
 def processar_texto(
     texto: str, politica_usada: Optional[politica.Politica] = None,
+    cambio_usado: Optional[cambio.Cambio] = None,
 ) -> Union[EntradaInvalida, Processado]:
     """Lê o texto como o arquivo seria lido e chama o motor, sem disco.
 
-    `politica_usada`: política montada em texto quando o Aceite pede outra;
-    sem ela, a padrão.
+    `politica_usada` e `cambio_usado`: montados em texto quando o Aceite pede
+    outros; sem eles, os padrão.
     """
     return motor.processar(
-        ler_texto(texto), politica_usada or POLITICA, CAMBIO)
+        ler_texto(texto), politica_usada or POLITICA, cambio_usado or CAMBIO)
 
 
 # Entrada válida pela RN-001 (formato do §4.1), base para os testes mudarem um
@@ -150,9 +151,10 @@ def ler_json(dados: Dict[str, Any]) -> Union[ObjetoLido, Ilegivel]:
 def processar_entrada(
     entrada: Dict[str, Any],
     politica_usada: Optional[politica.Politica] = None,
+    cambio_usado: Optional[cambio.Cambio] = None,
 ) -> Union[EntradaInvalida, Processado]:
     """Entrada montada em dicionário (sem float) → texto JSON → motor."""
-    return processar_texto(_texto_json(entrada), politica_usada)
+    return processar_texto(_texto_json(entrada), politica_usada, cambio_usado)
 
 
 def politica_de(texto: str) -> politica.Politica:
@@ -162,10 +164,21 @@ def politica_de(texto: str) -> politica.Politica:
     return lida
 
 
-def gravado(*despesas: Any, centro_custo: Optional[str] = None) -> bytes:
+def cambio_de(texto: str) -> cambio.Cambio:
+    """Câmbio montado em texto JSON (plan §6), já validado."""
+    lido = cambio.validar(ler_texto(texto))
+    assert isinstance(lido, cambio.Cambio), lido
+    return lido
+
+
+def gravado(
+    *despesas: Any, centro_custo: Optional[str] = None,
+    cambio_usado: Optional[cambio.Cambio] = None,
+) -> bytes:
     """Bytes do arquivo que a escrita grava para estas despesas (DT-007)."""
     resultado = processar_entrada(
-        entrada_com_despesas(*despesas, centro_custo=centro_custo))
+        entrada_com_despesas(*despesas, centro_custo=centro_custo),
+        cambio_usado=cambio_usado)
     with tempfile.TemporaryDirectory() as pasta:
         caminho = Path(pasta) / "resultado.json"
         escrita.gravar(resultado, str(caminho))

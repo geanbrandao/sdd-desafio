@@ -17,7 +17,9 @@ from tests.apoio import (
     despesa,
     entrada_com_despesas,
     entrada_valida,
+    gravado,
     grupos,
+    lido,
     numero,
     processar_entrada,
     processar_texto,
@@ -633,6 +635,25 @@ class TestCasosBorda(unittest.TestCase):
         self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
             1, "d-001", [Motivo("tipo_invalido",
                                 "campo 'moeda' com tipo inválido")])])
+
+    def test_caso75_despesa_estrangeira_na_saida(self) -> None:
+        [grupo] = lido(gravado(despesa(
+            4, data="2026-07-18", moeda="EUR", valor=numero("30.00"))))["grupos"]
+        [saida] = grupo["despesas"]
+        self.assertEqual(
+            (saida["moeda"], saida["taxa"], saida["data_taxa"],
+             saida["valor_em_reais"]),
+            ("EUR", Decimal("5.96"), "2026-07-17", Decimal("178.80")),
+        )
+        self.assertEqual(grupo["valor_informado"], Decimal("178.80"))
+
+    def test_caso76_despesa_em_reais_na_saida(self) -> None:
+        [grupo] = lido(gravado(despesa(1, valor=numero("45.00"))))["grupos"]
+        [saida] = grupo["despesas"]
+        self.assertEqual(saida["moeda"], "BRL")
+        self.assertEqual(saida["valor_em_reais"], saida["valor"])
+        self.assertNotIn("taxa", saida)
+        self.assertNotIn("data_taxa", saida)
 
     def test_caso77_tabela_padrao_na_saida(self) -> None:
         resultado = processar_entrada(entrada_com_despesas(

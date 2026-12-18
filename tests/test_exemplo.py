@@ -25,7 +25,6 @@ def saida_da_spec() -> Any:
 
 
 class TestExemplo(unittest.TestCase):
-    @unittest.expectedFailure  # spec 1.2 (D-031); passa na T-032
     def test_exemplo_saida_igual_secao_4_3(self) -> None:
         with tempfile.TemporaryDirectory() as pasta:
             saida = Path(pasta) / "resultado.json"

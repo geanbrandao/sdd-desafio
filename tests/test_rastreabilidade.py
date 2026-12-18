@@ -15,9 +15,7 @@ TESTES = RAIZ / "tests"
 
 # IDs da spec ainda sem teste. Só encolhe: cada task tira os IDs que passou a
 # testar, no mesmo commit (tasks.md, "Regras deste arquivo").
-PENDENTES: List[str] = (
-    ["caso 75", "caso 76"]
-)
+PENDENTES: List[str] = []
 
 
 def _secao(texto: str, inicio: str, fim: str) -> str:

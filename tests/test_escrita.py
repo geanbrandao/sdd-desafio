@@ -3,7 +3,7 @@
 
 import unittest
 
-from tests.apoio import despesa, gravado, lido, numero
+from tests.apoio import cambio_de, despesa, gravado, lido, numero
 
 
 class TestDT007Escrita(unittest.TestCase):
@@ -44,6 +44,19 @@ class TestDT007Escrita(unittest.TestCase):
         ):
             with self.subTest(trecho=trecho):
                 self.assertIn(trecho, texto)
+
+    def test_dt007_taxa_como_no_arquivo(self) -> None:
+        # §4.3: a `taxa` não é valor monetário; sai como no câmbio, mesmo com
+        # mais ou menos de duas casas.
+        outro = cambio_de('{"taxas": {"2026-07-03": '
+                          '{"EUR": 5.9312, "USD": 5.4}}}')
+        texto = gravado(
+            despesa(1, moeda="EUR", valor=numero("10.00")),
+            despesa(2, moeda="USD", valor=numero("10.00")),
+            cambio_usado=outro,
+        ).decode("utf-8")
+        self.assertIn('"taxa": 5.9312,', texto)
+        self.assertIn('"taxa": 5.4,', texto)
 
     def test_dt007_chaves_na_ordem_e_utf8(self) -> None:
         conteudo = gravado(

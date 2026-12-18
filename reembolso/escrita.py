@@ -17,13 +17,20 @@ _RECUO = "  "
 
 
 def _despesa(despesa: DespesaValida) -> Dict[str, Any]:
-    """§4.3, RN-011: campos como vieram, sem valor reembolsável próprio."""
-    return {
+    """§4.3, RN-011: campos na ordem da AMB-038, sem valor reembolsável
+    próprio; `taxa` como no arquivo de câmbio (DT-007)."""
+    saida: Dict[str, Any] = {
         "id": despesa.id,
         "descricao": despesa.descricao,
         "valor": NumeroLido(despesa.valor_literal),
-        "tem_nota_fiscal": despesa.tem_nota_fiscal,
+        "moeda": despesa.moeda,
     }
+    if despesa.taxa is not None:  # só fora de BRL (AMB-038)
+        saida["taxa"] = NumeroLido(despesa.taxa.literal)
+        saida["data_taxa"] = despesa.taxa.data.isoformat()
+    saida["valor_em_reais"] = despesa.valor_em_reais
+    saida["tem_nota_fiscal"] = despesa.tem_nota_fiscal
+    return saida
 
 
 def _grupo(grupo: Grupo) -> Dict[str, Any]:
@@ -85,7 +92,7 @@ def _json(valor: Any, nivel: int) -> str:
     if isinstance(valor, Decimal):
         return "{:.2f}".format(valor)  # até duas casas no núcleo (DT-003)
     if isinstance(valor, NumeroLido):
-        return valor.literal  # `valor` como veio (§4.3)
+        return valor.literal  # `valor` e `taxa` como vieram (§4.3)
     if isinstance(valor, dict):
         return _itens(
             [json.dumps(k, ensure_ascii=False) + ": " + _json(v, nivel + 1)

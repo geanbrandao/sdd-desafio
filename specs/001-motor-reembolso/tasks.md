@@ -544,7 +544,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso74_nota_com_despesa_estrangeira`
   - **Commit:** `07a14aa`
 
-- [ ] **T-032** — RN-011: despesa do grupo com moeda, taxa, data da taxa e valor em reais
+- [x] **T-032** — RN-011: despesa do grupo com moeda, taxa, data da taxa e valor em reais
   - `escrita` com os campos da AMB-038, `taxa` como no arquivo (DT-007).
   - **Atende:** RN-011, §4.3, AMB-023 (complemento v4), AMB-038; plan DT-007;
     D-027; casos 75, 76

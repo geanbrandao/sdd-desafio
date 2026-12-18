@@ -3,6 +3,7 @@ AMB-003, AMB-023)."""
 
 import unittest
 from decimal import Decimal
+from typing import Any, Dict
 
 from tests.apoio import despesa, gravado, grupos, lido, numero
 
@@ -68,8 +69,42 @@ class TestRN011Justificativa(unittest.TestCase):
         for item in grupo["despesas"]:
             with self.subTest(id=item["id"]):
                 self.assertEqual(
-                    list(item), ["id", "descricao", "valor", "tem_nota_fiscal"])
+                    list(item),
+                    ["id", "descricao", "valor", "moeda", "valor_em_reais",
+                     "tem_nota_fiscal"])
         self.assertEqual(grupo["valor_reembolsavel"], Decimal("60.00"))
+
+    def _despesa_na_saida(self, item: Dict[str, Any]) -> Any:
+        """A despesa do único grupo da saída, chaves na ordem (AMB-038)."""
+        [grupo] = lido(gravado(item, centro_custo="CC-COMERCIAL"))["grupos"]
+        [saida] = grupo["despesas"]
+        return saida
+
+    def test_rn011_e002_eur_taxa_e_valor_em_reais(self) -> None:
+        saida = self._despesa_na_saida(despesa(
+            2, data="2026-07-14", valor=numero("22.00"), moeda="EUR"))
+        self.assertEqual(list(saida.items())[2:7], [
+            ("valor", Decimal("22.00")), ("moeda", "EUR"),
+            ("taxa", Decimal("5.93")), ("data_taxa", "2026-07-14"),
+            ("valor_em_reais", Decimal("130.46")),
+        ])
+
+    def test_rn011_e004_sabado_taxa_de_sexta(self) -> None:
+        saida = self._despesa_na_saida(despesa(
+            4, data="2026-07-18", valor=numero("30.00"), moeda="EUR"))
+        self.assertEqual(
+            (saida["taxa"], saida["data_taxa"], saida["valor_em_reais"]),
+            (Decimal("5.96"), "2026-07-17", Decimal("178.80")))
+
+    def test_rn011_e010_sem_moeda_brl_sem_taxa(self) -> None:
+        saida = self._despesa_na_saida(despesa(
+            10, data="2026-07-27", valor=numero("88.00")))
+        self.assertEqual(list(saida.items())[2:5], [
+            ("valor", Decimal("88.00")), ("moeda", "BRL"),
+            ("valor_em_reais", Decimal("88.00")),
+        ])
+        self.assertNotIn("taxa", saida)
+        self.assertNotIn("data_taxa", saida)
 
 
 if __name__ == "__main__":
