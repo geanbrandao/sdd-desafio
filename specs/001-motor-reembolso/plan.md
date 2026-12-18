@@ -1,6 +1,6 @@
 # Plano Técnico — Motor de Cálculo de Reembolso
 
-**Versão:** 1.3 · **Baseado na spec:** 1.3 (até D-033)
+**Versão:** 1.4 · **Baseado na spec:** 1.4 (até D-034)
 
 > Aqui mora o COMO. Este arquivo pode e deve falar de linguagem, biblioteca e
 > arquitetura. O que ele **não** pode é introduzir regra de negócio nova — se
@@ -18,6 +18,9 @@ DT-010, DT-011, DT-012. Novas: DT-013 a DT-016.
 **Da 1.2 para a 1.3** (D-033): nome repetido depois de normalizado no arquivo
 de política ou de câmbio é problema do arquivo (DT-013, DT-016); caso 80 em
 `test_cli.py`.
+
+**Da 1.3 para a 1.4** (D-034): data repetida no câmbio é problema do arquivo
+(DT-016); caso 81 em `test_cli.py`.
 
 ---
 
@@ -59,7 +62,7 @@ motor.processar(documento, politica, cambio)
 
 | Peça | Responsabilidade | Depende de |
 |---|---|---|
-| `cli` | lê `calcular --input --output [--politica] [--cambio]`; caminhos padrão (DT-015); política ou câmbio com problema → mensagem, código 1 (casos 56–58, 80); erro de comando → uso, código 2 (caso 54); saída não gravável → mensagem, código 1 (caso 53); caso contrário, código 0 | `leitura`, `politica`, `cambio`, `motor`, `escrita` |
+| `cli` | lê `calcular --input --output [--politica] [--cambio]`; caminhos padrão (DT-015); política ou câmbio com problema → mensagem, código 1 (casos 56–58, 80, 81); erro de comando → uso, código 2 (caso 54); saída não gravável → mensagem, código 1 (caso 53); caso contrário, código 0 | `leitura`, `politica`, `cambio`, `motor`, `escrita` |
 | `leitura` | caminho → `ObjetoLido` ou `Ilegivel` (arquivo inexistente, sem leitura, não UTF-8, JSON inválido, raiz não objeto). Serve aos três arquivos (DT-014) | `json` |
 | `numeros` | **novo.** Regras de número sobre `NumeroLido` comuns aos três arquivos: expoente, casas como escritas, quantia `Decimal` (AMB-026, §4.4) | — |
 | `politica` | **reescrito.** `validar(documento) → Politica \| ProblemaArquivo` (§4.4); `tabela_do_colaborador(politica, centro_custo) → TabelaColaborador` (RN-014, AMB-031, AMB-033, AMB-039) | `numeros`, `mensagens` |
@@ -104,7 +107,7 @@ tests/
   test_politica.py  test_cambio.py   # §4.4 e DT-013/DT-016 (forma dos arquivos)
   test_casos_borda.py     # um teste por caso do §7
   test_exemplo.py         # saídas do §4.3 (três arquivos)
-  test_cli.py             # processo real: códigos de término, casos 52–58 e 80
+  test_cli.py             # processo real: códigos de término, casos 52–58, 80 e 81
   test_invariantes.py     # §9: completude, limites, determinismo
   test_rastreabilidade.py # toda RN e todo caso do §7 têm teste (DT-011)
   fixtures/               # entradas, políticas e câmbios de teste em JSON
@@ -372,7 +375,7 @@ arquivo, falha (caso 54). Saída não gravável → falha (caso 53). Na 1.2:
 `--politica` e `--cambio` opcionais, sem caminho → comando fora da interface
 (AMB-028, complemento 2); política ou câmbio ausente, ilegível ou fora do
 formato → falha, sem arquivo, verificados antes da entrada e os dois sempre
-(AMB-030; casos 56–58 e 80).
+(AMB-030; casos 56–58, 80 e 81).
 **Decisão:** `argparse` com o subcomando `calcular` obrigatório; `--input`,
 `--output` obrigatórios; `--politica` e `--cambio` opcionais, cada um com um
 valor obrigatório quando aparece (`--politica` sem valor é erro do
@@ -546,7 +549,9 @@ mais próxima com taxa para a moeda, sem limite de dias; sem nenhuma,
 brancos nas pontas); `BRL` não consulta o câmbio.
 **Decisão:** `cambio.validar` monta, para cada moeda normalizada, a lista
 `(data, NumeroLido)` em ordem crescente de data; duas moedas com a mesma chave
-normalizada na mesma data são `ProblemaArquivo` (AMB-030, complemento; D-033). `taxa_vigente(cambio, moeda,
+normalizada na mesma data são `ProblemaArquivo` (AMB-030, complemento; D-033),
+e também a mesma data escrita duas vezes, conferida em `ObjetoLido.chaves`
+(D-034). `taxa_vigente(cambio, moeda,
 data)` usa `bisect_right` nas datas e pega a anterior ou igual; se não houver,
 devolve `None` (o motivo `moeda_sem_cotacao` é montado em
 `recusa_individual`, que conhece a moeda e a data como vieram). `BRL` nunca
@@ -581,7 +586,7 @@ primeira taxa → `None`) e não depende da ordem das datas no arquivo.
   faltar teste para alguma RN ou caso do §7.
 - **Casos de borda da seção 7 da spec:** `test_casos_borda.py` tem um teste
   por linha do §7, nomeado com o número do caso. Os casos de linha de comando e
-  de arquivo de política/câmbio (52–58 e 80) ficam em `test_cli.py` com o mesmo
+  de arquivo de política/câmbio (52–58, 80 e 81) ficam em `test_cli.py` com o mesmo
   padrão de nome. Quando um caso repete um item de Aceite de RN, o teste existe
   nos dois lugares, de propósito: um rastreia a regra, o outro rastreia o caso.
 - **Forma dos arquivos do §4.4:** `test_politica.py` e `test_cambio.py`, com
@@ -630,7 +635,7 @@ primeira taxa → `None`) e não depende da ordem das datas no arquivo.
 | RN-015 | `test_rn015_conversao_moeda.py` | 9 |
 
 **Mapa §7 → teste:** casos 1–51 e 59–79 em `test_casos_borda.py` como
-`test_casoNN_<resumo>`. Casos 52–58 e 80 em `test_cli.py`.
+`test_casoNN_<resumo>`. Casos 52–58, 80 e 81 em `test_cli.py`.
 
 **Testes técnicos do plano** (não são regra de negócio; prefixo `test_dt`):
 `test_dt002_numero_lido_como_texto`, `test_dt004_fonte_exata_de_valor`,
