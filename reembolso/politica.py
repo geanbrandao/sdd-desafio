@@ -5,7 +5,7 @@ documento já lido.
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, FrozenSet, List, Union
 
 from reembolso import mensagens, numeros
 from reembolso.leitura import ObjetoLido
@@ -54,8 +54,18 @@ class TabelaColaborador:
     RN-004 (`padrao` e depois as só do centro de custo)."""
 
     nome: str  # `tabela` da saída (AMB-039)
-    limites: Dict[str, LimiteColaborador]
+    limites: Dict[str, LimiteColaborador]  # inclui limite zero (AMB-033)
+    categorias_da_politica: FrozenSet[str]  # todas, normalizadas (AMB-032)
     limiar_nota_fiscal: Decimal  # RN-008
+
+    def reembolsaveis(self) -> Dict[str, LimiteColaborador]:
+        """RN-004: categorias com limite maior que zero, na ordem."""
+        return {chave: limite for chave, limite in self.limites.items()
+                if limite.limite > 0}
+
+    def aceitas(self) -> List[str]:
+        """RN-004: lista de aceitas da mensagem, nomes como no arquivo."""
+        return [limite.nome for limite in self.reembolsaveis().values()]
 
 
 def normalizar_nome(nome: str) -> str:
@@ -174,4 +184,8 @@ def tabela_do_colaborador(
             limites[chave] = LimiteColaborador(
                 categoria.nome, categoria.limite, ORIGEM_CENTRO_CUSTO)
     nome = centro.nome if centro is not None else TABELA_PADRAO
-    return TabelaColaborador(nome, limites, politica.limiar_nota_fiscal)
+    todas = set(politica.padrao)
+    for tabela in politica.centros_custo.values():
+        todas.update(tabela.categorias)
+    return TabelaColaborador(nome, limites, frozenset(todas),
+                             politica.limiar_nota_fiscal)

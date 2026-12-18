@@ -25,10 +25,10 @@ def processar(
     entrada = validacao_entrada.validar(documento)
     if isinstance(entrada, EntradaInvalida):
         return entrada
-    tabela = tabela_do_colaborador(
-        politica, entrada.colaborador["centro_custo"])  # RN-014
+    centro_custo = entrada.colaborador["centro_custo"]
+    tabela = tabela_do_colaborador(politica, centro_custo)  # RN-014
     avaliacoes = recusa_individual.avaliar(
-        entrada.despesas, entrada.periodo, tabela)
+        entrada.despesas, entrada.periodo, tabela, centro_custo)
     aceitas = [a.despesa for a in avaliacoes
                if not a.motivos and a.despesa is not None]  # RN-007
     return resultado.montar(

@@ -42,11 +42,16 @@ VALOR_CASAS_DECIMAIS = (
     "valor_casas_decimais", "valor com mais de duas casas decimais"
 )
 ID_REPETIDO = ("id_repetido", "id repetido: {id}")
-# {aceitas}: categorias da tabela do colaborador (RN-014), nomes como no
-# arquivo de política, separadas por ", "
+# {aceitas}: categorias da tabela do colaborador com limite maior que zero
+# (RN-004), nomes como no arquivo de política, separadas por ", "
 CATEGORIA_NAO_RECONHECIDA = (
     "categoria_nao_reconhecida",
     "categoria '{categoria}' não reconhecida; categorias aceitas: {aceitas}",
+)
+CATEGORIA_FORA_DO_CENTRO_DE_CUSTO = (
+    "categoria_fora_do_centro_de_custo",
+    "categoria '{categoria}' não reembolsável no centro de custo "
+    "{centro_custo}",
 )
 FORA_DO_PERIODO = (
     "fora_do_periodo", "data {data} fora do período {inicio} a {fim}"

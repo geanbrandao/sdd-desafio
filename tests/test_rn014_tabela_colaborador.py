@@ -5,12 +5,13 @@ import unittest
 from decimal import Decimal
 from typing import Any, Dict
 
-from reembolso.modelo import Processado
+from reembolso.modelo import Motivo, Processado
 from tests.apoio import (
     despesa,
     entrada_com_despesas,
     gravado,
     lido,
+    numero,
     processar_entrada,
 )
 
@@ -82,6 +83,25 @@ class TestRN014TabelaColaborador(unittest.TestCase):
                 "transporte_urbano": Decimal("80.00"),
             },
         )
+
+    def test_rn014_eng_plataforma_hospedagem_nao_reembolsavel(self) -> None:
+        # Limite zero no centro de custo; a `padrao` (R$ 250,00) não vale.
+        resultado = processado("CC-ENG-PLATAFORMA", despesa(
+            1, categoria="hospedagem", valor=numero("200.00")))
+        self.assertEqual(resultado.grupos, [])
+        [recusada] = resultado.recusadas
+        self.assertEqual(recusada.motivos, [Motivo(
+            "categoria_fora_do_centro_de_custo",
+            "categoria 'hospedagem' não reembolsável no centro de custo "
+            "CC-ENG-PLATAFORMA")])
+
+    def test_rn014_sem_entrada_representacao_nao_reembolsavel(self) -> None:
+        resultado = processado("CC-SUPORTE-N2", despesa(
+            1, categoria="representacao", valor=numero("100.00")))
+        self.assertEqual(resultado.grupos, [])
+        [recusada] = resultado.recusadas
+        self.assertEqual([m.codigo for m in recusada.motivos],
+                         ["categoria_fora_do_centro_de_custo"])
 
     def test_rn014_centro_custo_normalizado_saida_como_veio(self) -> None:
         saida = lido(gravado(despesa(1), centro_custo=" cc-comercial "))

@@ -470,7 +470,7 @@ suíte → arquivos do §4.4 → CLI → tabela do colaborador (RN-014) → cate
     `test_caso77_tabela_padrao_na_saida`, `test_caso78_tabela_mista`,
     `test_caso79_competencia_anterior_a_vigencia`
 
-- [ ] **T-029** — RN-004: categoria contra a tabela do colaborador; outro centro de custo e limite zero
+- [x] **T-029** — RN-004: categoria contra a tabela do colaborador; outro centro de custo e limite zero
   - Dois motivos (`categoria_nao_reconhecida`,
     `categoria_fora_do_centro_de_custo`), limite zero não reembolsável, lista
     de aceitas da tabela do colaborador (`padrao` e depois as só do centro de

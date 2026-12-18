@@ -28,7 +28,6 @@ def _processado(*despesas: object) -> Processado:
 
 
 class TestRN012TotalCompletude(unittest.TestCase):
-    @unittest.expectedFailure  # spec 1.2 (D-021, D-022, D-031); passa na T-029
     def test_rn012_exemplo_total_238_10_e_completude(self) -> None:
         resultado = motor.processar(ler_arquivo(str(EXEMPLO)), POLITICA)
         assert isinstance(resultado, Processado), resultado

@@ -503,6 +503,51 @@ class TestCasosBorda(unittest.TestCase):
             {("2026-07-03", "alimentacao"): ("integral", Decimal("58.00"))},
         )
 
+    def test_caso62_categoria_de_outro_centro_de_custo(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, categoria="representacao", valor=numero("190.00")),
+            centro_custo="CC-SUPORTE-N2"))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo(
+                "categoria_fora_do_centro_de_custo",
+                "categoria 'representacao' não reembolsável no centro de "
+                "custo CC-SUPORTE-N2")])])
+
+    def test_caso63_categoria_inexistente_lista_com_representacao(
+            self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, categoria="coworking"), centro_custo="CC-COMERCIAL"))
+        self.assertEqual(resultado.recusadas, [AvaliacaoDespesa(
+            1, "d-001", [Motivo(
+                "categoria_nao_reconhecida",
+                "categoria 'coworking' não reconhecida; categorias aceitas: "
+                "alimentacao, transporte_urbano, hospedagem, representacao")])])
+
+    def test_caso64_categoria_com_limite_zero(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, categoria="hospedagem", valor=numero("480.00")),
+            centro_custo="CC-ENG-PLATAFORMA"))
+        self.assertEqual(
+            [(a.posicao, [m.codigo for m in a.motivos])
+             for a in resultado.recusadas],
+            [(1, ["categoria_fora_do_centro_de_custo"])],
+        )
+        self.assertEqual(resultado.grupos, [])
+
+    def test_caso65_limite_zero_fora_da_soma_da_nota(self) -> None:
+        resultado = processar_entrada(entrada_com_despesas(
+            despesa(1, categoria="hospedagem", valor=numero("300.00")),
+            despesa(2, categoria="alimentacao", valor=numero("50.00"),
+                    tem_nota_fiscal=False),
+            centro_custo="CC-ENG-PLATAFORMA"))
+        self.assertEqual([a.posicao for a in resultado.recusadas], [1])
+        [grupo] = resultado.grupos
+        self.assertEqual(
+            (grupo.categoria, grupo.valor_informado, grupo.situacao,
+             grupo.valor_reembolsavel),
+            ("alimentacao", Decimal("50.00"), "integral", Decimal("50.00")),
+        )
+
     def test_caso77_tabela_padrao_na_saida(self) -> None:
         resultado = processar_entrada(entrada_com_despesas(
             despesa(1),

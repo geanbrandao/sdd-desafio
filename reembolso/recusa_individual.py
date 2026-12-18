@@ -123,19 +123,27 @@ def normalizar_categoria(categoria: str) -> str:
     return categoria.strip().lower()
 
 
-def _categoria(despesa: Any, tabela: TabelaColaborador) -> List[Motivo]:
+def _categoria(despesa: Any, tabela: TabelaColaborador,
+               centro_custo: str) -> List[Motivo]:
     """§8, passo 4 (RN-004): toda despesa com `categoria` texto, contra a
-    tabela do colaborador (RN-014)."""
+    tabela do colaborador (RN-014). Limite zero ou categoria só de outro
+    centro de custo: fora do centro de custo (AMB-032, AMB-033)."""
     if not isinstance(despesa, ObjetoLido):
         return []
     categoria = despesa.get("categoria")
-    if (not isinstance(categoria, str)
-            or normalizar_categoria(categoria) in tabela.limites):
+    if not isinstance(categoria, str):
         return []
+    normalizada = normalizar_categoria(categoria)
+    if normalizada in tabela.reembolsaveis():
+        return []
+    if (normalizada in tabela.limites
+            or normalizada in tabela.categorias_da_politica):
+        return [_motivo(mensagens.CATEGORIA_FORA_DO_CENTRO_DE_CUSTO,
+                        categoria=categoria, centro_custo=centro_custo)]
     return [_motivo(
         mensagens.CATEGORIA_NAO_RECONHECIDA,
         categoria=categoria,
-        aceitas=", ".join(l.nome for l in tabela.limites.values()),
+        aceitas=", ".join(tabela.aceitas()),
     )]
 
 
@@ -198,11 +206,13 @@ def _duplicatas(
 
 def avaliar(
     despesas: List[Any], periodo: Dict[str, str], tabela: TabelaColaborador,
+    centro_custo: str,
 ) -> List[AvaliacaoDespesa]:
     """Avalia cada despesa, na ordem da entrada (§8, passos 2 a 7).
 
     Cada passo devolve os motivos de todas as despesas; somados na ordem dos
-    passos, saem na ordem da RN-007.
+    passos, saem na ordem da RN-007. `centro_custo`: como veio, para a
+    mensagem de `categoria_fora_do_centro_de_custo`.
     """
     ids = [_id_saida(d) for d in despesas]
     formato = [_formato_ou_fora(d) for d in despesas]
@@ -213,7 +223,7 @@ def avaliar(
     passos = [
         formato,
         _ids_repetidos(ids),
-        [_categoria(d, tabela) for d in despesas],
+        [_categoria(d, tabela, centro_custo) for d in despesas],
         [_periodo(d, periodo) for d in despesas],
         _duplicatas(validas),
     ]

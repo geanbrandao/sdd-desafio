@@ -218,6 +218,7 @@ def avaliar_entrada(entrada: Dict[str, Any]) -> List[AvaliacaoDespesa]:
     """
     valida = validacao_entrada.validar(ler_texto(_texto_json(entrada)))
     assert isinstance(valida, EntradaValida), valida
-    tabela = politica.tabela_do_colaborador(
-        POLITICA, valida.colaborador["centro_custo"])  # RN-014
-    return recusa_individual.avaliar(valida.despesas, valida.periodo, tabela)
+    centro_custo = valida.colaborador["centro_custo"]
+    tabela = politica.tabela_do_colaborador(POLITICA, centro_custo)  # RN-014
+    return recusa_individual.avaliar(
+        valida.despesas, valida.periodo, tabela, centro_custo)

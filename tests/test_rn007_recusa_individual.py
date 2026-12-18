@@ -39,24 +39,30 @@ class TestRN007RecusaIndividual(unittest.TestCase):
     def test_rn007_ordem_completa_dos_motivos(self) -> None:
         # Duplicata só existe sem erro de formato (RN-006): a ordem completa
         # é vista em duas despesas, uma com formato e outra com duplicata.
-        abril = {"categoria": "coworking", "data": "2026-04-15",
-                 "descricao": "Almoco"}
-        self.assertEqual(
-            [codigos(a) for a in recusadas(
-                despesa(1, id="x", **abril),
-                despesa(2, id="y", **abril),
-                despesa(3, id="x", **abril),
-                despesa(4, id="y", valor=numero("-45.00"), **abril),
-            )],
-            [
-                ["categoria_nao_reconhecida", "fora_do_periodo"],
-                ["categoria_nao_reconhecida", "fora_do_periodo", "duplicata"],
-                ["id_repetido", "categoria_nao_reconhecida",
-                 "fora_do_periodo", "duplicata"],
-                ["valor_negativo", "id_repetido",
-                 "categoria_nao_reconhecida", "fora_do_periodo"],
-            ],
-        )
+        # Os dois códigos de categoria ocupam o mesmo lugar, nunca juntos.
+        for categoria, codigo in (
+            ("coworking", "categoria_nao_reconhecida"),
+            ("representacao", "categoria_fora_do_centro_de_custo"),
+        ):
+            abril = {"categoria": categoria, "data": "2026-04-15",
+                     "descricao": "Almoco"}
+            with self.subTest(codigo=codigo):
+                self.assertEqual(
+                    [codigos(a) for a in recusadas(
+                        despesa(1, id="x", **abril),
+                        despesa(2, id="y", **abril),
+                        despesa(3, id="x", **abril),
+                        despesa(4, id="y", valor=numero("-45.00"), **abril),
+                    )],
+                    [
+                        [codigo, "fora_do_periodo"],
+                        [codigo, "fora_do_periodo", "duplicata"],
+                        ["id_repetido", codigo, "fora_do_periodo",
+                         "duplicata"],
+                        ["valor_negativo", "id_repetido", codigo,
+                         "fora_do_periodo"],
+                    ],
+                )
 
     def test_rn007_mensagens_da_tabela(self) -> None:
         mensagens: Dict[str, str] = {}
@@ -68,6 +74,7 @@ class TestRN007RecusaIndividual(unittest.TestCase):
             despesa(5, valor=numero("0")),
             despesa(1, categoria="coworking", data="2026-04-15"),
             despesa(7, descricao="Almoco"),
+            despesa(8, categoria="representacao"),
         ):
             for motivo in avaliacao.motivos:
                 mensagens[motivo.codigo] = motivo.mensagem
@@ -84,6 +91,9 @@ class TestRN007RecusaIndividual(unittest.TestCase):
             "categoria_nao_reconhecida":
                 "categoria 'coworking' não reconhecida; categorias aceitas: "
                 "alimentacao, transporte_urbano, hospedagem",
+            "categoria_fora_do_centro_de_custo":
+                "categoria 'representacao' não reembolsável no centro de "
+                "custo CC-FORA-DA-POLITICA",
             "fora_do_periodo":
                 "data 2026-04-15 fora do período 2026-07-01 a 2026-07-31",
             "duplicata": "duplicata de d-001",
